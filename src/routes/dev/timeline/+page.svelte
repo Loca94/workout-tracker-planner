@@ -29,9 +29,9 @@
 	}
 
 	const kindColour: Record<SegmentKind, string> = {
-		prep: 'bg-amber-300',
-		work: 'bg-emerald-500',
-		rest: 'bg-sky-400'
+		prep: 'bg-prep',
+		work: 'bg-work',
+		rest: 'bg-rest'
 	};
 
 	function describe(segment: Segment, resolved: ResolvedWorkout): string {
@@ -63,7 +63,7 @@
 	</label>
 
 	{#if !inspection.ok}
-		<p class="rounded border border-red-300 bg-red-50 p-3 whitespace-pre-line text-red-800">
+		<p class="rounded border border-danger p-3 whitespace-pre-line text-danger">
 			{inspection.message}
 		</p>
 	{:else}
@@ -78,7 +78,7 @@
 			<div class="flex h-12 overflow-hidden rounded border">
 				{#each timeline.segments as segment, index (index)}
 					<div
-						class="{kindColour[segment.kind]} border-r border-white last:border-r-0"
+						class="{kindColour[segment.kind]} border-r border-surface last:border-r-0"
 						style:width={percent(segment.endMs - segment.startMs, timeline)}
 						title="{describe(segment, resolved)} ({formatClock(segment.startMs)}–{formatClock(
 							segment.endMs
@@ -88,7 +88,7 @@
 			</div>
 			{#each timeline.alerts as alert, index (index)}
 				<div
-					class="absolute top-0 h-12 w-0.5 bg-black"
+					class="absolute top-0 h-12 w-0.5 bg-ink"
 					style:left={percent(alert.atMs, timeline)}
 					title="{alert.type} at {formatClock(alert.atMs)}"
 				></div>
@@ -126,7 +126,7 @@
 		<section>
 			<h2 class="mb-2 text-lg font-semibold">Alerts</h2>
 			{#if timeline.alerts.length === 0}
-				<p class="text-sm text-gray-600">No alerts yet.</p>
+				<p class="text-sm text-muted">No alerts yet.</p>
 			{:else}
 				<table class="w-full text-left text-sm">
 					<thead>
@@ -151,7 +151,7 @@
 
 		<details>
 			<summary class="cursor-pointer font-semibold">Raw JSON</summary>
-			<pre class="mt-2 overflow-x-auto rounded bg-gray-100 p-3 text-xs">{JSON.stringify(
+			<pre class="mt-2 overflow-x-auto rounded bg-surface-raised p-3 text-xs">{JSON.stringify(
 					timeline,
 					null,
 					2

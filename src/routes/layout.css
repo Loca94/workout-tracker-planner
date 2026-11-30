@@ -1,1 +1,19 @@
 @import 'tailwindcss';
+
+@theme inline {
+	--color-surface: var(--color-white);
+	--color-surface-raised: var(--color-gray-100);
+	--color-ink: var(--color-gray-900);
+	--color-muted: var(--color-gray-600);
+	--color-work: var(--color-emerald-500);
+	--color-rest: var(--color-sky-500);
+	--color-prep: var(--color-amber-400);
+	--color-accent: var(--color-indigo-600);
+	--color-danger: var(--color-red-600);
+}
+
+@layer base {
+	body {
+		@apply bg-surface text-ink;
+	}
+}
