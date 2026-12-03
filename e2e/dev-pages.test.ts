@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('dev pages are hidden in a production build', async ({ page }) => {
-	const response = await page.goto('/dev/timeline');
+for (const path of ['/dev', '/dev/timeline', '/dev/ui']) {
+	test(`${path} is hidden in a production build`, async ({ page }) => {
+		const response = await page.goto(path);
 
-	expect(response?.status()).toBe(404);
-});
+		expect(response?.status()).toBe(404);
+	});
+}
