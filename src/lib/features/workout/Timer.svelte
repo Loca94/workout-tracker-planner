@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { activeMs } from '#lib/engine/playback.ts';
 	import type { SegmentKind, Timeline } from '#lib/engine/timeline.ts';
+	import { formatClock } from '#lib/format/clock.ts';
 	import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
+	import Dialog from '#lib/ui/Dialog.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import { Session } from './session.svelte';
 	import { timerView } from './timerView';
@@ -21,6 +24,14 @@
 
 	const view = $derived(timerView(enriched, timeline, session.position));
 	const status = $derived(session.playback.status);
+	const totalTime = $derived(formatClock(activeMs(session.playback, session.now)));
+
+	let confirmingEnd = $state(false);
+
+	function endWorkout(): void {
+		confirmingEnd = false;
+		session.finish();
+	}
 
 	const background: Record<SegmentKind, string> = {
 		prep: 'bg-prep',
@@ -42,11 +53,15 @@
 	{#if status === 'finished'}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6">
 			<p class="text-5xl font-bold">Done</p>
+			<p class="text-xl">Total time <span class="font-semibold tabular-nums">{totalTime}</span></p>
 			<ButtonLink href={resolve('/(app)')}>Back to home</ButtonLink>
 		</div>
 	{:else}
 		<div class="flex flex-1 flex-col items-center justify-center gap-4">
 			<p class="text-2xl font-semibold">{view.heading}</p>
+			{#if status === 'paused'}
+				<p class="text-xl font-semibold uppercase">Paused</p>
+			{/if}
 			<BigDigits text={view.clock} label="Time left" />
 			{#if view.current}
 				<p class="text-3xl font-bold text-balance">{view.current}</p>
@@ -64,6 +79,35 @@
 					<Button size="xl" class="w-full" onclick={() => session.start()}>Start</Button>
 					<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
 				</div>
+			{:else}
+				<div class="flex flex-col gap-3">
+					<div class="grid grid-cols-[1fr_2fr_1fr] gap-3">
+						<Button variant="secondary" aria-label="Skip back" onclick={() => session.skipBack()}>
+							Back
+						</Button>
+						{#if status === 'paused'}
+							<Button size="xl" onclick={() => session.resume()}>Resume</Button>
+						{:else}
+							<Button size="xl" onclick={() => session.pause()}>Pause</Button>
+						{/if}
+						<Button
+							variant="secondary"
+							aria-label="Skip forward"
+							onclick={() => session.skipForward()}
+						>
+							Skip
+						</Button>
+					</div>
+					<Button variant="danger" onclick={() => (confirmingEnd = true)}>End</Button>
+				</div>
+
+				<Dialog bind:open={confirmingEnd} title="End the workout?">
+					The timer stops here and shows your total time.
+					{#snippet actions()}
+						<Button variant="secondary" onclick={() => (confirmingEnd = false)}>Keep going</Button>
+						<Button variant="danger" onclick={endWorkout}>End workout</Button>
+					{/snippet}
+				</Dialog>
 			{/if}
 		</div>
 	{/if}

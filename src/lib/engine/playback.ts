@@ -70,6 +70,14 @@ export function skipBack(state: PlaybackState, timeline: Timeline, now: number):
 	return jumpTo(state, now, timeline.segments[targetIndex].startMs);
 }
 
+/** Time actually trained: wall-clock time since start, minus pauses. Skips don't count. */
+export function activeMs(state: PlaybackState, now: number): number {
+	if (state.startedAt === undefined) return 0;
+
+	const clock = state.finishedAt ?? state.pausedAt ?? now;
+	return clock - state.startedAt - state.pausedTotalMs;
+}
+
 export function playbackPosition(
 	state: PlaybackState,
 	timeline: Timeline,

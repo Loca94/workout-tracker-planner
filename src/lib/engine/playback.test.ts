@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	activeMs,
 	finish,
 	idlePlayback,
 	pause,
@@ -137,6 +138,22 @@ describe('playback', () => {
 		const finished = finish(paused, T0 + 60_000);
 
 		expect(elapsed(finished, T0 + 90_000)).toBe(30_000);
+	});
+
+	it('counts active time without pauses', () => {
+		const resumed = resume(pause(start(idlePlayback, T0), T0 + 20_000), T0 + 50_000);
+		const finished = finish(resumed, T0 + 60_000);
+
+		expect(activeMs(idlePlayback, T0)).toBe(0);
+		expect(activeMs(resumed, T0 + 55_000)).toBe(25_000);
+		expect(activeMs(finished, T0 + 90_000)).toBe(30_000);
+	});
+
+	it('does not count skipped time as active time', () => {
+		const { state, now } = startedAt(20_000);
+		const finished = finish(skipForward(state, timeline, now), now);
+
+		expect(activeMs(finished, now)).toBe(20_000);
 	});
 
 	it('ignores actions that do not fit the current status', () => {

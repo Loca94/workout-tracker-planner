@@ -1,19 +1,88 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+const T0 = new Date('2026-01-05T08:00:00');
+
+/** Opens a workout with the page clock frozen: time only moves on `page.clock.runFor`. */
+async function openWorkout(page: Page, id: string): Promise<void> {
+	await page.clock.install({ time: T0 });
+	await page.goto(`/workout/${id}`);
+	await page.clock.pauseAt(new Date(T0.getTime() + 60_000));
+}
+
+// The button is server-rendered, so a click before hydration does nothing: retry until it takes.
+async function startWorkout(page: Page): Promise<void> {
+	const start = page.getByRole('button', { name: 'Start' });
+	await expect(async () => {
+		await start.click({ timeout: 1_000 });
+		await expect(start).toBeHidden({ timeout: 500 });
+	}).toPass();
+}
 
 test('the EMOM timer counts down the prep, then the first minute', async ({ page }) => {
-	await page.clock.install();
-	await page.goto('/workout/sample-emom');
+	await openWorkout(page, 'sample-emom');
 
 	await expect(page.getByText('Get ready')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:10')).toBeVisible();
 	await expect(page.getByText('Next: Two-hand swing ×15 · 24 kg')).toBeVisible();
 
-	await page.getByRole('button', { name: 'Start' }).click();
-	await page.clock.runFor(11_000);
+	await startWorkout(page);
+	await page.clock.runFor(11_500);
 
 	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
 	await expect(page.getByText('Two-hand swing ×15 · 24 kg', { exact: true })).toBeVisible();
 	await expect(page.getByText('Next: Goblet squat ×10 · 16 kg')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Start' })).toBeHidden();
+});
+
+test('pausing holds the clock, and resuming carries on from the same time', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+	await page.clock.runFor(11_500);
+	await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Pause' }).click();
+	await page.clock.runFor(30_000);
+
+	await expect(page.getByText('Paused')).toBeVisible();
+	await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Resume' }).click();
+	await page.clock.runFor(1_000);
+
+	await expect(page.getByText('Paused')).toBeHidden();
+	await expect(page.getByLabel('Time left: 00:58')).toBeVisible();
+});
+
+test('skip forward and back move between minutes', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+	await page.clock.runFor(15_000);
+	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Skip forward' }).click();
+	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
+
+	await page.clock.runFor(5_000);
+	await page.getByRole('button', { name: 'Skip back' }).click();
+	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
+	await expect(page.getByLabel('Time left: 01:00')).toBeVisible();
+});
+
+test('ending asks for confirmation, then shows the total time', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+	await page.clock.runFor(20_000);
+
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.getByRole('button', { name: 'Keep going' }).click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
+
+	await page.clock.runFor(10_000);
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.getByRole('button', { name: 'End workout' }).click();
+
+	await expect(page.getByText('Done')).toBeVisible();
+	await expect(page.getByText('Total time 00:30')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 });
