@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from './exercise';
-import { resolveWorkout } from './resolveWorkout';
+import { enrichWorkout } from './enrichWorkout';
 import type { Workout } from './workout';
 
 const halo: Exercise = {
@@ -37,9 +37,9 @@ function workoutWith(items: Array<{ exerciseId: string; variationId: string }>):
 	};
 }
 
-describe('resolveWorkout', () => {
+describe('enrichWorkout', () => {
 	it('attaches exercise and variation names to every item', () => {
-		const result = resolveWorkout(
+		const result = enrichWorkout(
 			workoutWith([
 				{ exerciseId: 'swing', variationId: 'one-arm-swing' },
 				{ exerciseId: 'halo', variationId: 'squat-halo' }
@@ -50,15 +50,15 @@ describe('resolveWorkout', () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 
-		expect(result.resolved.items.map((item) => item.variationName)).toEqual([
+		expect(result.enriched.items.map((item) => item.variationName)).toEqual([
 			'One-arm swing',
 			'Squat halo'
 		]);
-		expect(result.resolved.items[1].exerciseName).toBe('Halo');
+		expect(result.enriched.items[1].exerciseName).toBe('Halo');
 	});
 
 	it('reports an exercise that does not exist', () => {
-		const result = resolveWorkout(workoutWith([{ exerciseId: 'snatch', variationId: 'snatch' }]), [
+		const result = enrichWorkout(workoutWith([{ exerciseId: 'snatch', variationId: 'snatch' }]), [
 			halo
 		]);
 
@@ -69,7 +69,7 @@ describe('resolveWorkout', () => {
 	});
 
 	it('reports a variation that belongs to another exercise', () => {
-		const result = resolveWorkout(
+		const result = enrichWorkout(
 			workoutWith([{ exerciseId: 'halo', variationId: 'one-arm-swing' }]),
 			[halo, swing]
 		);
@@ -81,7 +81,7 @@ describe('resolveWorkout', () => {
 	});
 
 	it('reports every problem, not just the first', () => {
-		const result = resolveWorkout(
+		const result = enrichWorkout(
 			workoutWith([
 				{ exerciseId: 'halo', variationId: 'halo' },
 				{ exerciseId: 'snatch', variationId: 'snatch' },

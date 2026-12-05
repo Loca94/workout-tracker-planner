@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { buildTimeline } from '#lib/engine/buildTimeline.ts';
+import { idlePlayback, playbackPosition, start } from '#lib/engine/playback.ts';
+import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
+import { sampleExercises } from '#lib/model/sampleExercises.ts';
+import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+import type { Workout } from '#lib/model/workout.ts';
+import { timerView, type TimerView } from './timerView';
+
+function enrich(workout: Workout): EnrichedWorkout {
+	const result = enrichWorkout(workout, sampleExercises);
+	if (!result.ok) throw new Error(result.problems.join('\n'));
+	return result.enriched;
+}
+
+function viewAt(workout: Workout, elapsedSec: number): TimerView {
+	const enriched = enrich(workout);
+	const timeline = buildTimeline(enriched);
+	const playback = start(idlePlayback, 0);
+	return timerView(enriched, timeline, playbackPosition(playback, timeline, elapsedSec * 1000));
+}
+
+const emom = sampleWorkouts[0];
+const PREP_SEC = 10;
+
+describe('timerView for an EMOM', () => {
+	it('shows "Get ready" and the first exercise during the prep', () => {
+		expect(viewAt(emom, 0)).toEqual({
+			kind: 'prep',
+			heading: 'Get ready',
+			clock: '00:10',
+			current: undefined,
+			next: 'Two-hand swing ×15 · 24 kg',
+			segmentProgress: 0,
+			workoutProgress: 0
+		});
+	});
+
+	it('numbers the minute and shows the current and next exercise', () => {
+		const view = viewAt(emom, PREP_SEC + 61);
+
+		expect(view.kind).toBe('work');
+		expect(view.heading).toBe('Minute 2 / 9');
+		expect(view.clock).toBe('00:59');
+		expect(view.current).toBe('Goblet squat ×10 · 16 kg');
+		expect(view.next).toBe('Halo ×5 / side · 12 kg');
+	});
+
+	it('has no next exercise in the last minute', () => {
+		const view = viewAt(emom, PREP_SEC + 8 * 60 + 1);
+
+		expect(view.heading).toBe('Minute 9 / 9');
+		expect(view.next).toBeUndefined();
+	});
+
+	it('reports progress through the segment and the whole workout', () => {
+		const view = viewAt(emom, PREP_SEC + 30);
+
+		expect(view.segmentProgress).toBe(0.5);
+		expect(view.workoutProgress).toBeCloseTo(40 / 550);
+	});
+
+	it('shows rest for the part of an interval after a hold', () => {
+		const holdEmom: Workout = {
+			id: 'hold-emom',
+			name: 'Hold EMOM',
+			mode: 'emom',
+			config: { intervalSec: 60, intervals: 2 },
+			items: [
+				{
+					kind: 'hold',
+					exerciseId: 'couch-stretch',
+					variationId: 'couch-stretch',
+					holdSec: 20,
+					perSide: true
+				}
+			]
+		};
+
+		const view = viewAt(holdEmom, PREP_SEC + 45);
+
+		expect(view.kind).toBe('rest');
+		expect(view.heading).toBe('Minute 1 / 2');
+		expect(view.current).toBe('Rest');
+		expect(view.next).toBe('Couch stretch 20 s / side');
+	});
+});

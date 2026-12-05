@@ -1,26 +1,26 @@
 import { findVariation, type Exercise } from './exercise';
 import type { Workout, WorkoutItem } from './workout';
 
-export type ResolvedItem = WorkoutItem & {
+export type EnrichedItem = WorkoutItem & {
 	exerciseName: string;
 	variationName: string;
 };
 
-export type ResolvedWorkout = {
+export type EnrichedWorkout = {
 	workout: Workout;
-	items: ResolvedItem[];
+	items: EnrichedItem[];
 };
 
-export type ResolveResult =
-	{ ok: true; resolved: ResolvedWorkout } | { ok: false; problems: string[] };
+export type EnrichResult =
+	{ ok: true; enriched: EnrichedWorkout } | { ok: false; problems: string[] };
 
 /**
  * A workout only stores exercise and variation ids, which a schema can't check on its own.
  * This checks them against the exercise list and attaches the names to show.
  */
-export function resolveWorkout(workout: Workout, exercises: Exercise[]): ResolveResult {
+export function enrichWorkout(workout: Workout, exercises: Exercise[]): EnrichResult {
 	const exercisesById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
-	const items: ResolvedItem[] = [];
+	const items: EnrichedItem[] = [];
 	const problems: string[] = [];
 
 	for (const [index, item] of workout.items.entries()) {
@@ -46,5 +46,5 @@ export function resolveWorkout(workout: Workout, exercises: Exercise[]): Resolve
 		return { ok: false, problems };
 	}
 
-	return { ok: true, resolved: { workout, items } };
+	return { ok: true, enriched: { workout, items } };
 }
