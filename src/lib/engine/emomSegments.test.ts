@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ResolvedItem } from '#lib/model/resolveWorkout.ts';
+import type { EnrichedItem } from '#lib/model/enrichWorkout.ts';
 import { emomSegments } from './emomSegments';
 
-function item(variationName: string): ResolvedItem {
+function item(variationName: string): EnrichedItem {
 	return {
 		kind: 'reps',
 		exerciseId: 'x',
@@ -53,7 +53,7 @@ describe('emomSegments', () => {
 	});
 
 	describe('with holds', () => {
-		function hold(holdSec: number, perSide: boolean): ResolvedItem {
+		function hold(holdSec: number, perSide: boolean): EnrichedItem {
 			return { ...item('Couch stretch'), kind: 'hold', holdSec, perSide };
 		}
 

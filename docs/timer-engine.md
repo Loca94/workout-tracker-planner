@@ -31,7 +31,7 @@ So the position is right on every frame, however late the frame arrives, and a s
 
 ## Step 1: build the timeline
 
-`buildTimeline(resolved, { prepSec })` takes a workout whose exercises have been looked up (`resolveWorkout()` in `src/lib/model/`) and returns:
+`buildTimeline(enriched, { prepSec })` takes a workout whose exercises have been looked up (`enrichWorkout()` in `src/lib/model/`) and returns:
 
 ```ts
 type Timeline = {

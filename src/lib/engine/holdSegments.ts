@@ -1,10 +1,10 @@
-import type { ResolvedItem } from '#lib/model/resolveWorkout.ts';
+import type { EnrichedItem } from '#lib/model/enrichWorkout.ts';
 import type { Segment } from './timeline';
 
-export type ResolvedHold = Extract<ResolvedItem, { kind: 'hold' }>;
+export type EnrichedHold = Extract<EnrichedItem, { kind: 'hold' }>;
 
 /** A per-side hold becomes two segments, left then right, each lasting holdSec. */
-export function holdSegments(hold: ResolvedHold, itemIndex: number, startMs: number): Segment[] {
+export function holdSegments(hold: EnrichedHold, itemIndex: number, startMs: number): Segment[] {
 	const holdMs = hold.holdSec * 1000;
 
 	if (!hold.perSide) {

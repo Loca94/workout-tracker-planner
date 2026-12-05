@@ -3,12 +3,12 @@
 	import type { Segment, SegmentKind, Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
 	import { itemLabel } from '#lib/format/itemLabel.ts';
-	import { resolveWorkout, type ResolvedWorkout } from '#lib/model/resolveWorkout.ts';
+	import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import { sampleExercises } from '#lib/model/sampleExercises.ts';
 	import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 
 	type Inspection =
-		{ ok: true; resolved: ResolvedWorkout; timeline: Timeline } | { ok: false; message: string };
+		{ ok: true; enriched: EnrichedWorkout; timeline: Timeline } | { ok: false; message: string };
 
 	let workoutId = $state(sampleWorkouts[0].id);
 
@@ -18,11 +18,11 @@
 		const workout = sampleWorkouts.find((sample) => sample.id === id);
 		if (!workout) return { ok: false, message: `No sample workout "${id}"` };
 
-		const result = resolveWorkout(workout, sampleExercises);
+		const result = enrichWorkout(workout, sampleExercises);
 		if (!result.ok) return { ok: false, message: result.problems.join('\n') };
 
 		try {
-			return { ok: true, resolved: result.resolved, timeline: buildTimeline(result.resolved) };
+			return { ok: true, enriched: result.enriched, timeline: buildTimeline(result.enriched) };
 		} catch (problem) {
 			return { ok: false, message: problem instanceof Error ? problem.message : String(problem) };
 		}
@@ -34,11 +34,11 @@
 		rest: 'bg-rest'
 	};
 
-	function describe(segment: Segment, resolved: ResolvedWorkout): string {
+	function describe(segment: Segment, enriched: EnrichedWorkout): string {
 		if (segment.kind === 'prep') return 'Get ready';
 		if (segment.kind === 'rest') return 'Rest';
-		if (segment.itemIndex === undefined) return resolved.items.map(itemLabel).join(', ');
-		return itemLabel(resolved.items[segment.itemIndex]);
+		if (segment.itemIndex === undefined) return enriched.items.map(itemLabel).join(', ');
+		return itemLabel(enriched.items[segment.itemIndex]);
 	}
 
 	function percent(ms: number, timeline: Timeline): string {
@@ -67,7 +67,7 @@
 			{inspection.message}
 		</p>
 	{:else}
-		{@const { timeline, resolved } = inspection}
+		{@const { timeline, enriched } = inspection}
 
 		<p>
 			Total <strong>{formatClock(timeline.totalMs)}</strong> · {timeline.segments.length} segments ·
@@ -80,7 +80,7 @@
 					<div
 						class="{kindColour[segment.kind]} border-r border-surface last:border-r-0"
 						style:width={percent(segment.endMs - segment.startMs, timeline)}
-						title="{describe(segment, resolved)} ({formatClock(segment.startMs)}–{formatClock(
+						title="{describe(segment, enriched)} ({formatClock(segment.startMs)}–{formatClock(
 							segment.endMs
 						)})"
 					></div>
@@ -116,7 +116,7 @@
 							<td class="p-1">{formatClock(segment.endMs)}</td>
 							<td class="p-1">{segment.kind}</td>
 							<td class="p-1">{segment.side ?? ''}</td>
-							<td class="p-1">{describe(segment, resolved)}</td>
+							<td class="p-1">{describe(segment, enriched)}</td>
 						</tr>
 					{/each}
 				</tbody>

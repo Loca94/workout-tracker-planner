@@ -1,4 +1,4 @@
-import type { ResolvedItem } from '#lib/model/resolveWorkout.ts';
+import type { EnrichedItem } from '#lib/model/enrichWorkout.ts';
 import type { IntervalsConfig } from '#lib/model/workout.ts';
 import { holdSegments } from './holdSegments';
 import type { Segment } from './timeline';
@@ -8,7 +8,7 @@ import type { Segment } from './timeline';
  * A hold lasts its own holdSec instead of workSec (per side: left, then right). restBetweenRoundsSec replaces the last
  * rest of each round, and the workout ends on the final work block (no trailing rest).
  */
-export function intervalSegments(config: IntervalsConfig, items: ResolvedItem[]): Segment[] {
+export function intervalSegments(config: IntervalsConfig, items: EnrichedItem[]): Segment[] {
 	const segments: Segment[] = [];
 	let cursorMs = 0;
 

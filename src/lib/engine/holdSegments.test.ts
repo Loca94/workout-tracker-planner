@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { holdSegments, type ResolvedHold } from './holdSegments';
+import { holdSegments, type EnrichedHold } from './holdSegments';
 
-function hold(holdSec: number, perSide: boolean): ResolvedHold {
+function hold(holdSec: number, perSide: boolean): EnrichedHold {
 	return {
 		kind: 'hold',
 		exerciseId: 'couch-stretch',

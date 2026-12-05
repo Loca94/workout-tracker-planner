@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseSchema } from './exercise';
-import { resolveWorkout } from './resolveWorkout';
+import { enrichWorkout } from './enrichWorkout';
 import { sampleExercises } from './sampleExercises';
 import { sampleWorkouts } from './sampleWorkouts';
 import { workoutSchema } from './workout';
@@ -14,10 +14,10 @@ describe('sample data', () => {
 	);
 
 	it.each(sampleWorkouts.map((workout) => [workout.id, workout]))(
-		'workout %s is valid and resolves',
+		'workout %s is valid and can be enriched',
 		(_id, workout) => {
 			expect(workoutSchema.safeParse(workout).error?.issues).toBeUndefined();
-			expect(resolveWorkout(workout, sampleExercises)).toMatchObject({ ok: true });
+			expect(enrichWorkout(workout, sampleExercises)).toMatchObject({ ok: true });
 		}
 	);
 

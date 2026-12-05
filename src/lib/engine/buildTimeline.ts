@@ -1,4 +1,4 @@
-import type { ResolvedWorkout } from '#lib/model/resolveWorkout.ts';
+import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import { buildAlerts } from './alerts';
 import { amrapSegments } from './amrapSegments';
 import { emomSegments } from './emomSegments';
@@ -11,7 +11,7 @@ export type TimelineOptions = {
 
 const DEFAULT_PREP_SEC = 10;
 
-export function buildTimeline(resolved: ResolvedWorkout, options: TimelineOptions = {}): Timeline {
+export function buildTimeline(enriched: EnrichedWorkout, options: TimelineOptions = {}): Timeline {
 	const prepMs = (options.prepSec ?? DEFAULT_PREP_SEC) * 1000;
 	const segments: Segment[] = [];
 
@@ -19,7 +19,7 @@ export function buildTimeline(resolved: ResolvedWorkout, options: TimelineOption
 		segments.push({ startMs: 0, endMs: prepMs, kind: 'prep' });
 	}
 
-	for (const segment of modeSegments(resolved)) {
+	for (const segment of modeSegments(enriched)) {
 		segments.push({ ...segment, startMs: segment.startMs + prepMs, endMs: segment.endMs + prepMs });
 	}
 
@@ -30,7 +30,7 @@ export function buildTimeline(resolved: ResolvedWorkout, options: TimelineOption
 	};
 }
 
-function modeSegments({ workout, items }: ResolvedWorkout): Segment[] {
+function modeSegments({ workout, items }: EnrichedWorkout): Segment[] {
 	switch (workout.mode) {
 		case 'emom':
 			return emomSegments(workout.config, items);

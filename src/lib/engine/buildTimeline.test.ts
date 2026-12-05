@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { resolveWorkout, type ResolvedWorkout } from '#lib/model/resolveWorkout.ts';
+import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import { sampleExercises } from '#lib/model/sampleExercises.ts';
 import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 import { buildTimeline } from './buildTimeline';
 
-function resolvedSample(id: string): ResolvedWorkout {
+function enrichedSample(id: string): EnrichedWorkout {
 	const workout = sampleWorkouts.find((sample) => sample.id === id);
 	if (!workout) throw new Error(`No sample workout "${id}"`);
 
-	const result = resolveWorkout(workout, sampleExercises);
+	const result = enrichWorkout(workout, sampleExercises);
 	if (!result.ok) throw new Error(result.problems.join('\n'));
 
-	return result.resolved;
+	return result.enriched;
 }
 
 describe('buildTimeline', () => {
-	const emom = resolvedSample('sample-emom');
+	const emom = enrichedSample('sample-emom');
 
 	it('starts with a 10-second prep by default', () => {
 		const timeline = buildTimeline(emom);
@@ -65,7 +65,7 @@ describe('buildTimeline', () => {
 	});
 
 	it('builds an AMRAP as prep plus one 20-minute work segment', () => {
-		const timeline = buildTimeline(resolvedSample('sample-amrap'));
+		const timeline = buildTimeline(enrichedSample('sample-amrap'));
 
 		expect(timeline.segments).toEqual([
 			{ startMs: 0, endMs: 10_000, kind: 'prep' },
@@ -75,14 +75,14 @@ describe('buildTimeline', () => {
 	});
 
 	it('builds the Tabata sample: prep, then 8 work blocks and 7 rests', () => {
-		const timeline = buildTimeline(resolvedSample('sample-tabata'));
+		const timeline = buildTimeline(enrichedSample('sample-tabata'));
 
 		expect(timeline.segments).toHaveLength(1 + 15);
 		expect(timeline.totalMs).toBe(10_000 + 8 * 20_000 + 7 * 10_000);
 	});
 
 	it('builds the mobility flow with each hold split into left and right', () => {
-		const timeline = buildTimeline(resolvedSample('sample-mobility'));
+		const timeline = buildTimeline(enrichedSample('sample-mobility'));
 
 		expect(timeline.segments.map((segment) => [segment.kind, segment.side])).toEqual([
 			['prep', undefined],

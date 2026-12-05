@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { ResolvedItem } from '#lib/model/resolveWorkout.ts';
+import type { EnrichedItem } from '#lib/model/enrichWorkout.ts';
 import { intervalSegments } from './intervalSegments';
 
 const names = { exerciseId: 'x', variationId: 'x', exerciseName: 'X', variationName: 'X' };
 
-function reps(): ResolvedItem {
+function reps(): EnrichedItem {
 	return { ...names, kind: 'reps', reps: 10, perSide: false };
 }
 
-function hold(holdSec: number, perSide = false): ResolvedItem {
+function hold(holdSec: number, perSide = false): EnrichedItem {
 	return { ...names, kind: 'hold', holdSec, perSide };
 }
 

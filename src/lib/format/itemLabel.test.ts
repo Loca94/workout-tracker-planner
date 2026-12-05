@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { itemLabel } from './itemLabel';
-import type { ResolvedItem } from '#lib/model/resolveWorkout.ts';
+import type { EnrichedItem } from '#lib/model/enrichWorkout.ts';
 
 const names = {
 	exerciseId: 'halo',
@@ -11,25 +11,25 @@ const names = {
 
 describe('itemLabel', () => {
 	it('shows reps and load', () => {
-		const item: ResolvedItem = { ...names, kind: 'reps', reps: 10, loadKg: 12, perSide: false };
+		const item: EnrichedItem = { ...names, kind: 'reps', reps: 10, loadKg: 12, perSide: false };
 
 		expect(itemLabel(item)).toBe('Halo ×10 · 12 kg');
 	});
 
 	it('marks per-side reps', () => {
-		const item: ResolvedItem = { ...names, kind: 'reps', reps: 5, loadKg: 12, perSide: true };
+		const item: EnrichedItem = { ...names, kind: 'reps', reps: 5, loadKg: 12, perSide: true };
 
 		expect(itemLabel(item)).toBe('Halo ×5 / side · 12 kg');
 	});
 
 	it('leaves out the load when there is none', () => {
-		const item: ResolvedItem = { ...names, kind: 'reps', reps: 8, perSide: false };
+		const item: EnrichedItem = { ...names, kind: 'reps', reps: 8, perSide: false };
 
 		expect(itemLabel(item)).toBe('Halo ×8');
 	});
 
 	it('shows the duration of a hold', () => {
-		const item: ResolvedItem = {
+		const item: EnrichedItem = {
 			...names,
 			variationName: 'Couch stretch',
 			kind: 'hold',
@@ -41,7 +41,7 @@ describe('itemLabel', () => {
 	});
 
 	it('uses the variation name, not the exercise name', () => {
-		const item: ResolvedItem = {
+		const item: EnrichedItem = {
 			...names,
 			variationName: 'Squat halo',
 			kind: 'reps',
