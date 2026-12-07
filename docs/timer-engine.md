@@ -157,15 +157,18 @@ Both work while paused, and the state stays paused.
 
 `alertSound.ts` gives each alert type its own voice: a few short oscillator beeps, with no audio files. Browsers only allow audio to start inside a tap, so the `AudioContext` is created on the Start tap and unlocked by playing one silent sample, which iOS needs. Without Web Audio the workout runs silently.
 
+The screen also has to stay on. `wakeLock.ts` requests a screen wake lock on Start and releases it when the workout finishes or the page closes; it's kept through a pause. Browsers drop the lock whenever the page is hidden, so it is requested again each time the page becomes visible. Where the API is missing or the request is refused, the Timer shows a "Keep your screen on" hint.
+
 ## Files
 
-| File                                                         | Role                                                           |
-| ------------------------------------------------------------ | -------------------------------------------------------------- |
-| `timeline.ts`                                                | The `Timeline`, `Segment` and `Alert` types, and `segmentAt()` |
-| `buildTimeline.ts`                                           | Adds the prep and picks the mode's segment builder             |
-| `emomSegments.ts`, `amrapSegments.ts`, `intervalSegments.ts` | One builder per mode                                           |
-| `holdSegments.ts`                                            | Times a hold, splitting it into left and right                 |
-| `alerts.ts`                                                  | Builds the sorted alert list from the segments                 |
-| `playback.ts`                                                | The playback state machine and `playbackPosition()`            |
-| `alertScheduler.ts`                                          | Schedules the alerts on the audio clock; `alertsInWindow()`    |
-| `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`               |
+| File                                                         | Role                                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `timeline.ts`                                                | The `Timeline`, `Segment` and `Alert` types, and `segmentAt()`                                    |
+| `buildTimeline.ts`                                           | Adds the prep and picks the mode's segment builder                                                |
+| `emomSegments.ts`, `amrapSegments.ts`, `intervalSegments.ts` | One builder per mode                                                                              |
+| `holdSegments.ts`                                            | Times a hold, splitting it into left and right                                                    |
+| `alerts.ts`                                                  | Builds the sorted alert list from the segments                                                    |
+| `playback.ts`                                                | The playback state machine and `playbackPosition()`                                               |
+| `alertScheduler.ts`                                          | Schedules the alerts on the audio clock; `alertsInWindow()`                                       |
+| `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                                                  |
+| `wakeLock.ts`                                                | Keeps the screen on during a workout, requesting the lock again whenever the page becomes visible |

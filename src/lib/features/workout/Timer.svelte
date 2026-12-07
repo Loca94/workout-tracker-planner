@@ -106,6 +106,10 @@
 					</div>
 				</div>
 
+				{#if session.wakeLockStatus === 'unsupported' || session.wakeLockStatus === 'refused'}
+					<p class="text-sm text-muted">Keep your screen on: this browser can't keep it awake.</p>
+				{/if}
+
 				<Dialog bind:open={confirmingEnd} title="End the workout?">
 					The timer stops here and shows your total time.
 					{#snippet actions()}

@@ -13,6 +13,7 @@ import {
 	type PlaybackState
 } from '#lib/engine/playback.ts';
 import type { Timeline } from '#lib/engine/timeline.ts';
+import { createWakeLock, type ScreenWakeLock, type WakeLockStatus } from '#lib/engine/wakeLock.ts';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
 
@@ -21,10 +22,12 @@ export class Session {
 	playback: PlaybackState = $state(idlePlayback);
 	now: number = $state(Date.now());
 	muted: boolean = $state(false);
+	wakeLockStatus: WakeLockStatus = $state('off');
 	readonly position: PlaybackPosition;
 
 	private frame: number | undefined;
 	private alerts: AlertScheduler | undefined;
+	private wakeLock: ScreenWakeLock | undefined;
 
 	constructor(timeline: Timeline) {
 		this.timeline = timeline;
@@ -40,6 +43,8 @@ export class Session {
 			this.alerts = createAlertScheduler(this.timeline, context);
 			this.alerts.setMuted(this.muted);
 		}
+		this.wakeLock = createWakeLock((status) => (this.wakeLockStatus = status));
+		this.wakeLock.acquire();
 		this.apply(start);
 	}
 
@@ -71,18 +76,24 @@ export class Session {
 	destroy(): void {
 		this.stopLoop();
 		this.alerts?.stop();
+		this.wakeLock?.release();
 	}
 
 	private apply(transition: Transition): void {
 		this.now = Date.now();
-		this.playback = transition(this.playback, this.now);
-		this.alerts?.update(this.playback);
+		this.setPlayback(transition(this.playback, this.now));
 
 		if (this.playback.status === 'running') {
 			this.startLoop();
 		} else {
 			this.stopLoop();
 		}
+	}
+
+	private setPlayback(next: PlaybackState): void {
+		this.playback = next;
+		this.alerts?.update(next);
+		if (next.status === 'finished') this.wakeLock?.release();
 	}
 
 	// requestAnimationFrame doesn't fire in a hidden tab, so the loop pauses on its own
@@ -95,8 +106,7 @@ export class Session {
 
 			if (this.position.finished) {
 				this.frame = undefined;
-				this.playback = finish(this.playback, this.now);
-				this.alerts?.update(this.playback);
+				this.setPlayback(finish(this.playback, this.now));
 				return;
 			}
 

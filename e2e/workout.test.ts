@@ -97,3 +97,40 @@ test('the mute button toggles the sound', async ({ page }) => {
 	await page.getByRole('button', { name: 'Unmute' }).click();
 	await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible();
 });
+
+test('the screen is kept awake from Start until the workout ends', async ({ page }) => {
+	await page.addInitScript(() => {
+		const calls: string[] = [];
+		Object.assign(window, { wakeLockCalls: calls });
+		Object.defineProperty(navigator, 'wakeLock', {
+			value: {
+				request: async () => {
+					calls.push('request');
+					return { released: false, release: async () => void calls.push('release') };
+				}
+			}
+		});
+	});
+	const wakeLockCalls = () =>
+		page.evaluate(() => (window as { wakeLockCalls?: string[] }).wakeLockCalls);
+
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+	await expect.poll(wakeLockCalls).toEqual(['request']);
+	await expect(page.getByText('Keep your screen on')).toBeHidden();
+
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.getByRole('button', { name: 'End workout' }).click();
+	await expect.poll(wakeLockCalls).toEqual(['request', 'release']);
+});
+
+test('a browser without a wake lock shows the keep-your-screen-on hint', async ({ page }) => {
+	await page.addInitScript(() => {
+		delete (Navigator.prototype as { wakeLock?: unknown }).wakeLock;
+	});
+
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+
+	await expect(page.getByText('Keep your screen on')).toBeVisible();
+});

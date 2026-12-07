@@ -39,7 +39,12 @@ export function createAlertScheduler(timeline: Timeline, context: AudioContext):
 
 	function scheduleAhead(): void {
 		const elapsedMs = playbackPosition(playback, timeline, Date.now()).elapsedMs;
-		const due: number[] = alertsInWindow(timeline.alerts, elapsedMs, elapsedMs + LOOKAHEAD_MS, scheduled);
+		const due: number[] = alertsInWindow(
+			timeline.alerts,
+			elapsedMs,
+			elapsedMs + LOOKAHEAD_MS,
+			scheduled
+		);
 
 		for (const index of due) {
 			const alert = timeline.alerts[index];
