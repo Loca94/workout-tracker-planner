@@ -12,6 +12,7 @@ async function openWorkout(page: Page, id: string): Promise<void> {
 // The button is server-rendered, so a click before hydration does nothing: retry until it takes.
 async function startWorkout(page: Page): Promise<void> {
 	const start = page.getByRole('button', { name: 'Start' });
+	await expect(start).toBeVisible();
 	await expect(async () => {
 		if (await start.isVisible()) await start.click();
 		await expect(start).toBeHidden({ timeout: 2_000 });
@@ -133,4 +134,19 @@ test('a browser without a wake lock shows the keep-your-screen-on hint', async (
 	await startWorkout(page);
 
 	await expect(page.getByText('Keep your screen on')).toBeVisible();
+});
+
+test('going back mid-workout asks first, and stays when you cancel', async ({ page }) => {
+	// Wait for hydration, so the link is a SvelteKit navigation and Back stays inside the app.
+	await page.goto('/', { waitUntil: 'networkidle' });
+	await page.getByRole('link', { name: 'Start Swing, squat, halo EMOM' }).click();
+	await startWorkout(page);
+
+	page.once('dialog', (dialog) => dialog.dismiss());
+	await page.goBack();
+	await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+
+	page.once('dialog', (dialog) => dialog.accept());
+	await page.goBack();
+	await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
 });

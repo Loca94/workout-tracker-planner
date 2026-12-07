@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { activeMs } from '#lib/engine/playback.ts';
 	import type { SegmentKind, Timeline } from '#lib/engine/timeline.ts';
@@ -20,13 +20,20 @@
 	// The page wraps this component in {#key}, so a different workout gets a new Timer.
 	// svelte-ignore state_referenced_locally
 	const session = new Session(timeline);
-	onDestroy(() => session.destroy());
 
 	const view = $derived(timerView(enriched, timeline, session.position));
-	const status = $derived(session.playback.status);
+	const status = $derived(session.status);
+	const inProgress = $derived(status === 'running' || status === 'paused');
 	const totalTime = $derived(formatClock(activeMs(session.playback, session.now)));
 
 	let confirmingEnd = $state(false);
+
+	beforeNavigate((navigation) => {
+		if (!inProgress) return;
+		// Closing the tab or leaving the site: cancelling makes the browser ask "Leave site?".
+		if (navigation.type === 'leave') return navigation.cancel();
+		if (!confirm('Leave the workout? It will stop and nothing is saved.')) navigation.cancel();
+	});
 
 	function endWorkout(): void {
 		confirmingEnd = false;
@@ -106,7 +113,7 @@
 					</div>
 				</div>
 
-				{#if session.wakeLockStatus === 'unsupported' || session.wakeLockStatus === 'refused'}
+				{#if session.wakeLock.status === 'unsupported' || session.wakeLock.status === 'refused'}
 					<p class="text-sm text-muted">Keep your screen on: this browser can't keep it awake.</p>
 				{/if}
 

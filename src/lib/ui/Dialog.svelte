@@ -5,18 +5,18 @@
 
 	let { open = $bindable(), title, children, actions }: Props = $props();
 
-	let dialog: HTMLDialogElement;
 	const titleId = $props.id();
 
-	$effect(() => {
+	// An attachment re-runs when `open` changes; `showModal()` is what makes the dialog modal.
+	function syncOpen(dialog: HTMLDialogElement): void {
 		if (open && !dialog.open) dialog.showModal();
 		if (!open && dialog.open) dialog.close();
-	});
+	}
 </script>
 
 <!-- Esc and the browser's own close fire "close", which keeps `open` in sync. -->
 <dialog
-	bind:this={dialog}
+	{@attach syncOpen}
 	aria-labelledby={titleId}
 	onclose={() => (open = false)}
 	class="m-auto w-[min(28rem,calc(100%-2rem))] rounded bg-surface p-6 text-ink backdrop:bg-ink/50"

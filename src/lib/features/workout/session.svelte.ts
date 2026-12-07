@@ -1,4 +1,4 @@
-import { createAlertScheduler, type AlertScheduler } from '#lib/engine/alertScheduler.ts';
+import { playAlerts } from '#lib/engine/alertScheduler.ts';
 import { createAudioContext } from '#lib/engine/alertSound.ts';
 import {
 	finish,
@@ -10,41 +10,55 @@ import {
 	skipForward,
 	start,
 	type PlaybackPosition,
-	type PlaybackState
+	type PlaybackState,
+	type PlaybackStatus
 } from '#lib/engine/playback.ts';
 import type { Timeline } from '#lib/engine/timeline.ts';
-import { createWakeLock, type ScreenWakeLock, type WakeLockStatus } from '#lib/engine/wakeLock.ts';
+import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
 
+/**
+ * Create it while a component is setting up: its effects (frame loop, alerts, wake lock) then
+ * belong to that component, and Svelte stops them when the component goes away.
+ */
 export class Session {
 	readonly timeline: Timeline;
-	playback: PlaybackState = $state(idlePlayback);
+	playback: PlaybackState = $state.raw(idlePlayback);
 	now: number = $state(Date.now());
 	muted: boolean = $state(false);
-	wakeLockStatus: WakeLockStatus = $state('off');
+	readonly status: PlaybackStatus;
 	readonly position: PlaybackPosition;
+	readonly wakeLock: ScreenWakeLock;
 
-	private frame: number | undefined;
-	private alerts: AlertScheduler | undefined;
-	private wakeLock: ScreenWakeLock | undefined;
+	private audio: AudioContext | undefined = $state.raw();
 
 	constructor(timeline: Timeline) {
 		this.timeline = timeline;
+		this.status = $derived(this.playback.status);
 		this.position = $derived(playbackPosition(this.playback, this.timeline, this.now));
+		this.wakeLock = new ScreenWakeLock(() => this.status === 'running' || this.status === 'paused');
+
+		$effect(() => {
+			if (this.status === 'running') return this.runFrameLoop();
+		});
+
+		$effect(() => {
+			if (!this.audio || this.muted || this.status !== 'running') return;
+			return playAlerts(this.timeline, this.audio, this.playback);
+		});
+
+		$effect(() => {
+			const audio = this.audio;
+			if (audio) return () => void audio.close();
+		});
 	}
 
 	/** Must be called from a tap: browsers only allow audio to start inside a user gesture. */
 	start(): void {
-		if (this.playback.status !== 'idle') return;
+		if (this.status !== 'idle') return;
 
-		const context = createAudioContext();
-		if (context) {
-			this.alerts = createAlertScheduler(this.timeline, context);
-			this.alerts.setMuted(this.muted);
-		}
-		this.wakeLock = createWakeLock((status) => (this.wakeLockStatus = status));
-		this.wakeLock.acquire();
+		this.audio = createAudioContext();
 		this.apply(start);
 	}
 
@@ -70,56 +84,28 @@ export class Session {
 
 	toggleMute(): void {
 		this.muted = !this.muted;
-		this.alerts?.setMuted(this.muted);
-	}
-
-	destroy(): void {
-		this.stopLoop();
-		this.alerts?.stop();
-		this.wakeLock?.release();
 	}
 
 	private apply(transition: Transition): void {
 		this.now = Date.now();
-		this.setPlayback(transition(this.playback, this.now));
-
-		if (this.playback.status === 'running') {
-			this.startLoop();
-		} else {
-			this.stopLoop();
-		}
-	}
-
-	private setPlayback(next: PlaybackState): void {
-		this.playback = next;
-		this.alerts?.update(next);
-		if (next.status === 'finished') this.wakeLock?.release();
+		this.playback = transition(this.playback, this.now);
 	}
 
 	// requestAnimationFrame doesn't fire in a hidden tab, so the loop pauses on its own
 	// while the page is hidden; the position catches up from the timestamps on return.
-	private startLoop(): void {
-		if (this.frame !== undefined) return;
+	private runFrameLoop(): () => void {
+		let frame = 0;
 
 		const tick = () => {
 			this.now = Date.now();
-
 			if (this.position.finished) {
-				this.frame = undefined;
-				this.setPlayback(finish(this.playback, this.now));
+				this.playback = finish(this.playback, this.now);
 				return;
 			}
-
-			this.frame = requestAnimationFrame(tick);
+			frame = requestAnimationFrame(tick);
 		};
 
-		this.frame = requestAnimationFrame(tick);
-	}
-
-	private stopLoop(): void {
-		if (this.frame === undefined) return;
-
-		cancelAnimationFrame(this.frame);
-		this.frame = undefined;
+		frame = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(frame);
 	}
 }
