@@ -98,7 +98,12 @@
 							Skip
 						</Button>
 					</div>
-					<Button variant="danger" onclick={() => (confirmingEnd = true)}>End</Button>
+					<div class="grid grid-cols-2 gap-3">
+						<Button variant="secondary" onclick={() => session.toggleMute()}>
+							{session.muted ? 'Unmute' : 'Mute'}
+						</Button>
+						<Button variant="danger" onclick={() => (confirmingEnd = true)}>End</Button>
+					</div>
 				</div>
 
 				<Dialog bind:open={confirmingEnd} title="End the workout?">

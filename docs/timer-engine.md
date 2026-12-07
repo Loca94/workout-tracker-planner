@@ -1,11 +1,12 @@
 # Timer engine
 
-The timer engine turns a workout into a schedule and keeps track of where you are in it. It lives in `src/lib/engine/`. It is plain TypeScript with no Svelte, no browser APIs and no display text, so every part of it is unit-tested with plain numbers.
+The timer engine turns a workout into a schedule and keeps track of where you are in it. It lives in `src/lib/engine/`. It is plain TypeScript with no Svelte and no display text. Everything except the sound is pure, so it is unit-tested with plain numbers; the sound is a thin Web Audio layer on top (step 3).
 
-It works in two steps:
+It works in three steps:
 
 1. **Build** the whole timeline up front, before the workout starts.
 2. **Play** it back: work out the current position from the clock whenever the screen needs it.
+3. **Sound** the alerts on the audio clock, a couple of seconds ahead.
 
 ## Why timestamps instead of `setInterval`
 
@@ -144,6 +145,18 @@ Skipping changes only `offsetMs`:
 
 Both work while paused, and the state stays paused.
 
+`activeMs(state, now)` is the time actually trained: from the start to now (or to the finish), minus the pauses. Skipped time doesn't count. The finished screen shows it as the total time.
+
+## Step 3: sound the alerts
+
+`setTimeout` is a poor metronome: a busy or hidden page fires it late. Web Audio has its own clock (`AudioContext.currentTime`), and a sound scheduled on it plays on time even if the page is busy. So `alertScheduler.ts` doesn't play alerts when they're due. It schedules them a little ahead:
+
+- Every 250 ms it takes the alerts in the next 2 s (`alertsInWindow`, pure and unit-tested) and schedules each one at `currentTime + (atMs − elapsed) / 1000`.
+- It remembers which alerts are already scheduled, so none is scheduled twice.
+- Any change (pause, resume, skip, mute, finish) cancels the sounds that haven't started yet and schedules again from the new position. Alerts before the new position are skipped. A beep that has already started plays to the end.
+
+`alertSound.ts` gives each alert type its own voice: a few short oscillator beeps, with no audio files. Browsers only allow audio to start inside a tap, so the `AudioContext` is created on the Start tap and unlocked by playing one silent sample, which iOS needs. Without Web Audio the workout runs silently.
+
 ## Files
 
 | File                                                         | Role                                                           |
@@ -154,3 +167,5 @@ Both work while paused, and the state stays paused.
 | `holdSegments.ts`                                            | Times a hold, splitting it into left and right                 |
 | `alerts.ts`                                                  | Builds the sorted alert list from the segments                 |
 | `playback.ts`                                                | The playback state machine and `playbackPosition()`            |
+| `alertScheduler.ts`                                          | Schedules the alerts on the audio clock; `alertsInWindow()`    |
+| `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`               |

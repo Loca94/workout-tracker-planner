@@ -13,8 +13,8 @@ async function openWorkout(page: Page, id: string): Promise<void> {
 async function startWorkout(page: Page): Promise<void> {
 	const start = page.getByRole('button', { name: 'Start' });
 	await expect(async () => {
-		await start.click({ timeout: 1_000 });
-		await expect(start).toBeHidden({ timeout: 500 });
+		if (await start.isVisible()) await start.click();
+		await expect(start).toBeHidden({ timeout: 2_000 });
 	}).toPass();
 }
 
@@ -85,4 +85,15 @@ test('ending asks for confirmation, then shows the total time', async ({ page })
 	await expect(page.getByText('Done')).toBeVisible();
 	await expect(page.getByText('Total time 00:30')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
+});
+
+test('the mute button toggles the sound', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+
+	await page.getByRole('button', { name: 'Mute' }).click();
+	await expect(page.getByRole('button', { name: 'Unmute' })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Unmute' }).click();
+	await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible();
 });

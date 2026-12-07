@@ -1,3 +1,5 @@
+import { createAlertScheduler, type AlertScheduler } from '#lib/engine/alertScheduler.ts';
+import { createAudioContext } from '#lib/engine/alertSound.ts';
 import {
 	finish,
 	idlePlayback,
@@ -18,16 +20,26 @@ export class Session {
 	readonly timeline: Timeline;
 	playback: PlaybackState = $state(idlePlayback);
 	now: number = $state(Date.now());
+	muted: boolean = $state(false);
 	readonly position: PlaybackPosition;
 
 	private frame: number | undefined;
+	private alerts: AlertScheduler | undefined;
 
 	constructor(timeline: Timeline) {
 		this.timeline = timeline;
 		this.position = $derived(playbackPosition(this.playback, this.timeline, this.now));
 	}
 
+	/** Must be called from a tap: browsers only allow audio to start inside a user gesture. */
 	start(): void {
+		if (this.playback.status !== 'idle') return;
+
+		const context = createAudioContext();
+		if (context) {
+			this.alerts = createAlertScheduler(this.timeline, context);
+			this.alerts.setMuted(this.muted);
+		}
 		this.apply(start);
 	}
 
@@ -51,13 +63,20 @@ export class Session {
 		this.apply((state, now) => skipBack(state, this.timeline, now));
 	}
 
+	toggleMute(): void {
+		this.muted = !this.muted;
+		this.alerts?.setMuted(this.muted);
+	}
+
 	destroy(): void {
 		this.stopLoop();
+		this.alerts?.stop();
 	}
 
 	private apply(transition: Transition): void {
 		this.now = Date.now();
 		this.playback = transition(this.playback, this.now);
+		this.alerts?.update(this.playback);
 
 		if (this.playback.status === 'running') {
 			this.startLoop();
@@ -77,6 +96,7 @@ export class Session {
 			if (this.position.finished) {
 				this.frame = undefined;
 				this.playback = finish(this.playback, this.now);
+				this.alerts?.update(this.playback);
 				return;
 			}
 
