@@ -1,5 +1,10 @@
 import type { PlaybackPosition } from '#lib/engine/playback.ts';
-import type { Segment, SegmentKind, Timeline } from '#lib/engine/timeline.ts';
+import {
+	workStartMs,
+	type Segment,
+	type SegmentKind,
+	type Timeline
+} from '#lib/engine/timeline.ts';
 import { formatClock } from '#lib/format/clock.ts';
 import { emomLabel } from '#lib/format/emomLabel.ts';
 import { itemLabel } from '#lib/format/itemLabel.ts';
@@ -41,7 +46,7 @@ function heading(enriched: EnrichedWorkout, timeline: Timeline, segment: Segment
 	if (segment.kind === 'prep' || workout.mode !== 'emom') return segmentKindLabel(segment.kind);
 
 	const intervalMs = workout.config.intervalSec * 1000;
-	const interval = Math.floor((segment.startMs - prepMs(timeline)) / intervalMs) + 1;
+	const interval = Math.floor((segment.startMs - workStartMs(timeline)) / intervalMs) + 1;
 
 	return emomLabel(interval, workout.config.intervals, workout.config.intervalSec);
 }
@@ -63,9 +68,4 @@ function nextWorkSegment(timeline: Timeline, afterIndex: number): Segment | unde
 function itemLabelAt(enriched: EnrichedWorkout, segment: Segment): string | undefined {
 	if (segment.itemIndex === undefined) return undefined;
 	return itemLabel(enriched.items[segment.itemIndex]);
-}
-
-function prepMs(timeline: Timeline): number {
-	const first = timeline.segments[0];
-	return first.kind === 'prep' ? first.endMs : 0;
 }

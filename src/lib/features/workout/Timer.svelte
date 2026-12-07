@@ -26,6 +26,13 @@
 	const inProgress = $derived(status === 'running' || status === 'paused');
 	const totalTime = $derived(formatClock(activeMs(session.playback, session.now)));
 
+	const amrap = $derived(enriched.workout.mode === 'amrap');
+	const countingRounds = $derived(amrap && view.kind === 'work');
+	const rounds = $derived(session.rounds);
+	// In an AMRAP, skipping inside the work would only end it early or break the round splits.
+	const canSkipBack = $derived(!amrap);
+	const canSkipForward = $derived(!amrap || view.kind === 'prep');
+
 	let confirmingEnd = $state(false);
 
 	beforeNavigate((navigation) => {
@@ -49,7 +56,7 @@
 
 <main
 	class={[
-		'flex min-h-dvh flex-col gap-6 p-4 text-center',
+		'flex min-h-dvh flex-col gap-4 p-4 text-center',
 		status === 'finished' ? 'bg-surface' : background[view.kind]
 	]}
 >
@@ -65,7 +72,10 @@
 		</div>
 	{:else}
 		<div class="flex flex-1 flex-col items-center justify-center gap-4">
-			<p class="text-2xl font-semibold">{view.heading}</p>
+			<!-- In an AMRAP's work the round count takes the heading's place. -->
+			{#if !countingRounds}
+				<p class="text-2xl font-semibold">{view.heading}</p>
+			{/if}
 			{#if status === 'paused'}
 				<p class="text-xl font-semibold uppercase">Paused</p>
 			{/if}
@@ -76,10 +86,23 @@
 			{#if view.next}
 				<p class="text-xl text-balance">Next: {view.next}</p>
 			{/if}
+			{#if countingRounds}
+				<p class="text-2xl font-semibold">
+					Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
+				</p>
+				{#if rounds.splits}
+					<p class="text-xl tabular-nums">
+						Last {formatClock(rounds.splits.lastMs)} · Avg {formatClock(rounds.splits.averageMs)}
+					</p>
+				{/if}
+			{/if}
 		</div>
 
 		<div class="mx-auto w-full max-w-xl space-y-6">
-			<ProgressBar value={view.segmentProgress} label="Current segment" />
+			<!-- An AMRAP's work is one long segment: the workout bar at the top already shows it. -->
+			{#if !countingRounds}
+				<ProgressBar value={view.segmentProgress} label="Current segment" />
+			{/if}
 
 			{#if status === 'idle'}
 				<div class="flex flex-col items-center gap-3">
@@ -88,22 +111,59 @@
 				</div>
 			{:else}
 				<div class="flex flex-col gap-3">
-					<div class="grid grid-cols-[1fr_2fr_1fr] gap-3">
-						<Button variant="secondary" aria-label="Skip back" onclick={() => session.skipBack()}>
-							Back
-						</Button>
-						{#if status === 'paused'}
-							<Button size="xl" onclick={() => session.resume()}>Resume</Button>
-						{:else}
-							<Button size="xl" onclick={() => session.pause()}>Pause</Button>
-						{/if}
+					{#if countingRounds}
 						<Button
-							variant="secondary"
-							aria-label="Skip forward"
-							onclick={() => session.skipForward()}
+							size="xl"
+							class="min-h-[40dvh] w-full"
+							disabled={status === 'paused'}
+							onclick={() => session.markRound()}
 						>
-							Skip
+							Round done
 						</Button>
+					{/if}
+					<div class="flex gap-3">
+						{#if canSkipBack}
+							<Button
+								variant="secondary"
+								class="flex-1"
+								aria-label="Skip back"
+								onclick={() => session.skipBack()}
+							>
+								Back
+							</Button>
+						{/if}
+						{#if countingRounds}
+							<Button
+								variant="secondary"
+								class="flex-1"
+								disabled={rounds.count === 0}
+								onclick={() => session.undoRound()}
+							>
+								Undo round
+							</Button>
+						{/if}
+						{#if status === 'paused'}
+							<Button size="xl" class="flex-2" onclick={() => session.resume()}>Resume</Button>
+						{:else}
+							<Button
+								size="xl"
+								variant={countingRounds ? 'secondary' : 'primary'}
+								class="flex-2"
+								onclick={() => session.pause()}
+							>
+								Pause
+							</Button>
+						{/if}
+						{#if canSkipForward}
+							<Button
+								variant="secondary"
+								class="flex-1"
+								aria-label="Skip forward"
+								onclick={() => session.skipForward()}
+							>
+								Skip
+							</Button>
+						{/if}
 					</div>
 					<div class="grid grid-cols-2 gap-3">
 						<Button variant="secondary" onclick={() => session.toggleMute()}>

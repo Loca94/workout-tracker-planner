@@ -54,3 +54,9 @@ export function segmentAt(timeline: Timeline, ms: number): SegmentPosition {
 
 	return { segmentIndex: lastIndex, elapsedInSegmentMs: last.endMs - last.startMs };
 }
+
+/** Where the workout itself starts: the end of the prep, or 0 when there is none. */
+export function workStartMs(timeline: Timeline): number {
+	const first = timeline.segments[0];
+	return first.kind === 'prep' ? first.endMs : 0;
+}

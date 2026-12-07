@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { segmentAt, type Timeline } from './timeline';
+import { segmentAt, workStartMs, type Timeline } from './timeline';
 
 const timeline: Timeline = {
 	totalMs: 130_000,
@@ -38,5 +38,15 @@ describe('segmentAt', () => {
 		expect(() => segmentAt({ totalMs: 0, segments: [], alerts: [] }, 0)).toThrow(
 			'The timeline has no segments'
 		);
+	});
+});
+
+describe('workStartMs', () => {
+	it('is the end of the prep segment', () => {
+		expect(workStartMs(timeline)).toBe(10_000);
+	});
+
+	it('is 0 when the timeline has no prep', () => {
+		expect(workStartMs({ ...timeline, segments: timeline.segments.slice(1) })).toBe(0);
 	});
 });

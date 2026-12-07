@@ -13,7 +13,13 @@ import {
 	type PlaybackState,
 	type PlaybackStatus
 } from '#lib/engine/playback.ts';
-import type { Timeline } from '#lib/engine/timeline.ts';
+import {
+	addRoundMark,
+	removeLastRoundMark,
+	roundStats,
+	type RoundStats
+} from '#lib/engine/rounds.ts';
+import { workStartMs, type Timeline } from '#lib/engine/timeline.ts';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
@@ -27,8 +33,11 @@ export class Session {
 	playback: PlaybackState = $state.raw(idlePlayback);
 	now: number = $state(Date.now());
 	muted: boolean = $state(false);
+	// Kept apart from playback, so a round tap doesn't restart the alerts effect.
+	roundMarksMs: number[] = $state.raw([]);
 	readonly status: PlaybackStatus;
 	readonly position: PlaybackPosition;
+	readonly rounds: RoundStats;
 	readonly wakeLock: ScreenWakeLock;
 
 	private audio: AudioContext | undefined = $state.raw();
@@ -37,6 +46,7 @@ export class Session {
 		this.timeline = timeline;
 		this.status = $derived(this.playback.status);
 		this.position = $derived(playbackPosition(this.playback, this.timeline, this.now));
+		this.rounds = $derived(roundStats(this.roundMarksMs, workStartMs(this.timeline)));
 		this.wakeLock = new ScreenWakeLock(() => this.status === 'running' || this.status === 'paused');
 
 		$effect(() => {
@@ -80,6 +90,21 @@ export class Session {
 
 	skipBack(): void {
 		this.apply((state, now) => skipBack(state, this.timeline, now));
+	}
+
+	/** Only counts while the work is running: not in the prep, and not while paused. */
+	markRound(): void {
+		if (this.status !== 'running') return;
+
+		this.now = Date.now();
+		const segment = this.timeline.segments[this.position.segmentIndex];
+		if (segment.kind !== 'work') return;
+
+		this.roundMarksMs = addRoundMark(this.roundMarksMs, this.position.elapsedMs);
+	}
+
+	undoRound(): void {
+		this.roundMarksMs = removeLastRoundMark(this.roundMarksMs);
 	}
 
 	toggleMute(): void {

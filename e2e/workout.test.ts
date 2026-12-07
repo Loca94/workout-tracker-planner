@@ -88,6 +88,41 @@ test('ending asks for confirmation, then shows the total time', async ({ page })
 	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 });
 
+test('an AMRAP counts rounds with their splits, and undo removes the last one', async ({
+	page
+}) => {
+	await openWorkout(page, 'sample-amrap');
+	await startWorkout(page);
+
+	const roundDone = page.getByRole('button', { name: 'Round done' });
+	await expect(roundDone).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Skip back' })).toBeHidden();
+
+	// Skipping the prep lands exactly on the start of the work, so the splits are round numbers.
+	await page.getByRole('button', { name: 'Skip forward' }).click();
+	await expect(page.getByText('Rounds 0')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Skip forward' })).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Undo round' })).toBeDisabled();
+
+	await page.clock.runFor(60_000);
+	await roundDone.click();
+	await roundDone.click();
+	await expect(page.getByText('Rounds 1')).toBeVisible();
+	await expect(page.getByText('Last 01:00 · Avg 01:00')).toBeVisible();
+
+	await page.clock.runFor(30_000);
+	await roundDone.click();
+	await expect(page.getByText('Rounds 2')).toBeVisible();
+	await expect(page.getByText('Last 00:30 · Avg 00:45')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Pause' }).click();
+	await expect(roundDone).toBeDisabled();
+
+	await page.getByRole('button', { name: 'Undo round' }).click();
+	await expect(page.getByText('Rounds 1')).toBeVisible();
+	await expect(page.getByText('Last 01:00 · Avg 01:00')).toBeVisible();
+});
+
 test('the mute button toggles the sound', async ({ page }) => {
 	await openWorkout(page, 'sample-emom');
 	await startWorkout(page);

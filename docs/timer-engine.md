@@ -147,6 +147,16 @@ Both work while paused, and the state stays paused.
 
 `activeMs(state, now)` is the time actually trained: from the start to now (or to the finish), minus the pauses. Skipped time doesn't count. The finished screen shows it as the total time.
 
+### AMRAP rounds
+
+An AMRAP's timeline is one long work segment: the rounds are yours to count. Each "Round done" tap stores a **mark**, the workout-clock time of the tap (`elapsedMs` from `playbackPosition`), so a pause never makes a round longer. `rounds.ts` works on that list of marks:
+
+- `addRoundMark(marks, elapsedMs)` adds a mark, but ignores one less than a second after the previous mark (a double tap).
+- `removeLastRoundMark(marks)` drops the latest mark.
+- `roundStats(marks, workStartMs)` gives the round count, the last split and the average split. The first round is measured from the end of the prep (`workStartMs(timeline)`).
+
+The marks are kept apart from the playback state: a round tap changes nothing about where the workout is, so the alerts carry on untouched.
+
 ## Step 3: sound the alerts
 
 `setTimeout` is a poor metronome: a busy or hidden page fires it late. Web Audio has its own clock (`AudioContext.currentTime`), and a sound scheduled on it plays on time even if the page is busy. So `alertScheduler.ts` doesn't play alerts when they're due. It schedules them a little ahead:
@@ -161,13 +171,14 @@ The screen also has to stay on. That part isn't in the engine: it lives with the
 
 ## Files
 
-| File                                                         | Role                                                                     |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `timeline.ts`                                                | The `Timeline`, `Segment` and `Alert` types, and `segmentAt()`           |
-| `buildTimeline.ts`                                           | Adds the prep and picks the mode's segment builder                       |
-| `emomSegments.ts`, `amrapSegments.ts`, `intervalSegments.ts` | One builder per mode                                                     |
-| `holdSegments.ts`                                            | Times a hold, splitting it into left and right                           |
-| `alerts.ts`                                                  | Builds the sorted alert list from the segments                           |
-| `playback.ts`                                                | The playback state machine and `playbackPosition()`                      |
-| `alertScheduler.ts`                                          | Plays the alerts on the audio clock (`playAlerts()`); `alertsInWindow()` |
-| `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                         |
+| File                                                         | Role                                                                           |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `timeline.ts`                                                | The `Timeline`, `Segment` and `Alert` types, `segmentAt()` and `workStartMs()` |
+| `buildTimeline.ts`                                           | Adds the prep and picks the mode's segment builder                             |
+| `emomSegments.ts`, `amrapSegments.ts`, `intervalSegments.ts` | One builder per mode                                                           |
+| `holdSegments.ts`                                            | Times a hold, splitting it into left and right                                 |
+| `alerts.ts`                                                  | Builds the sorted alert list from the segments                                 |
+| `playback.ts`                                                | The playback state machine and `playbackPosition()`                            |
+| `rounds.ts`                                                  | AMRAP round marks, undo and splits                                             |
+| `alertScheduler.ts`                                          | Plays the alerts on the audio clock (`playAlerts()`); `alertsInWindow()`       |
+| `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                               |
