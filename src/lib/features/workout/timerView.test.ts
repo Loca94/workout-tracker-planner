@@ -85,3 +85,26 @@ describe('timerView for an EMOM', () => {
 		expect(view.next).toBe('Couch stretch 20 s / side');
 	});
 });
+
+describe('timerView for an AMRAP', () => {
+	const amrap = sampleWorkouts[1];
+	const roundItems = [
+		'One-arm swing ×10 / side · 16 kg',
+		'Goblet squat ×10 · 16 kg',
+		'Squat halo ×6 · 12 kg'
+	];
+
+	it('lists every exercise of the round during the prep', () => {
+		expect(viewAt(amrap, 0).roundItems).toEqual(roundItems);
+	});
+
+	it('keeps listing the round during the work', () => {
+		expect(viewAt(amrap, PREP_SEC + 300).roundItems).toEqual(roundItems);
+	});
+});
+
+describe('timerView for other modes', () => {
+	it('has no round list', () => {
+		expect(viewAt(emom, PREP_SEC + 1).roundItems).toBeUndefined();
+	});
+});

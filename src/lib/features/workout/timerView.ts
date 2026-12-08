@@ -17,6 +17,8 @@ export type TimerView = {
 	clock: string;
 	current?: string;
 	next?: string;
+	/** An AMRAP's work is one long segment, so the screen lists the whole round instead. */
+	roundItems?: string[];
 	segmentProgress: number;
 	workoutProgress: number;
 };
@@ -36,6 +38,7 @@ export function timerView(
 		clock: formatClock(position.segmentRemainingMs),
 		current: current(enriched, segment),
 		next: nextWork ? itemLabelAt(enriched, nextWork) : undefined,
+		roundItems: enriched.workout.mode === 'amrap' ? enriched.items.map(itemLabel) : undefined,
 		segmentProgress: 1 - position.segmentRemainingMs / segmentMs,
 		workoutProgress: position.elapsedMs / timeline.totalMs
 	};

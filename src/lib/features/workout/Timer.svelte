@@ -110,17 +110,26 @@
 			{#if view.next}
 				<p class="text-xl text-balance">Next: {view.next}</p>
 			{/if}
+			{#if view.roundItems}
+				<ol class="w-full max-w-sm text-left leading-snug" aria-label="Round exercises">
+					{#each view.roundItems as item, index (index)}
+						<li class="border-b border-current/15 py-0.5">{item}</li>
+					{/each}
+				</ol>
+			{/if}
 			{#if countingRounds}
-				<p class="text-2xl font-semibold">
-					Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
-				</p>
-				{#if rounds.durations}
-					<p class="text-xl tabular-nums">
-						Last {formatClock(rounds.durations.lastMs)} · Avg {formatClock(
-							rounds.durations.averageMs
-						)}
+				<div class="flex flex-wrap items-baseline justify-center gap-x-4">
+					<p class="text-2xl font-semibold">
+						Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
 					</p>
-				{/if}
+					{#if rounds.durations}
+						<p class="text-lg tabular-nums">
+							Last {formatClock(rounds.durations.lastMs)} · Avg {formatClock(
+								rounds.durations.averageMs
+							)}
+						</p>
+					{/if}
+				</div>
 			{/if}
 		</div>
 
@@ -140,7 +149,7 @@
 					{#if countingRounds}
 						<Button
 							size="xl"
-							class="min-h-[40dvh] w-full"
+							class="min-h-[30dvh] w-full"
 							disabled={status === 'paused'}
 							onclick={() => session.markRound()}
 						>

@@ -101,6 +101,13 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	// Skipping the prep lands exactly on the start of the work, so the round durations are whole numbers.
 	await page.getByRole('button', { name: 'Skip forward' }).click();
 	await expect(page.getByText('Rounds 0')).toBeVisible();
+	await expect(
+		page.getByRole('list', { name: 'Round exercises' }).getByRole('listitem')
+	).toHaveText([
+		'One-arm swing ×10 / side · 16 kg',
+		'Goblet squat ×10 · 16 kg',
+		'Squat halo ×6 · 12 kg'
+	]);
 	await expect(page.getByRole('button', { name: 'Skip forward' })).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Undo round' })).toBeDisabled();
 
