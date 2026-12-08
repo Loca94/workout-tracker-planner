@@ -273,7 +273,7 @@ test('the mute button toggles the sound', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Unmute' })).toBeVisible();
 
 	await page.getByRole('button', { name: 'Unmute' }).click();
-	await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Mute', exact: true })).toBeVisible();
 });
 
 test('Space starts, pauses and resumes; the arrows skip; M mutes', async ({ page }) => {
@@ -364,7 +364,7 @@ test('the fullscreen button and F toggle fullscreen', async ({ page }) => {
 	expect(await isFullscreen()).toBe(true);
 
 	await page.keyboard.press('f');
-	await expect(page.getByRole('button', { name: 'Fullscreen' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
 	expect(await isFullscreen()).toBe(false);
 });
 
