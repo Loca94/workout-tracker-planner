@@ -160,6 +160,34 @@ test('the AMRAP summary shows rounds plus extra reps and every round duration', 
 	]);
 });
 
+test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({
+	page
+}) => {
+	await openWorkout(page, 'sample-amrap');
+	await startWorkout(page);
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.getByRole('button', { name: 'End workout' }).click();
+
+	// 400 ms before the first repeat, then every 150 ms, then every 60 ms after 1.5 s.
+	await page.getByRole('button', { name: 'Increase Extra reps' }).hover();
+	await page.mouse.down();
+	await page.clock.runFor(1_720);
+	await page.mouse.up();
+	await expect(page.getByText('0 rounds + 12 reps')).toBeVisible();
+
+	// Releasing stops the repeat.
+	await page.clock.runFor(1_000);
+	await expect(page.getByText('0 rounds + 12 reps')).toBeVisible();
+
+	const decrease = page.getByRole('button', { name: 'Decrease Extra reps' });
+	await decrease.hover();
+	await page.mouse.down();
+	await page.clock.runFor(5_000);
+	await page.mouse.up();
+	await expect(page.getByText('0 rounds', { exact: true })).toBeVisible();
+	await expect(decrease).toBeDisabled();
+});
+
 test('the mute button toggles the sound', async ({ page }) => {
 	await openWorkout(page, 'sample-emom');
 	await startWorkout(page);
