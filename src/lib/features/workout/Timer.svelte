@@ -2,6 +2,9 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
+		Keyboard,
+		Maximize,
+		Minimize,
 		Pause,
 		Play,
 		SkipBack,
@@ -22,8 +25,10 @@
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import { amrapSummary } from './amrapSummary';
+	import { Fullscreen } from './fullscreen.svelte';
 	import { planFocus, planRows } from './planRows';
 	import { Session } from './session.svelte';
+	import { shortcutAction, type ShortcutAction } from './shortcutAction';
 	import { timerView } from './timerView';
 
 	type Props = { enriched: EnrichedWorkout; timeline: Timeline };
@@ -33,6 +38,7 @@
 	// The page wraps this component in {#key}, so a different workout gets a new Timer.
 	// svelte-ignore state_referenced_locally
 	const session = new Session(timeline);
+	const fullscreen = new Fullscreen();
 
 	const view = $derived(timerView(enriched, timeline, session.position));
 	const status = $derived(session.status);
@@ -54,6 +60,7 @@
 	const focusIndex = $derived(focus?.index ?? rows.length);
 
 	let confirmingEnd = $state(false);
+	let showingShortcuts = $state(false);
 
 	beforeNavigate((navigation) => {
 		if (!inProgress) return;
@@ -71,12 +78,59 @@
 		session.finish();
 	}
 
+	const actions: Record<ShortcutAction, () => void> = {
+		start: () => session.start(),
+		markRound: () => session.markRound(),
+		pause: () => session.pause(),
+		resume: () => session.resume(),
+		undoRound: () => session.undoRound(),
+		skipBack: () => session.skipBack(),
+		skipForward: () => session.skipForward(),
+		toggleMute: () => session.toggleMute(),
+		toggleFullscreen: () => fullscreen.toggle(),
+		showShortcuts: () => (showingShortcuts = true)
+	};
+
+	function onKeydown(event: KeyboardEvent): void {
+		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+		if (confirmingEnd || showingShortcuts || isTyping(event.target)) return;
+
+		const action = shortcutAction(event.key, {
+			status,
+			countingRounds,
+			canSkipBack,
+			canSkipForward
+		});
+		if (!action) return;
+
+		// Also stops Space from scrolling, or from pressing a focused button a second time.
+		event.preventDefault();
+		actions[action]();
+	}
+
+	function isTyping(target: EventTarget | null): boolean {
+		if (!(target instanceof HTMLElement)) return false;
+		return target.isContentEditable || target.matches('input, textarea, select');
+	}
+
+	const shortcuts = [
+		{ keys: 'Space', does: 'Start, round done, pause or resume' },
+		{ keys: 'P', does: 'Pause or resume' },
+		{ keys: 'Z', does: 'Undo the last round' },
+		{ keys: '← →', does: 'Skip back or forward' },
+		{ keys: 'M', does: 'Mute or unmute' },
+		{ keys: 'F', does: 'Fullscreen' },
+		{ keys: '?', does: 'This list' }
+	];
+
 	const background: Record<SegmentKind, string> = {
 		prep: 'bg-prep',
 		work: 'bg-work',
 		rest: 'bg-rest'
 	};
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <main
 	class={[
@@ -86,7 +140,44 @@
 >
 	<ProgressBar value={view.workoutProgress} label="Workout progress" size="thin" />
 
-	<h1 class="text-lg font-semibold">{enriched.workout.name}</h1>
+	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+		<h1 class="col-start-2 text-lg font-semibold">{enriched.workout.name}</h1>
+		<div class="flex justify-end gap-2">
+			<!-- Keyboard shortcuts matter where there is a keyboard: the desktop layout. -->
+			<div class="hidden lg:block">
+				<Button
+					variant="secondary"
+					size="compact"
+					aria-label="Keyboard shortcuts"
+					onclick={() => (showingShortcuts = true)}
+				>
+					<Keyboard />
+				</Button>
+			</div>
+			{#if fullscreen.supported}
+				<Button
+					variant="secondary"
+					size="compact"
+					aria-label={fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}
+					onclick={() => fullscreen.toggle()}
+				>
+					{#if fullscreen.active}<Minimize />{:else}<Maximize />{/if}
+				</Button>
+			{/if}
+		</div>
+	</header>
+
+	<Dialog bind:open={showingShortcuts} title="Keyboard shortcuts">
+		<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-left">
+			{#each shortcuts as shortcut (shortcut.keys)}
+				<dt><kbd class="font-semibold text-ink">{shortcut.keys}</kbd></dt>
+				<dd>{shortcut.does}</dd>
+			{/each}
+		</dl>
+		{#snippet actions()}
+			<Button onclick={() => (showingShortcuts = false)}>Close</Button>
+		{/snippet}
+	</Dialog>
 
 	{#if status === 'finished'}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6">

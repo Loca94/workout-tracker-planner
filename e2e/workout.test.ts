@@ -159,7 +159,7 @@ test('ending asks for confirmation, then shows the total time', async ({ page })
 	await page.getByRole('button', { name: 'End', exact: true }).click();
 	await page.getByRole('button', { name: 'End workout' }).click();
 
-	await expect(page.getByText('Done')).toBeVisible();
+	await expect(page.getByText('Done', { exact: true })).toBeVisible();
 	await expect(page.getByText('Total time 00:30')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 });
@@ -273,6 +273,98 @@ test('the mute button toggles the sound', async ({ page }) => {
 
 	await page.getByRole('button', { name: 'Unmute' }).click();
 	await expect(page.getByRole('button', { name: 'Mute' })).toBeVisible();
+});
+
+test('Space starts, pauses and resumes; the arrows skip; M mutes', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	const pause = page.getByRole('button', { name: 'Pause' });
+	// Like startWorkout: a key pressed before hydration does nothing, so retry until it takes.
+	await expect(async () => {
+		if (!(await pause.isVisible())) await page.keyboard.press('Space');
+		await expect(pause).toBeVisible({ timeout: 2_000 });
+	}).toPass();
+
+	await page.clock.runFor(15_000);
+	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
+
+	await page.keyboard.press('Space');
+	await expect(page.getByText('Paused')).toBeVisible();
+	await page.keyboard.press('Space');
+	await expect(page.getByText('Paused')).toBeHidden();
+
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
+	await page.keyboard.press('ArrowLeft');
+	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
+
+	await page.keyboard.press('m');
+	await expect(page.getByRole('button', { name: 'Unmute' })).toBeVisible();
+});
+
+test('Space on a focused button pauses once, without pressing the button too', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+	await page.clock.runFor(15_000);
+
+	await page.getByRole('button', { name: 'Skip forward' }).click();
+	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
+
+	await page.keyboard.press('Space');
+	await expect(page.getByText('Paused')).toBeVisible();
+	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
+});
+
+test('in an AMRAP, Space marks a round, Z undoes it and P pauses', async ({ page }) => {
+	await openWorkout(page, 'sample-amrap');
+	await startWorkout(page);
+	await page.getByRole('button', { name: 'Skip forward' }).click();
+	await expect(page.getByText('Rounds 0')).toBeVisible();
+
+	await page.clock.runFor(60_000);
+	await page.keyboard.press('Space');
+	await expect(page.getByText('Rounds 1')).toBeVisible();
+
+	await page.keyboard.press('z');
+	await expect(page.getByText('Rounds 0')).toBeVisible();
+
+	await page.keyboard.press('p');
+	await expect(page.getByText('Paused')).toBeVisible();
+	await page.keyboard.press('Space');
+	await expect(page.getByText('Paused')).toBeHidden();
+	await expect(page.getByText('Rounds 0')).toBeVisible();
+});
+
+test('? lists the shortcuts, and keys do nothing while a dialog is open', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+
+	await page.keyboard.press('?');
+	const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+	await expect(dialog).toBeVisible();
+	await expect(dialog).toContainText('Pause or resume');
+
+	await page.keyboard.press('p');
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(page.getByText('Paused')).toBeHidden();
+
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.keyboard.press('p');
+	await expect(page.getByRole('dialog', { name: 'End the workout?' })).toBeVisible();
+	await expect(page.getByText('Paused')).toBeHidden();
+});
+
+test('the fullscreen button and F toggle fullscreen', async ({ page }) => {
+	await openWorkout(page, 'sample-emom');
+	const isFullscreen = () => page.evaluate(() => document.fullscreenElement !== null);
+
+	await page.getByRole('button', { name: 'Fullscreen' }).click();
+	await expect(page.getByRole('button', { name: 'Exit fullscreen' })).toBeVisible();
+	expect(await isFullscreen()).toBe(true);
+
+	await page.keyboard.press('f');
+	await expect(page.getByRole('button', { name: 'Fullscreen' })).toBeVisible();
+	expect(await isFullscreen()).toBe(false);
 });
 
 test('the screen is kept awake from Start until the workout ends', async ({ page }) => {
