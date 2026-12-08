@@ -107,6 +107,22 @@ describe('timerView for intervals', () => {
 		expect(view.next).toBe('Two-hand swing ×10 · 16 kg');
 	});
 
+	it('names the side of a per-side hold, and says "Switch side" for 2 s after the switch', () => {
+		expect(viewAt(mobility, PREP_SEC + 10).side).toBe('Left side');
+		expect(viewAt(mobility, PREP_SEC + 61).side).toBe('Switch side');
+		expect(viewAt(mobility, PREP_SEC + 62).side).toBe('Right side');
+	});
+
+	it('skips the right side of the current hold when showing the next exercise', () => {
+		expect(viewAt(mobility, PREP_SEC + 10).next).toBe('Pigeon 45 s / side');
+	});
+
+	it("shows the hold's tips, and none for reps", () => {
+		expect(viewAt(mobility, PREP_SEC + 10).tips).toEqual(['Squeeze the glute of the back leg']);
+		expect(viewAt(tabata, PREP_SEC + 5).tips).toBeUndefined();
+		expect(viewAt(tabata, PREP_SEC + 5).side).toBeUndefined();
+	});
+
 	it('counts a per-side hold as one work block', () => {
 		expect(viewAt(mobility, PREP_SEC + 10).heading).toBe('Work 1 / 2');
 		expect(viewAt(mobility, PREP_SEC + 70).heading).toBe('Work 1 / 2');

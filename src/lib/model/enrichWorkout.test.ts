@@ -9,7 +9,7 @@ const halo: Exercise = {
 	category: 'kettlebell',
 	muscles: { primary: ['shoulders'], secondary: ['grip', 'core'] },
 	variations: [
-		{ id: 'halo', name: 'Halo', perSide: false },
+		{ id: 'halo', name: 'Halo', perSide: false, tips: ['Keep the bell close to your head'] },
 		{ id: 'squat-halo', name: 'Squat halo', perSide: false }
 	],
 	defaultVariationId: 'halo'
@@ -55,6 +55,16 @@ describe('enrichWorkout', () => {
 			'Squat halo'
 		]);
 		expect(result.enriched.items[1].exerciseName).toBe('Halo');
+	});
+
+	it("attaches the variation's tips", () => {
+		const result = enrichWorkout(workoutWith([{ exerciseId: 'halo', variationId: 'halo' }]), [
+			halo
+		]);
+
+		expect(result.ok && result.enriched.items[0].tips).toEqual([
+			'Keep the bell close to your head'
+		]);
 	});
 
 	it('reports an exercise that does not exist', () => {

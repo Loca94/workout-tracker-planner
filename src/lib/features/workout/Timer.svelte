@@ -114,6 +114,9 @@
 				<p class="text-xl font-semibold uppercase">Paused</p>
 			{/if}
 			<BigDigits text={view.clock} label="Time left" />
+			{#if view.side}
+				<p class="text-4xl font-black tracking-wide uppercase">{view.side}</p>
+			{/if}
 			{#if view.kind === 'rest' && view.next}
 				<div>
 					<p class="text-lg font-semibold uppercase">Up next</p>
@@ -122,6 +125,13 @@
 			{:else}
 				{#if view.current}
 					<p class="text-3xl font-bold text-balance">{view.current}</p>
+				{/if}
+				{#if view.tips}
+					<ul class="max-w-sm space-y-1 text-lg text-balance" aria-label="Tips">
+						{#each view.tips as tip, index (index)}
+							<li>{tip}</li>
+						{/each}
+					</ul>
 				{/if}
 				{#if view.next}
 					<p class="text-xl text-balance">Next: {view.next}</p>

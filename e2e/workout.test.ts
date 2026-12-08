@@ -61,6 +61,27 @@ test('a Tabata numbers its work blocks and shows the next exercise during rest',
 	await expect(page.getByText('Work 2 / 8')).toBeVisible();
 });
 
+test('a per-side hold shows its side and tips, and "Switch side" for 2 s', async ({ page }) => {
+	await openWorkout(page, 'sample-mobility');
+	await startWorkout(page);
+	await page.clock.runFor(11_500);
+
+	await expect(page.getByText('Left side')).toBeVisible();
+	await expect(page.getByText('Couch stretch 60 s / side', { exact: true })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Tips' })).toHaveText(
+		'Squeeze the glute of the back leg'
+	);
+	await expect(page.getByText('Next: Pigeon 45 s / side')).toBeVisible();
+
+	await page.clock.runFor(59_000);
+	await expect(page.getByText('Switch side')).toBeVisible();
+	await expect(page.getByText('Left side')).toBeHidden();
+
+	await page.clock.runFor(2_000);
+	await expect(page.getByText('Right side')).toBeVisible();
+	await expect(page.getByText('Switch side')).toBeHidden();
+});
+
 test('pausing holds the clock, and resuming carries on from the same time', async ({ page }) => {
 	await openWorkout(page, 'sample-emom');
 	await startWorkout(page);

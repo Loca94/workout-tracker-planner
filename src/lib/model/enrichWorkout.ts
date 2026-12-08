@@ -4,6 +4,7 @@ import type { Workout, WorkoutItem } from './workout';
 export type EnrichedItem = WorkoutItem & {
 	exerciseName: string;
 	variationName: string;
+	tips?: string[];
 };
 
 export type EnrichedWorkout = {
@@ -16,7 +17,7 @@ export type EnrichResult =
 
 /**
  * A workout only stores exercise and variation ids, which a schema can't check on its own.
- * This checks them against the exercise list and attaches the names to show.
+ * This checks them against the exercise list and attaches the names and tips to show.
  */
 export function enrichWorkout(workout: Workout, exercises: Exercise[]): EnrichResult {
 	const exercisesById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
@@ -39,7 +40,12 @@ export function enrichWorkout(workout: Workout, exercises: Exercise[]): EnrichRe
 			continue;
 		}
 
-		items.push({ ...item, exerciseName: exercise.name, variationName: variation.name });
+		items.push({
+			...item,
+			exerciseName: exercise.name,
+			variationName: variation.name,
+			tips: variation.tips
+		});
 	}
 
 	if (problems.length > 0) {

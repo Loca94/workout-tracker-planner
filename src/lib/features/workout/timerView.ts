@@ -9,8 +9,11 @@ import { formatClock } from '#lib/format/clock.ts';
 import { emomLabel } from '#lib/format/emomLabel.ts';
 import { itemLabel } from '#lib/format/itemLabel.ts';
 import { segmentKindLabel } from '#lib/format/segmentKindLabel.ts';
+import { sideLabel } from '#lib/format/sideLabel.ts';
 import { workLabel } from '#lib/format/workLabel.ts';
 import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
+
+const SWITCH_SIDE_SHOWN_MS = 2_000;
 
 export type TimerView = {
 	kind: SegmentKind;
@@ -18,6 +21,10 @@ export type TimerView = {
 	clock: string;
 	current?: string; // Empty during rest: the screen shows `next` big instead.
 	next?: string;
+	/** Only during a per-side hold. */
+	side?: string;
+	/** Only during a hold: there is time to read them. */
+	tips?: string[];
 	/** An AMRAP's work is one long segment, so the screen lists the whole round instead. */
 	roundItems?: string[];
 	segmentProgress: number;
@@ -39,6 +46,8 @@ export function timerView(
 		clock: formatClock(position.segmentRemainingMs),
 		current: current(enriched, segment),
 		next: nextWork ? itemLabelAt(enriched, nextWork) : undefined,
+		side: side(segment, segmentMs - position.segmentRemainingMs),
+		tips: holdTips(enriched, segment),
 		roundItems: enriched.workout.mode === 'amrap' ? enriched.items.map(itemLabel) : undefined,
 		segmentProgress: 1 - position.segmentRemainingMs / segmentMs,
 		workoutProgress: position.elapsedMs / timeline.totalMs
@@ -75,6 +84,19 @@ function workBlockHeading(timeline: Timeline, segmentIndex: number): string {
 	return workLabel(block, blocks);
 }
 
+function side(segment: Segment, elapsedInSegmentMs: number): string | undefined {
+	if (segment.side === undefined) return undefined;
+	const switching = segment.side === 'R' && elapsedInSegmentMs < SWITCH_SIDE_SHOWN_MS;
+	return sideLabel(segment.side, switching);
+}
+
+function holdTips(enriched: EnrichedWorkout, segment: Segment): string[] | undefined {
+	if (segment.kind !== 'work' || segment.itemIndex === undefined) return undefined;
+	const item = enriched.items[segment.itemIndex];
+	if (item.kind !== 'hold' || !item.tips?.length) return undefined;
+	return item.tips;
+}
+
 function current(enriched: EnrichedWorkout, segment: Segment): string | undefined {
 	if (segment.kind !== 'work') return undefined;
 	return itemLabelAt(enriched, segment);
@@ -82,7 +104,7 @@ function current(enriched: EnrichedWorkout, segment: Segment): string | undefine
 
 function nextWorkSegment(timeline: Timeline, afterIndex: number): Segment | undefined {
 	for (const segment of timeline.segments.slice(afterIndex + 1)) {
-		if (segment.kind === 'work' && segment.itemIndex !== undefined) return segment;
+		if (isNewWorkBlock(segment) && segment.itemIndex !== undefined) return segment;
 	}
 	return undefined;
 }
