@@ -35,6 +35,32 @@ test('the EMOM timer counts down the prep, then the first minute', async ({ page
 	await expect(page.getByText('Next: Goblet squat ×10 · 16 kg')).toBeVisible();
 });
 
+test('a Tabata numbers its work blocks and shows the next exercise during rest', async ({
+	page
+}) => {
+	await openWorkout(page, 'sample-tabata');
+	await startWorkout(page);
+	await page.clock.runFor(11_500);
+
+	await expect(page.getByText('Work 1 / 8')).toBeVisible();
+	await expect(page.getByLabel('Time left: 00:19')).toBeVisible();
+	await expect(page.getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
+	await expect(page.getByRole('main')).toHaveClass(/bg-work/);
+
+	await page.clock.runFor(20_000);
+
+	await expect(page.getByText('Rest', { exact: true })).toBeVisible();
+	await expect(page.getByLabel('Time left: 00:09')).toBeVisible();
+	await expect(page.getByText('Up next')).toBeVisible();
+	await expect(page.getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
+	await expect(page.getByText(/^Next:/)).toBeHidden();
+	await expect(page.getByRole('main')).toHaveClass(/bg-rest/);
+
+	await page.clock.runFor(10_000);
+
+	await expect(page.getByText('Work 2 / 8')).toBeVisible();
+});
+
 test('pausing holds the clock, and resuming carries on from the same time', async ({ page }) => {
 	await openWorkout(page, 'sample-emom');
 	await startWorkout(page);

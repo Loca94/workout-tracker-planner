@@ -9,13 +9,14 @@ import { formatClock } from '#lib/format/clock.ts';
 import { emomLabel } from '#lib/format/emomLabel.ts';
 import { itemLabel } from '#lib/format/itemLabel.ts';
 import { segmentKindLabel } from '#lib/format/segmentKindLabel.ts';
+import { workLabel } from '#lib/format/workLabel.ts';
 import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 
 export type TimerView = {
 	kind: SegmentKind;
 	heading: string;
 	clock: string;
-	current?: string;
+	current?: string; // Empty during rest: the screen shows `next` big instead.
 	next?: string;
 	/** An AMRAP's work is one long segment, so the screen lists the whole round instead. */
 	roundItems?: string[];
@@ -34,7 +35,7 @@ export function timerView(
 
 	return {
 		kind: segment.kind,
-		heading: heading(enriched, timeline, segment),
+		heading: heading(enriched, timeline, position.segmentIndex),
 		clock: formatClock(position.segmentRemainingMs),
 		current: current(enriched, segment),
 		next: nextWork ? itemLabelAt(enriched, nextWork) : undefined,
@@ -44,8 +45,12 @@ export function timerView(
 	};
 }
 
-function heading(enriched: EnrichedWorkout, timeline: Timeline, segment: Segment): string {
+function heading(enriched: EnrichedWorkout, timeline: Timeline, segmentIndex: number): string {
 	const { workout } = enriched;
+	const segment = timeline.segments[segmentIndex];
+	if (workout.mode === 'intervals' && segment.kind === 'work') {
+		return workBlockHeading(timeline, segmentIndex);
+	}
 	if (segment.kind === 'prep' || workout.mode !== 'emom') return segmentKindLabel(segment.kind);
 
 	const intervalMs = workout.config.intervalSec * 1000;
@@ -54,10 +59,24 @@ function heading(enriched: EnrichedWorkout, timeline: Timeline, segment: Segment
 	return emomLabel(interval, workout.config.intervals, workout.config.intervalSec);
 }
 
-function current(enriched: EnrichedWorkout, segment: Segment): string | undefined {
-	if (segment.kind === 'rest') return segmentKindLabel('rest');
-	if (segment.itemIndex === undefined) return undefined;
+// A per-side hold is two segments (left, then right) but one work block.
+function isNewWorkBlock(segment: Segment): boolean {
+	return segment.kind === 'work' && segment.side !== 'R';
+}
 
+function workBlockHeading(timeline: Timeline, segmentIndex: number): string {
+	let block = 0;
+	let blocks = 0;
+	for (const [index, segment] of timeline.segments.entries()) {
+		if (!isNewWorkBlock(segment)) continue;
+		blocks++;
+		if (index <= segmentIndex) block++;
+	}
+	return workLabel(block, blocks);
+}
+
+function current(enriched: EnrichedWorkout, segment: Segment): string | undefined {
+	if (segment.kind !== 'work') return undefined;
 	return itemLabelAt(enriched, segment);
 }
 

@@ -114,11 +114,18 @@
 				<p class="text-xl font-semibold uppercase">Paused</p>
 			{/if}
 			<BigDigits text={view.clock} label="Time left" />
-			{#if view.current}
-				<p class="text-3xl font-bold text-balance">{view.current}</p>
-			{/if}
-			{#if view.next}
-				<p class="text-xl text-balance">Next: {view.next}</p>
+			{#if view.kind === 'rest' && view.next}
+				<div>
+					<p class="text-lg font-semibold uppercase">Up next</p>
+					<p class="text-3xl font-bold text-balance">{view.next}</p>
+				</div>
+			{:else}
+				{#if view.current}
+					<p class="text-3xl font-bold text-balance">{view.current}</p>
+				{/if}
+				{#if view.next}
+					<p class="text-xl text-balance">Next: {view.next}</p>
+				{/if}
 			{/if}
 			{#if view.roundItems}
 				<ol class="w-full max-w-sm text-left leading-snug" aria-label="Round exercises">

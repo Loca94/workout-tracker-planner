@@ -81,8 +81,36 @@ describe('timerView for an EMOM', () => {
 
 		expect(view.kind).toBe('rest');
 		expect(view.heading).toBe('Minute 1 / 2');
-		expect(view.current).toBe('Rest');
+		expect(view.current).toBeUndefined();
 		expect(view.next).toBe('Couch stretch 20 s / side');
+	});
+});
+
+describe('timerView for intervals', () => {
+	const tabata = sampleWorkouts.find((workout) => workout.id === 'sample-tabata')!;
+	const mobility = sampleWorkouts.find((workout) => workout.id === 'sample-mobility')!;
+
+	it('numbers the work blocks', () => {
+		const view = viewAt(tabata, PREP_SEC + 2 * 30 + 5);
+
+		expect(view.kind).toBe('work');
+		expect(view.heading).toBe('Work 3 / 8');
+		expect(view.current).toBe('Two-hand swing ×10 · 16 kg');
+	});
+
+	it('shows the next exercise during rest, with no current one', () => {
+		const view = viewAt(tabata, PREP_SEC + 25);
+
+		expect(view.kind).toBe('rest');
+		expect(view.heading).toBe('Rest');
+		expect(view.current).toBeUndefined();
+		expect(view.next).toBe('Two-hand swing ×10 · 16 kg');
+	});
+
+	it('counts a per-side hold as one work block', () => {
+		expect(viewAt(mobility, PREP_SEC + 10).heading).toBe('Work 1 / 2');
+		expect(viewAt(mobility, PREP_SEC + 70).heading).toBe('Work 1 / 2');
+		expect(viewAt(mobility, PREP_SEC + 130).heading).toBe('Work 2 / 2');
 	});
 });
 
