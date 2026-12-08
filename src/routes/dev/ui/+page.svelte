@@ -32,7 +32,7 @@
 
 	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">Button</h2>
-		{#each ['md', 'xl'] as const as size (size)}
+		{#each ['md', 'compact', 'xl'] as const as size (size)}
 			<div class="flex flex-wrap gap-3">
 				{#each variants as variant (variant)}
 					<Button {variant} {size}>{variant} {size}</Button>

@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import {
+		Pause,
+		Play,
+		SkipBack,
+		SkipForward,
+		Square,
+		Undo2,
+		Volume2,
+		VolumeOff
+	} from '@lucide/svelte';
 	import { activeMs } from '#lib/engine/playback.ts';
 	import { workStartMs, type SegmentKind, type Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
@@ -156,55 +166,78 @@
 							Round done
 						</Button>
 					{/if}
-					<div class="flex gap-3">
+					<div class="flex gap-2">
 						{#if canSkipBack}
 							<Button
 								variant="secondary"
+								size="compact"
 								class="flex-1"
 								aria-label="Skip back"
 								onclick={() => session.skipBack()}
 							>
-								Back
+								<SkipBack />
 							</Button>
 						{/if}
 						{#if countingRounds}
 							<Button
 								variant="secondary"
+								size="compact"
 								class="flex-1"
+								aria-label="Undo round"
 								disabled={rounds.count === 0}
 								onclick={() => session.undoRound()}
 							>
-								Undo round
+								<Undo2 />
 							</Button>
 						{/if}
 						{#if status === 'paused'}
-							<Button size="xl" class="flex-2" onclick={() => session.resume()}>Resume</Button>
+							<Button
+								size="compact"
+								class="flex-2"
+								aria-label="Resume"
+								onclick={() => session.resume()}
+							>
+								<Play />
+							</Button>
 						{:else}
 							<Button
-								size="xl"
 								variant={countingRounds ? 'secondary' : 'primary'}
+								size="compact"
 								class="flex-2"
+								aria-label="Pause"
 								onclick={() => session.pause()}
 							>
-								Pause
+								<Pause />
 							</Button>
 						{/if}
 						{#if canSkipForward}
 							<Button
 								variant="secondary"
+								size="compact"
 								class="flex-1"
 								aria-label="Skip forward"
 								onclick={() => session.skipForward()}
 							>
-								Skip
+								<SkipForward />
 							</Button>
 						{/if}
-					</div>
-					<div class="grid grid-cols-2 gap-3">
-						<Button variant="secondary" onclick={() => session.toggleMute()}>
-							{session.muted ? 'Unmute' : 'Mute'}
+						<Button
+							variant="secondary"
+							size="compact"
+							class="flex-1"
+							aria-label={session.muted ? 'Unmute' : 'Mute'}
+							onclick={() => session.toggleMute()}
+						>
+							{#if session.muted}<VolumeOff />{:else}<Volume2 />{/if}
 						</Button>
-						<Button variant="danger" onclick={() => (confirmingEnd = true)}>End</Button>
+						<Button
+							variant="danger"
+							size="compact"
+							class="flex-1"
+							onclick={() => (confirmingEnd = true)}
+						>
+							<Square fill="currentColor" />End
+						</Button>
 					</div>
 				</div>
 
