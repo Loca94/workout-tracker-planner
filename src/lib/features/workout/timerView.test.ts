@@ -118,7 +118,10 @@ describe('timerView for intervals', () => {
 	});
 
 	it("shows the hold's tips, and none for reps", () => {
-		expect(viewAt(mobility, PREP_SEC + 10).tips).toEqual(['Squeeze the glute of the back leg']);
+		expect(viewAt(mobility, PREP_SEC + 10).tips).toEqual([
+			'Squeeze the glute of the back leg',
+			'Breathe slowly'
+		]);
 		expect(viewAt(tabata, PREP_SEC + 5).tips).toBeUndefined();
 		expect(viewAt(tabata, PREP_SEC + 5).side).toBeUndefined();
 	});

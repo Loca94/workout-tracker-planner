@@ -73,9 +73,10 @@ test('a per-side hold shows its side and tips, and "Switch side" for 2 s', async
 
 	await expect(page.getByText('Left side')).toBeVisible();
 	await expect(timer(page).getByText('Couch stretch 60 s / side', { exact: true })).toBeVisible();
-	await expect(page.getByRole('list', { name: 'Tips' })).toHaveText(
-		'Squeeze the glute of the back leg'
-	);
+	await expect(page.getByRole('list', { name: 'Tips' }).getByRole('listitem')).toHaveText([
+		'Squeeze the glute of the back leg',
+		'Breathe slowly'
+	]);
 	await expect(page.getByText('Next: Pigeon 45 s / side')).toBeVisible();
 
 	await page.clock.runFor(59_000);

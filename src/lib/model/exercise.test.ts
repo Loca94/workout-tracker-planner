@@ -77,6 +77,44 @@ describe('exerciseSchema', () => {
 	it('rejects an unknown category', () => {
 		expect(exerciseSchema.safeParse({ ...halo, category: 'cardio' }).success).toBe(false);
 	});
+
+	it('trims the guide', () => {
+		const parsed = exerciseSchema.parse({
+			...halo,
+			howTo: '  Circle the bell around your head  ',
+			avoid: ['  Arching the lower back  ']
+		});
+
+		expect(parsed.howTo).toBe('Circle the bell around your head');
+		expect(parsed.avoid).toEqual(['Arching the lower back']);
+	});
+
+	it('rejects an empty how to, tip or line to avoid', () => {
+		expect(firstError({ ...halo, howTo: '  ' })).toBe('How to cannot be empty');
+		expect(firstError({ ...halo, tips: [' '] })).toBe('A tip cannot be empty');
+		expect(firstError({ ...halo, avoid: [''] })).toBe('A line to avoid cannot be empty');
+	});
+
+	it('rejects a how to longer than 500 characters', () => {
+		expect(firstError({ ...halo, howTo: 'x'.repeat(501) })).toBe(
+			'How to must be 500 characters or fewer'
+		);
+	});
+
+	it('rejects a tip or line to avoid longer than 120 characters', () => {
+		const long = 'x'.repeat(121);
+
+		expect(firstError({ ...halo, tips: [long] })).toBe('A tip must be 120 characters or fewer');
+		expect(firstError({ ...halo, avoid: [long] })).toBe(
+			'A line to avoid must be 120 characters or fewer'
+		);
+	});
+
+	it('checks the guide of each variation too', () => {
+		const variations = [{ ...halo.variations[0], avoid: [' '] }, ...halo.variations.slice(1)];
+
+		expect(firstError({ ...halo, variations })).toBe('A line to avoid cannot be empty');
+	});
 });
 
 describe('findVariation', () => {

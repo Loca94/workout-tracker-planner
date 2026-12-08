@@ -4,13 +4,36 @@ import { mergeMuscles, muscleAdditionsSchema, musclesSchema, type Muscles } from
 
 export const EXERCISE_CATEGORIES = ['kettlebell', 'mobility', 'bodyweight'] as const;
 
-const tipSchema = z.string().trim().min(1, 'A tip cannot be empty');
+const howToSchema = z
+	.string()
+	.trim()
+	.min(1, 'How to cannot be empty')
+	.max(500, 'How to must be 500 characters or fewer');
+
+const tipSchema = z
+	.string()
+	.trim()
+	.min(1, 'A tip cannot be empty')
+	.max(120, 'A tip must be 120 characters or fewer');
+
+const avoidSchema = z
+	.string()
+	.trim()
+	.min(1, 'A line to avoid cannot be empty')
+	.max(120, 'A line to avoid must be 120 characters or fewer');
+
+// An exercise and each of its variations have the same guide fields.
+const guideFields = {
+	howTo: howToSchema.optional(),
+	tips: z.array(tipSchema).optional(),
+	avoid: z.array(avoidSchema).optional()
+};
 
 export const variationSchema = z.object({
 	id: idSchema,
 	name: nameSchema,
 	perSide: z.boolean(),
-	tips: z.array(tipSchema).optional(),
+	...guideFields,
 	addsMuscles: muscleAdditionsSchema.optional()
 });
 
@@ -22,7 +45,7 @@ export const exerciseSchema = z
 		name: nameSchema,
 		category: z.enum(EXERCISE_CATEGORIES),
 		defaultLoadKg: loadKgSchema.optional(),
-		notes: z.string().trim().max(500, 'Notes must be 500 characters or fewer').optional(),
+		...guideFields,
 		muscles: musclesSchema,
 		variations: z.array(variationSchema).min(1, 'An exercise needs at least one variation'),
 		defaultVariationId: idSchema

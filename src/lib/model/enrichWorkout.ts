@@ -1,4 +1,5 @@
 import { findVariation, type Exercise } from './exercise';
+import { exerciseGuide } from './exerciseGuide';
 import type { Workout, WorkoutItem } from './workout';
 
 export type EnrichedItem = WorkoutItem & {
@@ -44,7 +45,7 @@ export function enrichWorkout(workout: Workout, exercises: Exercise[]): EnrichRe
 			...item,
 			exerciseName: exercise.name,
 			variationName: variation.name,
-			tips: variation.tips
+			tips: exerciseGuide(exercise, variation).tips
 		});
 	}
 
