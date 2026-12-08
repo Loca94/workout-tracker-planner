@@ -22,6 +22,7 @@
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import { amrapSummary } from './amrapSummary';
+	import { planFocus, planRows } from './planRows';
 	import { Session } from './session.svelte';
 	import { timerView } from './timerView';
 
@@ -48,6 +49,10 @@
 		amrapSummary(session.roundMarksMs, workStartMs(timeline), session.extraReps)
 	);
 
+	const rows = $derived(planRows(enriched, timeline));
+	const focus = $derived(planFocus(rows, session.position.segmentIndex));
+	const focusIndex = $derived(focus?.index ?? rows.length);
+
 	let confirmingEnd = $state(false);
 
 	beforeNavigate((navigation) => {
@@ -56,6 +61,10 @@
 		if (navigation.type === 'leave') return navigation.cancel();
 		if (!confirm('Leave the workout? It will stop and nothing is saved.')) navigation.cancel();
 	});
+
+	function revealRow(row: HTMLElement): void {
+		row.scrollIntoView({ block: 'nearest' });
+	}
 
 	function endWorkout(): void {
 		confirmingEnd = false;
@@ -71,7 +80,7 @@
 
 <main
 	class={[
-		'flex min-h-dvh flex-col gap-4 p-4 text-center',
+		'flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh',
 		status === 'finished' ? 'bg-surface' : background[view.kind]
 	]}
 >
@@ -105,171 +114,233 @@
 			<ButtonLink href={resolve('/(app)')}>Back to home</ButtonLink>
 		</div>
 	{:else}
-		<div class="flex flex-1 flex-col items-center justify-center gap-4">
-			<!-- In an AMRAP's work the round count takes the heading's place. -->
-			{#if !countingRounds}
-				<p class="text-2xl font-semibold">{view.heading}</p>
-			{/if}
-			{#if status === 'paused'}
-				<p class="text-xl font-semibold uppercase">Paused</p>
-			{/if}
-			<BigDigits text={view.clock} label="Time left" />
-			{#if view.side}
-				<p class="text-4xl font-black tracking-wide uppercase">{view.side}</p>
-			{/if}
-			{#if view.kind === 'rest' && view.next}
-				<div>
-					<p class="text-lg font-semibold uppercase">Up next</p>
-					<p class="text-3xl font-bold text-balance">{view.next}</p>
-				</div>
-			{:else}
-				{#if view.current}
-					<p class="text-3xl font-bold text-balance">{view.current}</p>
-				{/if}
-				{#if view.tips}
-					<ul class="max-w-sm space-y-1 text-lg text-balance" aria-label="Tips">
-						{#each view.tips as tip, index (index)}
-							<li>{tip}</li>
-						{/each}
-					</ul>
-				{/if}
-				{#if view.next}
-					<p class="text-xl text-balance">Next: {view.next}</p>
-				{/if}
-			{/if}
-			{#if view.roundItems}
-				<ol class="w-full max-w-sm text-left leading-snug" aria-label="Round exercises">
-					{#each view.roundItems as item, index (index)}
-						<li class="border-b border-current/15 py-0.5">{item}</li>
-					{/each}
-				</ol>
-			{/if}
-			{#if countingRounds}
-				<div class="flex flex-wrap items-baseline justify-center gap-x-4">
-					<p class="text-2xl font-semibold">
-						Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
-					</p>
-					{#if rounds.durations}
-						<p class="text-lg tabular-nums">
-							Last {formatClock(rounds.durations.lastMs)} · Avg {formatClock(
-								rounds.durations.averageMs
-							)}
-						</p>
+		<div class="flex flex-1 gap-8 lg:min-h-0">
+			<section aria-label="Timer" class="flex flex-1 flex-col gap-4">
+				<div class="flex flex-1 flex-col items-center justify-center gap-4">
+					<!-- In an AMRAP's work the round count takes the heading's place. -->
+					{#if !countingRounds}
+						<p class="text-2xl font-semibold">{view.heading}</p>
 					{/if}
-				</div>
-			{/if}
-		</div>
-
-		<div class="mx-auto w-full max-w-xl space-y-6">
-			<!-- An AMRAP's work is one long segment: the workout bar at the top already shows it. -->
-			{#if !countingRounds}
-				<ProgressBar value={view.segmentProgress} label="Current segment" />
-			{/if}
-
-			{#if status === 'idle'}
-				<div class="flex flex-col items-center gap-3">
-					<Button size="xl" class="w-full" onclick={() => session.start()}>Start</Button>
-					<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
-				</div>
-			{:else}
-				<div class="flex flex-col gap-3">
+					{#if status === 'paused'}
+						<p class="text-xl font-semibold uppercase">Paused</p>
+					{/if}
+					<BigDigits text={view.clock} label="Time left" />
+					{#if view.side}
+						<p class="text-4xl font-black tracking-wide uppercase">{view.side}</p>
+					{/if}
+					{#if view.kind === 'rest' && view.next}
+						<div>
+							<p class="text-lg font-semibold uppercase">Up next</p>
+							<p class="text-3xl font-bold text-balance">{view.next}</p>
+						</div>
+					{:else}
+						{#if view.current}
+							<p class="text-3xl font-bold text-balance">{view.current}</p>
+						{/if}
+						{#if view.tips}
+							<ul class="max-w-sm space-y-1 text-lg text-balance" aria-label="Tips">
+								{#each view.tips as tip, index (index)}
+									<li>{tip}</li>
+								{/each}
+							</ul>
+						{/if}
+						{#if view.next}
+							<p class="text-xl text-balance">Next: {view.next}</p>
+						{/if}
+					{/if}
+					{#if view.roundItems}
+						<!-- From lg up the list moves to the workout plan beside the timer. -->
+						<ol
+							class="w-full max-w-sm text-left leading-snug lg:hidden"
+							aria-label="Round exercises"
+						>
+							{#each view.roundItems as item, index (index)}
+								<li class="border-b border-current/15 py-0.5">{item}</li>
+							{/each}
+						</ol>
+					{/if}
 					{#if countingRounds}
-						<Button
-							size="xl"
-							class="min-h-[30dvh] w-full"
-							disabled={status === 'paused'}
-							onclick={() => session.markRound()}
-						>
-							Round done
-						</Button>
+						<div class="flex flex-wrap items-baseline justify-center gap-x-4">
+							<p class="text-2xl font-semibold">
+								Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
+							</p>
+							{#if rounds.durations}
+								<p class="text-lg tabular-nums">
+									Last {formatClock(rounds.durations.lastMs)} · Avg {formatClock(
+										rounds.durations.averageMs
+									)}
+								</p>
+							{/if}
+						</div>
 					{/if}
-					<div class="flex gap-2">
-						{#if canSkipBack}
-							<Button
-								variant="secondary"
-								size="compact"
-								class="flex-1"
-								aria-label="Skip back"
-								onclick={() => session.skipBack()}
-							>
-								<SkipBack />
-							</Button>
-						{/if}
-						{#if countingRounds}
-							<Button
-								variant="secondary"
-								size="compact"
-								class="flex-1"
-								aria-label="Undo round"
-								disabled={rounds.count === 0}
-								onclick={() => session.undoRound()}
-							>
-								<Undo2 />
-							</Button>
-						{/if}
-						{#if status === 'paused'}
-							<Button
-								size="compact"
-								class="flex-2"
-								aria-label="Resume"
-								onclick={() => session.resume()}
-							>
-								<Play />
-							</Button>
-						{:else}
-							<Button
-								variant={countingRounds ? 'secondary' : 'primary'}
-								size="compact"
-								class="flex-2"
-								aria-label="Pause"
-								onclick={() => session.pause()}
-							>
-								<Pause />
-							</Button>
-						{/if}
-						{#if canSkipForward}
-							<Button
-								variant="secondary"
-								size="compact"
-								class="flex-1"
-								aria-label="Skip forward"
-								onclick={() => session.skipForward()}
-							>
-								<SkipForward />
-							</Button>
-						{/if}
-						<Button
-							variant="secondary"
-							size="compact"
-							class="flex-1"
-							aria-label={session.muted ? 'Unmute' : 'Mute'}
-							onclick={() => session.toggleMute()}
-						>
-							{#if session.muted}<VolumeOff />{:else}<Volume2 />{/if}
-						</Button>
-						<Button
-							variant="danger"
-							size="compact"
-							class="flex-1"
-							onclick={() => (confirmingEnd = true)}
-						>
-							<Square fill="currentColor" />End
-						</Button>
-					</div>
 				</div>
 
-				{#if session.wakeLock.status === 'unsupported' || session.wakeLock.status === 'refused'}
-					<p class="text-sm text-muted">Keep your screen on: this browser can't keep it awake.</p>
-				{/if}
+				<div class="mx-auto w-full max-w-xl space-y-6">
+					<!-- An AMRAP's work is one long segment: the workout bar at the top already shows it. -->
+					{#if !countingRounds}
+						<ProgressBar value={view.segmentProgress} label="Current segment" />
+					{/if}
 
-				<Dialog bind:open={confirmingEnd} title="End the workout?">
-					The timer stops here and shows your total time.
-					{#snippet actions()}
-						<Button variant="secondary" onclick={() => (confirmingEnd = false)}>Keep going</Button>
-						<Button variant="danger" onclick={endWorkout}>End workout</Button>
-					{/snippet}
-				</Dialog>
-			{/if}
+					{#if status === 'idle'}
+						<div class="flex flex-col items-center gap-3">
+							<Button size="xl" class="w-full" onclick={() => session.start()}>Start</Button>
+							<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
+						</div>
+					{:else}
+						<div class="flex flex-col gap-3">
+							{#if countingRounds}
+								<Button
+									size="xl"
+									class="min-h-[30dvh] w-full"
+									disabled={status === 'paused'}
+									onclick={() => session.markRound()}
+								>
+									Round done
+								</Button>
+							{/if}
+							<div class="flex gap-2">
+								{#if canSkipBack}
+									<Button
+										variant="secondary"
+										size="compact"
+										class="flex-1"
+										aria-label="Skip back"
+										onclick={() => session.skipBack()}
+									>
+										<SkipBack />
+									</Button>
+								{/if}
+								{#if countingRounds}
+									<Button
+										variant="secondary"
+										size="compact"
+										class="flex-1"
+										aria-label="Undo round"
+										disabled={rounds.count === 0}
+										onclick={() => session.undoRound()}
+									>
+										<Undo2 />
+									</Button>
+								{/if}
+								{#if status === 'paused'}
+									<Button
+										size="compact"
+										class="flex-2"
+										aria-label="Resume"
+										onclick={() => session.resume()}
+									>
+										<Play />
+									</Button>
+								{:else}
+									<Button
+										variant={countingRounds ? 'secondary' : 'primary'}
+										size="compact"
+										class="flex-2"
+										aria-label="Pause"
+										onclick={() => session.pause()}
+									>
+										<Pause />
+									</Button>
+								{/if}
+								{#if canSkipForward}
+									<Button
+										variant="secondary"
+										size="compact"
+										class="flex-1"
+										aria-label="Skip forward"
+										onclick={() => session.skipForward()}
+									>
+										<SkipForward />
+									</Button>
+								{/if}
+								<Button
+									variant="secondary"
+									size="compact"
+									class="flex-1"
+									aria-label={session.muted ? 'Unmute' : 'Mute'}
+									onclick={() => session.toggleMute()}
+								>
+									{#if session.muted}<VolumeOff />{:else}<Volume2 />{/if}
+								</Button>
+								<Button
+									variant="danger"
+									size="compact"
+									class="flex-1"
+									onclick={() => (confirmingEnd = true)}
+								>
+									<Square fill="currentColor" />End
+								</Button>
+							</div>
+						</div>
+
+						{#if session.wakeLock.status === 'unsupported' || session.wakeLock.status === 'refused'}
+							<p class="text-sm text-muted">
+								Keep your screen on: this browser can't keep it awake.
+							</p>
+						{/if}
+
+						<Dialog bind:open={confirmingEnd} title="End the workout?">
+							The timer stops here and shows your total time.
+							{#snippet actions()}
+								<Button variant="secondary" onclick={() => (confirmingEnd = false)}
+									>Keep going</Button
+								>
+								<Button variant="danger" onclick={endWorkout}>End workout</Button>
+							{/snippet}
+						</Dialog>
+					{/if}
+				</div>
+			</section>
+
+			<aside
+				aria-label="Workout plan"
+				class="hidden w-80 shrink-0 flex-col gap-6 overflow-y-auto text-left lg:flex xl:w-96"
+			>
+				{#if amrap}
+					<div>
+						<h2 class="mb-2 text-lg font-semibold">Each round</h2>
+						<ol aria-label="Round exercises">
+							{#each view.roundItems ?? [] as item, index (index)}
+								<li class="border-b border-current/15 py-2 text-lg">{item}</li>
+							{/each}
+						</ol>
+					</div>
+					{#if summary.roundDurations.length > 0}
+						<div>
+							<h2 class="mb-2 text-lg font-semibold">Round durations</h2>
+							<ol aria-label="Round durations">
+								{#each summary.roundDurations as row (row.round)}
+									<li class="flex justify-between gap-4 border-b border-current/15 py-2 text-lg">
+										<span>Round {row.round}</span>
+										<span class="tabular-nums">{row.time}</span>
+									</li>
+								{/each}
+							</ol>
+						</div>
+					{/if}
+				{:else}
+					<ol class="space-y-1">
+						{#each rows as row, index (row.firstSegmentIndex)}
+							<li
+								{@attach index === focusIndex && revealRow}
+								aria-current={index === focusIndex && !focus?.upNext ? 'step' : undefined}
+								class={[
+									'flex items-baseline gap-3 rounded px-3 py-2 text-lg',
+									index < focusIndex && 'opacity-50',
+									index === focusIndex && !focus?.upNext && 'bg-ink font-semibold text-surface',
+									index === focusIndex && focus?.upNext && 'ring-2 ring-ink'
+								]}
+							>
+								<span class="tabular-nums">{row.time}</span>
+								<span class="flex-1">{row.label}</span>
+								{#if index === focusIndex && focus?.upNext}
+									<span class="text-sm font-semibold uppercase">Up next</span>
+								{/if}
+							</li>
+						{/each}
+					</ol>
+				{/if}
+			</aside>
 		</div>
 	{/if}
 </main>

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const T0 = new Date('2026-01-05T08:00:00');
 
@@ -7,6 +7,11 @@ async function openWorkout(page: Page, id: string): Promise<void> {
 	await page.clock.install({ time: T0 });
 	await page.goto(`/workout/${id}`);
 	await page.clock.pauseAt(new Date(T0.getTime() + 60_000));
+}
+
+/** The timer column: from lg up, the workout plan beside it repeats the exercise names. */
+function timer(page: Page): Locator {
+	return page.getByRole('region', { name: 'Timer' });
 }
 
 // The button is server-rendered, so a click before hydration does nothing: retry until it takes.
@@ -31,7 +36,7 @@ test('the EMOM timer counts down the prep, then the first minute', async ({ page
 
 	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
-	await expect(page.getByText('Two-hand swing ×15 · 24 kg', { exact: true })).toBeVisible();
+	await expect(timer(page).getByText('Two-hand swing ×15 · 24 kg', { exact: true })).toBeVisible();
 	await expect(page.getByText('Next: Goblet squat ×10 · 16 kg')).toBeVisible();
 });
 
@@ -44,15 +49,15 @@ test('a Tabata numbers its work blocks and shows the next exercise during rest',
 
 	await expect(page.getByText('Work 1 / 8')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:19')).toBeVisible();
-	await expect(page.getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
+	await expect(timer(page).getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
 	await expect(page.getByRole('main')).toHaveClass(/bg-work/);
 
 	await page.clock.runFor(20_000);
 
 	await expect(page.getByText('Rest', { exact: true })).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:09')).toBeVisible();
-	await expect(page.getByText('Up next')).toBeVisible();
-	await expect(page.getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
+	await expect(timer(page).getByText('Up next')).toBeVisible();
+	await expect(timer(page).getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
 	await expect(page.getByText(/^Next:/)).toBeHidden();
 	await expect(page.getByRole('main')).toHaveClass(/bg-rest/);
 
@@ -67,7 +72,7 @@ test('a per-side hold shows its side and tips, and "Switch side" for 2 s', async
 	await page.clock.runFor(11_500);
 
 	await expect(page.getByText('Left side')).toBeVisible();
-	await expect(page.getByText('Couch stretch 60 s / side', { exact: true })).toBeVisible();
+	await expect(timer(page).getByText('Couch stretch 60 s / side', { exact: true })).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Tips' })).toHaveText(
 		'Squeeze the glute of the back leg'
 	);
@@ -80,6 +85,30 @@ test('a per-side hold shows its side and tips, and "Switch side" for 2 s', async
 	await page.clock.runFor(2_000);
 	await expect(page.getByText('Right side')).toBeVisible();
 	await expect(page.getByText('Switch side')).toBeHidden();
+});
+
+test('on a large screen the workout plan marks the running block and the next one', async ({
+	page
+}, testInfo) => {
+	test.skip(
+		testInfo.project.name !== 'desktop',
+		'The workout plan shows from the lg breakpoint up'
+	);
+	await openWorkout(page, 'sample-tabata');
+	await startWorkout(page);
+	await page.clock.runFor(11_500);
+
+	const blocks = page.getByRole('complementary', { name: 'Workout plan' }).getByRole('listitem');
+	await expect(blocks).toHaveCount(8);
+	await expect(blocks.nth(0)).toHaveAttribute('aria-current', 'step');
+	await expect(blocks.nth(1)).toHaveText(/00:30\s*Two-hand swing ×10 · 16 kg/);
+
+	await page.clock.runFor(20_000);
+	await expect(blocks.nth(0)).not.toHaveAttribute('aria-current');
+	await expect(blocks.nth(1)).toContainText('Up next');
+
+	await page.clock.runFor(10_000);
+	await expect(blocks.nth(1)).toHaveAttribute('aria-current', 'step');
 });
 
 test('pausing holds the clock, and resuming carries on from the same time', async ({ page }) => {
