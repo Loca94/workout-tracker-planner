@@ -153,7 +153,10 @@ An AMRAP's timeline is one long work segment: the rounds are yours to count. Eac
 
 - `addRoundMark(marks, elapsedMs)` adds a mark, but ignores one less than a second after the previous mark (a double tap).
 - `removeLastRoundMark(marks)` drops the latest mark.
-- `roundStats(marks, workStartMs)` gives the round count, the last split and the average split. The first round is measured from the end of the prep (`workStartMs(timeline)`).
+- `roundStats(marks, workStartMs)` gives the round count, the last round's duration and the average round duration. The first round is measured from the end of the prep (`workStartMs(timeline)`).
+- `roundDurations(marks, workStartMs)` lists the duration of every full round, and `fastestAndSlowest(durations)` picks the fastest and slowest of them (the earlier round on a tie; nothing with fewer than two rounds or when all are equal). The finished screen uses them for the list of round durations.
+
+The unfinished last round has no duration of its own: on the finished screen you enter the reps you did in it, and the result reads "5 rounds + 12 reps".
 
 The marks are kept apart from the playback state: a round tap changes nothing about where the workout is, so the alerts carry on untouched.
 
@@ -179,6 +182,6 @@ The screen also has to stay on. That part isn't in the engine: it lives with the
 | `holdSegments.ts`                                            | Times a hold, splitting it into left and right                                 |
 | `alerts.ts`                                                  | Builds the sorted alert list from the segments                                 |
 | `playback.ts`                                                | The playback state machine and `playbackPosition()`                            |
-| `rounds.ts`                                                  | AMRAP round marks, undo and splits                                             |
+| `rounds.ts`                                                  | AMRAP round marks, undo, round durations and the fastest / slowest round       |
 | `alertScheduler.ts`                                          | Plays the alerts on the audio clock (`playAlerts()`); `alertsInWindow()`       |
 | `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                               |

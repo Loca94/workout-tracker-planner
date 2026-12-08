@@ -88,7 +88,7 @@ test('ending asks for confirmation, then shows the total time', async ({ page })
 	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 });
 
-test('an AMRAP counts rounds with their splits, and undo removes the last one', async ({
+test('an AMRAP counts rounds with their durations, and undo removes the last one', async ({
 	page
 }) => {
 	await openWorkout(page, 'sample-amrap');
@@ -98,7 +98,7 @@ test('an AMRAP counts rounds with their splits, and undo removes the last one', 
 	await expect(roundDone).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Skip back' })).toBeHidden();
 
-	// Skipping the prep lands exactly on the start of the work, so the splits are round numbers.
+	// Skipping the prep lands exactly on the start of the work, so the round durations are whole numbers.
 	await page.getByRole('button', { name: 'Skip forward' }).click();
 	await expect(page.getByText('Rounds 0')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Skip forward' })).toBeHidden();
@@ -121,6 +121,36 @@ test('an AMRAP counts rounds with their splits, and undo removes the last one', 
 	await page.getByRole('button', { name: 'Undo round' }).click();
 	await expect(page.getByText('Rounds 1')).toBeVisible();
 	await expect(page.getByText('Last 01:00 · Avg 01:00')).toBeVisible();
+});
+
+test('the AMRAP summary shows rounds plus extra reps and every round duration', async ({
+	page
+}) => {
+	await openWorkout(page, 'sample-amrap');
+	await startWorkout(page);
+	await page.getByRole('button', { name: 'Skip forward' }).click();
+
+	const roundDone = page.getByRole('button', { name: 'Round done' });
+	for (const durationMs of [60_000, 30_000, 45_000]) {
+		await page.clock.runFor(durationMs);
+		await roundDone.click();
+	}
+	// The unfinished last round has no duration: it only counts as extra reps.
+	await page.clock.runFor(20_000);
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.getByRole('button', { name: 'End workout' }).click();
+
+	await expect(page.getByText('3 rounds', { exact: true })).toBeVisible();
+	await page.getByRole('button', { name: 'Increase Extra reps' }).click();
+	await page.getByRole('button', { name: 'Increase Extra reps' }).click();
+	await expect(page.getByText('3 rounds + 2 reps')).toBeVisible();
+
+	const durations = page.getByRole('list', { name: 'Round durations' }).getByRole('listitem');
+	await expect(durations).toHaveText([
+		/Round 1\s*slowest\s*01:00/,
+		/Round 2\s*fastest\s*00:30/,
+		/Round 3\s*00:45/
+	]);
 });
 
 test('the mute button toggles the sound', async ({ page }) => {

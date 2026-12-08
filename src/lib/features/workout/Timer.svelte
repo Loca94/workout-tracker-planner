@@ -2,7 +2,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { activeMs } from '#lib/engine/playback.ts';
-	import type { SegmentKind, Timeline } from '#lib/engine/timeline.ts';
+	import { workStartMs, type SegmentKind, type Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
 	import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
@@ -10,6 +10,8 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
+	import Stepper from '#lib/ui/Stepper.svelte';
+	import { amrapSummary } from './amrapSummary';
 	import { Session } from './session.svelte';
 	import { timerView } from './timerView';
 
@@ -29,9 +31,12 @@
 	const amrap = $derived(enriched.workout.mode === 'amrap');
 	const countingRounds = $derived(amrap && view.kind === 'work');
 	const rounds = $derived(session.rounds);
-	// In an AMRAP, skipping inside the work would only end it early or break the round splits.
+	// In an AMRAP, skipping inside the work would only end it early or break the round durations.
 	const canSkipBack = $derived(!amrap);
 	const canSkipForward = $derived(!amrap || view.kind === 'prep');
+	const summary = $derived(
+		amrapSummary(session.roundMarksMs, workStartMs(timeline), session.extraReps)
+	);
 
 	let confirmingEnd = $state(false);
 
@@ -67,7 +72,26 @@
 	{#if status === 'finished'}
 		<div class="flex flex-1 flex-col items-center justify-center gap-6">
 			<p class="text-5xl font-bold">Done</p>
+			{#if amrap}
+				<p class="text-3xl font-bold">{summary.result}</p>
+				<Stepper bind:value={session.extraReps} label="Extra reps" />
+			{/if}
 			<p class="text-xl">Total time <span class="font-semibold tabular-nums">{totalTime}</span></p>
+			{#if amrap && summary.roundDurations.length > 0}
+				<ol class="w-full max-w-sm" aria-label="Round durations">
+					{#each summary.roundDurations as row (row.round)}
+						<li class="flex justify-between gap-4 border-b border-surface-raised py-2 text-lg">
+							<span>Round {row.round}</span>
+							<span class="tabular-nums">
+								{#if row.note}
+									<span class="text-sm text-muted">{row.note}</span>
+								{/if}
+								{row.time}
+							</span>
+						</li>
+					{/each}
+				</ol>
+			{/if}
 			<ButtonLink href={resolve('/(app)')}>Back to home</ButtonLink>
 		</div>
 	{:else}
@@ -90,9 +114,11 @@
 				<p class="text-2xl font-semibold">
 					Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
 				</p>
-				{#if rounds.splits}
+				{#if rounds.durations}
 					<p class="text-xl tabular-nums">
-						Last {formatClock(rounds.splits.lastMs)} · Avg {formatClock(rounds.splits.averageMs)}
+						Last {formatClock(rounds.durations.lastMs)} · Avg {formatClock(
+							rounds.durations.averageMs
+						)}
 					</p>
 				{/if}
 			{/if}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addRoundMark, removeLastRoundMark, roundStats } from './rounds';
+import {
+	addRoundMark,
+	fastestAndSlowest,
+	removeLastRoundMark,
+	roundDurations,
+	roundStats
+} from './rounds';
 
 describe('addRoundMark', () => {
 	it('adds the workout-clock time of the tap', () => {
@@ -28,21 +34,53 @@ describe('removeLastRoundMark', () => {
 describe('roundStats', () => {
 	const WORK_START = 10_000;
 
-	it('has no splits before the first round', () => {
+	it('has no durations before the first round', () => {
 		expect(roundStats([], WORK_START)).toEqual({ count: 0 });
 	});
 
 	it('measures the first round from the end of the prep', () => {
 		expect(roundStats([70_000], WORK_START)).toEqual({
 			count: 1,
-			splits: { lastMs: 60_000, averageMs: 60_000 }
+			durations: { lastMs: 60_000, averageMs: 60_000 }
 		});
 	});
 
-	it('gives the latest split and the average of all rounds', () => {
+	it('gives the last round duration and the average of all rounds', () => {
 		expect(roundStats([70_000, 100_000], WORK_START)).toEqual({
 			count: 2,
-			splits: { lastMs: 30_000, averageMs: 45_000 }
+			durations: { lastMs: 30_000, averageMs: 45_000 }
 		});
+	});
+});
+
+describe('roundDurations', () => {
+	it('lists each round, the first measured from the end of the prep', () => {
+		expect(roundDurations([70_000, 100_000, 145_000], 10_000)).toEqual([60_000, 30_000, 45_000]);
+	});
+
+	it('is empty before the first round', () => {
+		expect(roundDurations([], 10_000)).toEqual([]);
+	});
+});
+
+describe('fastestAndSlowest', () => {
+	it('finds the fastest and the slowest round', () => {
+		expect(fastestAndSlowest([60_000, 30_000, 45_000])).toEqual({ fastest: 1, slowest: 0 });
+	});
+
+	it('picks the earlier round on a tie', () => {
+		expect(fastestAndSlowest([40_000, 30_000, 30_000, 50_000, 50_000])).toEqual({
+			fastest: 1,
+			slowest: 3
+		});
+	});
+
+	it('has nothing to compare with fewer than two rounds', () => {
+		expect(fastestAndSlowest([])).toBeUndefined();
+		expect(fastestAndSlowest([60_000])).toBeUndefined();
+	});
+
+	it('has nothing to compare when every round took the same time', () => {
+		expect(fastestAndSlowest([30_000, 30_000])).toBeUndefined();
 	});
 });

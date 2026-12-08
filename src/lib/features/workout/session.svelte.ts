@@ -35,6 +35,8 @@ export class Session {
 	muted: boolean = $state(false);
 	// Kept apart from playback, so a round tap doesn't restart the alerts effect.
 	roundMarksMs: number[] = $state.raw([]);
+	/** The reps done in the unfinished last round of an AMRAP, entered on the finished screen. */
+	extraReps: number = $state(0);
 	readonly status: PlaybackStatus;
 	readonly position: PlaybackPosition;
 	readonly rounds: RoundStats;

@@ -4,7 +4,7 @@
  */
 export type RoundStats = {
 	count: number;
-	splits?: { lastMs: number; averageMs: number }; // Missing until the first round is done
+	durations?: { lastMs: number; averageMs: number }; // Missing until the first round is done
 };
 
 // a second tap before MIN_ROUND_MS is considered a double tap.
@@ -31,6 +31,37 @@ export function roundStats(marks: number[], workStartMs: number): RoundStats {
 
 	return {
 		count,
-		splits: { lastMs: last - previous, averageMs: (last - workStartMs) / count }
+		durations: { lastMs: last - previous, averageMs: (last - workStartMs) / count }
 	};
+}
+
+/** The time of each full round, in order. The first is measured from `workStartMs`. */
+export function roundDurations(marks: number[], workStartMs: number): number[] {
+	const durations: number[] = [];
+	let previous = workStartMs;
+
+	for (const mark of marks) {
+		durations.push(mark - previous);
+		previous = mark;
+	}
+	return durations;
+}
+
+/**
+ * Indexes of the fastest and slowest rounds; on a tie, the earlier round.
+ * Undefined when there is nothing to compare: fewer than two rounds, or all the same time.
+ */
+export function fastestAndSlowest(
+	durations: number[]
+): { fastest: number; slowest: number } | undefined {
+	let fastest = 0;
+	let slowest = 0;
+
+	for (const [index, duration] of durations.entries()) {
+		if (duration < durations[fastest]) fastest = index;
+		if (duration > durations[slowest]) slowest = index;
+	}
+
+	if (fastest === slowest) return undefined;
+	return { fastest, slowest };
 }
