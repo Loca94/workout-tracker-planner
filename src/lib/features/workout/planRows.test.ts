@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTimeline } from '#lib/engine/buildTimeline.ts';
 import { segmentAt } from '#lib/engine/timeline.ts';
 import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
-import { sampleExercises } from '#lib/model/sampleExercises.ts';
+import { seedExercises } from '#lib/model/seed/index.ts';
 import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 import { planFocus, planRows, type PlanRow } from './planRows';
 
@@ -11,7 +11,7 @@ const PREP_MS = 10_000;
 function sample(id: string) {
 	const workout = sampleWorkouts.find((candidate) => candidate.id === id);
 	if (!workout) throw new Error(`No sample ${id}`);
-	const result = enrichWorkout(workout, sampleExercises);
+	const result = enrichWorkout(workout, seedExercises);
 	if (!result.ok) throw new Error(result.problems.join('\n'));
 	const timeline = buildTimeline(result.enriched);
 	return { rows: planRows(result.enriched, timeline), timeline };

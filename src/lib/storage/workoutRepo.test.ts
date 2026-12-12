@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { liveQuery } from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { sampleExercises } from '#lib/model/sampleExercises.ts';
+import { seedExercises } from '#lib/model/seed/index.ts';
 import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 import type { Workout } from '#lib/model/workout.ts';
 import { db } from './db';
@@ -12,7 +12,7 @@ const emom = sampleWorkouts.find((workout) => workout.id === 'sample-emom')!;
 beforeEach(async () => {
 	await db.exercises.clear();
 	await db.workouts.clear();
-	await db.exercises.bulkPut(sampleExercises);
+	await db.exercises.bulkPut(seedExercises);
 });
 
 describe('saveWorkout', () => {
@@ -35,13 +35,13 @@ describe('saveWorkout', () => {
 		const [swing, squat, halo] = emom.items;
 		const broken: Workout = {
 			...emom,
-			items: [{ ...swing, exerciseId: 'snatch' }, squat, { ...halo, variationId: 'upside-down' }]
+			items: [{ ...swing, exerciseId: 'jump-rope' }, squat, { ...halo, variationId: 'upside-down' }]
 		};
 
 		expect(await saveWorkout(broken)).toEqual({
 			ok: false,
 			problems: [
-				'Row 1: the exercise "snatch" doesn\'t exist',
+				'Row 1: the exercise "jump-rope" doesn\'t exist',
 				'Row 3: Halo has no variation "upside-down"'
 			]
 		});

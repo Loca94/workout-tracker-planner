@@ -4,7 +4,7 @@
 	import { formatClock } from '#lib/format/clock.ts';
 	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
-	import { sampleExercises } from '#lib/model/sampleExercises.ts';
+	import { seedExercises } from '#lib/model/seed/index.ts';
 	import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 
 	type Inspection =
@@ -18,7 +18,7 @@
 		const workout = sampleWorkouts.find((sample) => sample.id === id);
 		if (!workout) return { ok: false, message: `No sample workout "${id}"` };
 
-		const result = enrichWorkout(workout, sampleExercises);
+		const result = enrichWorkout(workout, seedExercises);
 		if (!result.ok) return { ok: false, message: result.problems.join('\n') };
 
 		try {

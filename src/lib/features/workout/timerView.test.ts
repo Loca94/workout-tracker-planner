@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { buildTimeline } from '#lib/engine/buildTimeline.ts';
 import { idlePlayback, playbackPosition, start } from '#lib/engine/playback.ts';
 import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
-import { sampleExercises } from '#lib/model/sampleExercises.ts';
+import { seedExercises } from '#lib/model/seed/index.ts';
 import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 import type { Workout } from '#lib/model/workout.ts';
 import { timerView, type TimerView } from './timerView';
 
 function enrich(workout: Workout): EnrichedWorkout {
-	const result = enrichWorkout(workout, sampleExercises);
+	const result = enrichWorkout(workout, seedExercises);
 	if (!result.ok) throw new Error(result.problems.join('\n'));
 	return result.enriched;
 }

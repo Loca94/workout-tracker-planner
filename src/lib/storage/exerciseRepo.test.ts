@@ -1,12 +1,12 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Exercise } from '#lib/model/exercise.ts';
-import { sampleExercises } from '#lib/model/sampleExercises.ts';
+import { seedExercises } from '#lib/model/seed/index.ts';
 import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 import { db } from './db';
 import { deleteExercise, getExercise, listExercises, saveExercise } from './exerciseRepo';
 
-const halo = sampleExercises.find((exercise) => exercise.id === 'halo')!;
+const halo = seedExercises.find((exercise) => exercise.id === 'halo')!;
 
 const clean: Exercise = {
 	id: 'clean',
@@ -48,7 +48,7 @@ describe('saveExercise', () => {
 	});
 
 	it('refuses to drop a variation a saved workout uses', async () => {
-		await db.exercises.bulkPut(sampleExercises);
+		await db.exercises.bulkPut(seedExercises);
 		await db.workouts.bulkPut(sampleWorkouts);
 
 		const withoutSquatHalo = {
@@ -64,7 +64,7 @@ describe('saveExercise', () => {
 	});
 
 	it('allows dropping a variation no workout uses', async () => {
-		await db.exercises.bulkPut(sampleExercises);
+		await db.exercises.bulkPut(seedExercises);
 		await db.workouts.bulkPut(sampleWorkouts);
 
 		const withoutKneeling = {
@@ -78,12 +78,12 @@ describe('saveExercise', () => {
 
 describe('listExercises', () => {
 	it('lists by name', async () => {
-		await db.exercises.bulkPut(sampleExercises);
+		await db.exercises.bulkPut(seedExercises);
 
 		const names = (await listExercises()).map((exercise) => exercise.name);
 
 		expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-		expect(names).toHaveLength(sampleExercises.length);
+		expect(names).toHaveLength(seedExercises.length);
 	});
 });
 
@@ -96,7 +96,7 @@ describe('deleteExercise', () => {
 	});
 
 	it('refuses while workouts use it, naming them', async () => {
-		await db.exercises.bulkPut(sampleExercises);
+		await db.exercises.bulkPut(seedExercises);
 		await db.workouts.bulkPut(sampleWorkouts);
 
 		expect(await deleteExercise('halo')).toEqual({
