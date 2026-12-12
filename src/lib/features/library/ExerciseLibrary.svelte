@@ -1,0 +1,100 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { categoryLabel } from '#lib/format/categoryLabel.ts';
+	import { muscleLabel } from '#lib/format/muscleLabel.ts';
+	import { variationCountLabel } from '#lib/format/variationCountLabel.ts';
+	import { EXERCISE_CATEGORIES, type Exercise } from '#lib/model/exercise.ts';
+	import { MUSCLE_GROUPS } from '#lib/model/muscles.ts';
+	import { listExercises } from '#lib/storage/exerciseRepo.ts';
+	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Chip from '#lib/ui/Chip.svelte';
+	import { isFiltering, matchesFilter, NO_FILTER, type ExerciseFilter } from './exerciseFilter';
+	import { filterFromParams, filterToParams } from './filterParams';
+
+	const exercises = new LiveQuery(listExercises);
+
+	// Read from the URL once, then only written back, so Back and reload restore the filters.
+	let filter: ExerciseFilter = $state(filterFromParams(page.url.searchParams));
+
+	const shown = $derived(exercises.current?.filter((exercise) => matchesFilter(exercise, filter)));
+
+	$effect(() => {
+		const params = filterToParams(filter).toString();
+		if (params === page.url.searchParams.toString()) return;
+
+		const url = params === '' ? page.url.pathname : `${page.url.pathname}?${params}`;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, new query string
+		void goto(url, { replace: true, shallow: true });
+	});
+
+	function toggled<T>(list: T[], value: T): T[] {
+		return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+	}
+
+	function details(exercise: Exercise): string {
+		const muscles = exercise.muscles.primary.map(muscleLabel).join(', ');
+		const parts = [
+			categoryLabel(exercise.category),
+			variationCountLabel(exercise.variations.length)
+		];
+
+		return [...parts, muscles].filter((part) => part !== '').join(' · ');
+	}
+</script>
+
+<main class="mx-auto max-w-2xl space-y-4 p-4">
+	<h1 class="text-2xl font-bold">Exercises</h1>
+
+	<input
+		type="search"
+		bind:value={filter.query}
+		placeholder="Search exercises"
+		aria-label="Search exercises"
+		class="min-h-12 w-full rounded border border-surface-raised bg-surface px-4 focus-visible:outline-2 focus-visible:outline-accent"
+	/>
+
+	<div role="group" aria-label="Category" class="flex flex-wrap gap-2">
+		{#each EXERCISE_CATEGORIES as category (category)}
+			<Chip
+				selected={filter.categories.includes(category)}
+				onclick={() => (filter.categories = toggled(filter.categories, category))}
+			>
+				{categoryLabel(category)}
+			</Chip>
+		{/each}
+	</div>
+
+	<div role="group" aria-label="Muscle group" class="flex flex-wrap gap-2">
+		{#each MUSCLE_GROUPS as group (group)}
+			<Chip
+				selected={filter.muscles.includes(group)}
+				onclick={() => (filter.muscles = toggled(filter.muscles, group))}
+			>
+				{muscleLabel(group)}
+			</Chip>
+		{/each}
+	</div>
+
+	{#if exercises.error}
+		<p class="text-danger">The exercises couldn't be loaded.</p>
+	{:else if shown === undefined}
+		<p class="text-muted">Loading…</p>
+	{:else if shown.length === 0}
+		<p class="text-muted">No exercises match.</p>
+	{:else}
+		<ul aria-label="Exercises">
+			{#each shown as exercise (exercise.id)}
+				<li class="border-b border-surface-raised py-3">
+					<p class="font-semibold">{exercise.name}</p>
+					<p class="text-sm text-muted">{details(exercise)}</p>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
+	{#if isFiltering(filter)}
+		<Button variant="secondary" onclick={() => (filter = { ...NO_FILTER })}>Clear filters</Button>
+	{/if}
+</main>

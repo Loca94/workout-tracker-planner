@@ -138,7 +138,9 @@ describe('timerView for an AMRAP', () => {
 	const roundItems = [
 		'One-arm swing ×10 / side · 16 kg',
 		'Goblet squat ×10 · 16 kg',
-		'Squat halo ×6 · 12 kg'
+		'Squat halo ×6 · 12 kg',
+		'Push-up ×10',
+		'Pull-up ×4'
 	];
 
 	it('lists every exercise of the round during the prep', () => {

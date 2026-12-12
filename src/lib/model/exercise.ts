@@ -4,6 +4,8 @@ import { mergeMuscles, muscleAdditionsSchema, musclesSchema, type Muscles } from
 
 export const EXERCISE_CATEGORIES = ['kettlebell', 'mobility', 'bodyweight'] as const;
 
+export type ExerciseCategory = (typeof EXERCISE_CATEGORIES)[number];
+
 const howToSchema = z
 	.string()
 	.trim()

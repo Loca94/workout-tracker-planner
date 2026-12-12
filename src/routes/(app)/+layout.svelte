@@ -5,7 +5,10 @@
 
 	let { children }: LayoutProps = $props();
 
-	const navItems = [{ href: resolve('/(app)'), label: 'Home' }];
+	const navItems = [
+		{ href: resolve('/(app)'), label: 'Home' },
+		{ href: resolve('/(app)/library/exercises'), label: 'Exercises' }
+	];
 </script>
 
 <div class="min-h-dvh md:flex">

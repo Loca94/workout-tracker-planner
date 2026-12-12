@@ -183,7 +183,9 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	).toHaveText([
 		'One-arm swing ×10 / side · 16 kg',
 		'Goblet squat ×10 · 16 kg',
-		'Squat halo ×6 · 12 kg'
+		'Squat halo ×6 · 12 kg',
+		'Push-up ×10',
+		'Pull-up ×4'
 	]);
 	await expect(page.getByRole('button', { name: 'Skip forward' })).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Undo round' })).toBeDisabled();

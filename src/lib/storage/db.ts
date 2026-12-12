@@ -6,7 +6,6 @@ import type { Workout } from '#lib/model/workout.ts';
 export class WorkoutPlannerDb extends Dexie {
 	exercises!: EntityTable<Exercise, 'id'>;
 	workouts!: EntityTable<Workout, 'id'>;
-	/** Every seed exercise ("halo") and variation ("halo/squat-halo") ever added. */
 	seededIds!: EntityTable<{ id: string }, 'id'>;
 
 	constructor() {

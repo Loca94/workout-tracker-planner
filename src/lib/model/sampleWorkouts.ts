@@ -62,7 +62,9 @@ export const sampleWorkouts: Workout[] = [
 				reps: 6,
 				loadKg: 12,
 				perSide: false
-			}
+			},
+			{ kind: 'reps', exerciseId: 'push-up', variationId: 'push-up', reps: 10, perSide: false },
+			{ kind: 'reps', exerciseId: 'pull-up', variationId: 'pull-up', reps: 4, perSide: false }
 		]
 	},
 	{
