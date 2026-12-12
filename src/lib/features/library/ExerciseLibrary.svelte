@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { categoryLabel } from '#lib/format/categoryLabel.ts';
 	import { muscleLabel } from '#lib/format/muscleLabel.ts';
@@ -9,6 +10,7 @@
 	import { listExercises } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Chip from '#lib/ui/Chip.svelte';
 	import { isFiltering, matchesFilter, NO_FILTER, type ExerciseFilter } from './exerciseFilter';
 	import { filterFromParams, filterToParams } from './filterParams';
@@ -45,7 +47,10 @@
 </script>
 
 <main class="mx-auto max-w-2xl space-y-4 p-4">
-	<h1 class="text-2xl font-bold">Exercises</h1>
+	<div class="flex items-center justify-between gap-4">
+		<h1 class="text-2xl font-bold">Exercises</h1>
+		<ButtonLink href={resolve('/(app)/library/exercises/new')}>New exercise</ButtonLink>
+	</div>
 
 	<input
 		type="search"
@@ -86,9 +91,14 @@
 	{:else}
 		<ul aria-label="Exercises">
 			{#each shown as exercise (exercise.id)}
-				<li class="border-b border-surface-raised py-3">
-					<p class="font-semibold">{exercise.name}</p>
-					<p class="text-sm text-muted">{details(exercise)}</p>
+				<li class="border-b border-surface-raised">
+					<a
+						href={resolve('/(app)/library/exercises/[id]', { id: exercise.id })}
+						class="block py-3 focus-visible:outline-2 focus-visible:outline-accent"
+					>
+						<p class="font-semibold">{exercise.name}</p>
+						<p class="text-sm text-muted">{details(exercise)}</p>
+					</a>
 				</li>
 			{/each}
 		</ul>

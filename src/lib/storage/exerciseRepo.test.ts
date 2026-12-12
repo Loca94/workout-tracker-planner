@@ -4,7 +4,13 @@ import type { Exercise } from '#lib/model/exercise.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
 import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
 import { db } from './db';
-import { deleteExercise, getExercise, listExercises, saveExercise } from './exerciseRepo';
+import {
+	deleteExercise,
+	getExercise,
+	listExercises,
+	saveExercise,
+	workoutsUsingExercise
+} from './exerciseRepo';
 
 const halo = seedExercises.find((exercise) => exercise.id === 'halo')!;
 
@@ -108,5 +114,18 @@ describe('deleteExercise', () => {
 
 	it('treats a missing exercise as already deleted', async () => {
 		expect(await deleteExercise('nope')).toEqual({ ok: true });
+	});
+});
+
+describe('workoutsUsingExercise', () => {
+	it('names the workouts that use the exercise, A to Z', async () => {
+		await db.exercises.bulkPut(seedExercises);
+		await db.workouts.bulkPut(sampleWorkouts);
+
+		expect(await workoutsUsingExercise('halo')).toEqual([
+			'20-minute AMRAP',
+			'Swing, squat, halo EMOM'
+		]);
+		expect(await workoutsUsingExercise('snatch')).toEqual([]);
 	});
 });

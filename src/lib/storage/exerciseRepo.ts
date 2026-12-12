@@ -50,16 +50,20 @@ export async function deleteExercise(id: string): Promise<WriteResult> {
 
 		if (!exercise) return OK;
 
-		const usedBy = await db.workouts
-			.filter((workout) => workout.items.some((item) => item.exerciseId === id))
-			.toArray();
+		const names = await workoutsUsingExercise(id);
 
-		if (usedBy.length > 0) {
-			const names = usedBy.sort(byName).map((workout) => workout.name);
-			return refused(`${exercise.name} is used by: ${names.join(', ')}`);
-		}
+		if (names.length > 0) return refused(`${exercise.name} is used by: ${names.join(', ')}`);
 
 		await db.exercises.delete(id);
 		return OK;
 	});
+}
+
+/** The names of the saved workouts that use the exercise, A to Z. */
+export async function workoutsUsingExercise(id: string): Promise<string[]> {
+	const usedBy = await db.workouts
+		.filter((workout) => workout.items.some((item) => item.exerciseId === id))
+		.toArray();
+
+	return usedBy.sort(byName).map((workout) => workout.name);
 }

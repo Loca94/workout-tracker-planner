@@ -9,6 +9,12 @@
 		{ href: resolve('/(app)'), label: 'Home' },
 		{ href: resolve('/(app)/library/exercises'), label: 'Exercises' }
 	];
+
+	// A tab stays current on its pages further down ("/library/exercises/halo"); Home only on "/".
+	function isCurrent(href: string): boolean {
+		const path = page.url.pathname;
+		return path === href || (href !== resolve('/(app)') && path.startsWith(`${href}/`));
+	}
 </script>
 
 <div class="min-h-dvh md:flex">
@@ -18,7 +24,7 @@
 	>
 		<ul class="flex md:flex-col md:gap-1 md:p-2">
 			{#each navItems as item (item.href)}
-				{@const current = page.url.pathname === item.href}
+				{@const current = isCurrent(item.href)}
 				<li class="flex-1 md:flex-none">
 					<a
 						href={item.href}
