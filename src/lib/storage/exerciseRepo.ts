@@ -1,4 +1,5 @@
 import { exerciseSchema, findVariation, type Exercise } from '#lib/model/exercise.ts';
+import type { WorkoutItem } from '#lib/model/workout.ts';
 import { db } from './db';
 import { byName } from './byName';
 import { OK, refused, schemaProblems, type WriteResult } from './writeResult';
@@ -60,10 +61,19 @@ export async function deleteExercise(id: string): Promise<WriteResult> {
 }
 
 /** The names of the saved workouts that use the exercise, A to Z. */
-export async function workoutsUsingExercise(id: string): Promise<string[]> {
-	const usedBy = await db.workouts
-		.filter((workout) => workout.items.some((item) => item.exerciseId === id))
-		.toArray();
+export function workoutsUsingExercise(id: string): Promise<string[]> {
+	return workoutNamesWhere((item) => item.exerciseId === id);
+}
+
+/** The names of the saved workouts that use this variation of the exercise, A to Z. */
+export function workoutsUsingVariation(exerciseId: string, variationId: string): Promise<string[]> {
+	return workoutNamesWhere(
+		(item) => item.exerciseId === exerciseId && item.variationId === variationId
+	);
+}
+
+async function workoutNamesWhere(uses: (item: WorkoutItem) => boolean): Promise<string[]> {
+	const usedBy = await db.workouts.filter((workout) => workout.items.some(uses)).toArray();
 
 	return usedBy.sort(byName).map((workout) => workout.name);
 }

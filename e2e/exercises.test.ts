@@ -19,7 +19,7 @@ test('create an exercise; it is still there after a reload', async ({ page }) =>
 	await expect(page.getByRole('list', { name: 'Exercises' })).toBeVisible();
 	await page.getByRole('link', { name: 'New exercise' }).click();
 
-	await page.getByLabel('Name').fill('Bear crawl');
+	await page.getByLabel('Name', { exact: true }).fill('Bear crawl');
 	await page.getByRole('radiogroup', { name: 'Category' }).getByText('Bodyweight').click();
 	await page.getByLabel('Done on each side').check();
 	await page.getByLabel('How to').fill('Crawl on hands and feet, knees just off the floor.');
@@ -49,7 +49,7 @@ test('renaming an exercise renames its default variation, and Save goes back', a
 	await openExercise(page, 'Halo');
 	await page.getByRole('link', { name: 'Edit' }).click();
 
-	await page.getByLabel('Name').fill('Bell halo');
+	await page.getByLabel('Name', { exact: true }).fill('Bell halo');
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page.getByRole('heading', { level: 1, name: 'Bell halo' })).toBeVisible();
@@ -63,14 +63,14 @@ test('renaming an exercise renames its default variation, and Save goes back', a
 test('leaving the form with changes asks first', async ({ page }) => {
 	await openExercise(page, 'Halo');
 	await page.getByRole('link', { name: 'Edit' }).click();
-	await page.getByLabel('Name').fill('Changed');
+	await page.getByLabel('Name', { exact: true }).fill('Changed');
 
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Discard your changes?' });
 	await expect(dialog).toBeVisible();
 
 	await dialog.getByRole('button', { name: 'Keep editing' }).click();
-	await expect(page.getByLabel('Name')).toHaveValue('Changed');
+	await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Changed');
 
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await dialog.getByRole('button', { name: 'Discard' }).click();
@@ -80,11 +80,11 @@ test('leaving the form with changes asks first', async ({ page }) => {
 test('Back from the form with changes asks with the browser confirm box', async ({ page }) => {
 	await openExercise(page, 'Halo');
 	await page.getByRole('link', { name: 'Edit' }).click();
-	await page.getByLabel('Name').fill('Changed');
+	await page.getByLabel('Name', { exact: true }).fill('Changed');
 
 	page.once('dialog', (dialog) => void dialog.dismiss());
 	await page.goBack();
-	await expect(page.getByLabel('Name')).toHaveValue('Changed');
+	await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Changed');
 
 	page.once('dialog', (dialog) => void dialog.accept());
 	await page.goBack();
@@ -102,4 +102,49 @@ test('delete an exercise after confirming', async ({ page }) => {
 
 	await expect(page).toHaveURL(/\/library\/exercises$/);
 	await expect(page.getByRole('list', { name: 'Exercises' }).getByRole('listitem')).toHaveCount(40);
+});
+
+test('add a variation, make it the default, and remove another', async ({ page }) => {
+	await openExercise(page, 'Halo');
+	await page.getByRole('link', { name: 'Edit' }).click();
+
+	await page.getByRole('button', { name: 'Add variation' }).click();
+	await expect(page.getByLabel('Variation name').last()).toBeFocused();
+	await page.keyboard.type('Halo with pause');
+
+	const added = page.getByRole('group', { name: 'Halo with pause' });
+	await added.getByLabel('Default').check();
+	await added.getByLabel('Done on each side').check();
+	await added.getByRole('button', { name: 'Add tip' }).click();
+	await added.getByLabel('Tip 1', { exact: true }).fill('Pause behind the head');
+	await added.getByRole('radiogroup', { name: 'Core' }).getByText('Primary').click();
+	await expect(added).toContainText('Trains: Shoulders, Core · Grip (secondary)');
+
+	const kneeling = page.getByRole('group', { name: 'Kneeling halo', exact: true });
+	await kneeling.getByRole('button', { name: 'Remove variation' }).click();
+	await expect(kneeling).toHaveCount(0);
+	await page.getByRole('button', { name: 'Save' }).click();
+
+	const variations = page.getByRole('list', { name: 'Variations' });
+	await expect(variations.getByRole('listitem')).toHaveCount(4);
+	await expect(variations).not.toContainText('Kneeling halo');
+	await expect(variations.getByRole('listitem').last()).toContainText(
+		/Halo with pause\s*· default\s*· each side/
+	);
+	await expect(variations).toContainText('Trains: Shoulders, Core · Grip (secondary)');
+	await expect(variations).toContainText('Tip: Pause behind the head');
+});
+
+test('the default variation has no Remove button', async ({ page }) => {
+	await openExercise(page, 'Halo');
+	await page.getByRole('link', { name: 'Edit' }).click();
+
+	const standard = page.getByRole('group', { name: 'Halo', exact: true });
+	await expect(standard.getByLabel('Default')).toBeChecked();
+	await expect(standard.getByRole('button', { name: 'Remove variation' })).toHaveCount(0);
+
+	const squat = page.getByRole('group', { name: 'Squat halo' });
+	await squat.getByLabel('Default').check();
+	await expect(standard.getByRole('button', { name: 'Remove variation' })).toBeVisible();
+	await expect(squat.getByRole('button', { name: 'Remove variation' })).toHaveCount(0);
 });

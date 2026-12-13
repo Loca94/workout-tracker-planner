@@ -2,7 +2,8 @@
 	import { resolve } from '$app/paths';
 	import { categoryLabel } from '#lib/format/categoryLabel.ts';
 	import { muscleLabel } from '#lib/format/muscleLabel.ts';
-	import type { Exercise } from '#lib/model/exercise.ts';
+	import { musclesLabel } from '#lib/format/musclesLabel.ts';
+	import { effectiveMuscles, type Exercise } from '#lib/model/exercise.ts';
 	import type { MuscleGroup } from '#lib/model/muscles.ts';
 	import { getExercise } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
@@ -98,6 +99,11 @@
 								<span class="text-sm font-normal text-muted">· each side</span>
 							{/if}
 						</p>
+						{#if variation.addsMuscles}
+							<p class="text-sm">
+								Trains: {musclesLabel(effectiveMuscles(current, variation.id))}
+							</p>
+						{/if}
 						{#if variation.howTo}<p class="text-sm">{variation.howTo}</p>{/if}
 						{#each variation.tips ?? [] as tip, index (index)}
 							<p class="text-sm text-muted">Tip: {tip}</p>

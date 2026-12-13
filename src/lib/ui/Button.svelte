@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { buttonClass, type ButtonSize, type ButtonVariant } from './buttonClass';
+	import { buttonVariants, type ButtonSize, type ButtonVariant } from './buttonVariants';
 
 	type Props = HTMLButtonAttributes & { variant?: ButtonVariant; size?: ButtonSize };
 
@@ -14,6 +14,6 @@
 	}: Props = $props();
 </script>
 
-<button {type} class={[buttonClass(variant, size), className]} {...rest}>
+<button {type} class={[buttonVariants(variant, size), className]} {...rest}>
 	{@render children?.()}
 </button>

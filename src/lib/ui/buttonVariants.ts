@@ -20,6 +20,6 @@ const base =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ' +
 	'disabled:opacity-50';
 
-export function buttonClass(variant: ButtonVariant, size: ButtonSize): string {
+export function buttonVariants(variant: ButtonVariant, size: ButtonSize): string {
 	return `${base} ${variants[variant]} ${sizes[size]}`;
 }

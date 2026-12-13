@@ -6,7 +6,7 @@
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
-	import type { ButtonVariant } from '#lib/ui/buttonClass.ts';
+	import type { ButtonVariant } from '#lib/ui/buttonVariants.ts';
 	import { resolve } from '$app/paths';
 
 	const variants: ButtonVariant[] = ['primary', 'secondary', 'danger'];

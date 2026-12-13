@@ -9,7 +9,8 @@ import {
 	getExercise,
 	listExercises,
 	saveExercise,
-	workoutsUsingExercise
+	workoutsUsingExercise,
+	workoutsUsingVariation
 } from './exerciseRepo';
 
 const halo = seedExercises.find((exercise) => exercise.id === 'halo')!;
@@ -127,5 +128,15 @@ describe('workoutsUsingExercise', () => {
 			'Swing, squat, halo EMOM'
 		]);
 		expect(await workoutsUsingExercise('snatch')).toEqual([]);
+	});
+});
+
+describe('workoutsUsingVariation', () => {
+	it('names only the workouts that use that variation', async () => {
+		await db.exercises.bulkPut(seedExercises);
+		await db.workouts.bulkPut(sampleWorkouts);
+
+		expect(await workoutsUsingVariation('halo', 'squat-halo')).toEqual(['20-minute AMRAP']);
+		expect(await workoutsUsingVariation('halo', 'kneeling-halo')).toEqual([]);
 	});
 });

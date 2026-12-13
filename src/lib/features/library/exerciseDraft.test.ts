@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '#lib/model/exercise.ts';
-import { draftFromExercise, emptyDraft, exerciseFromDraft } from './exerciseDraft';
+import {
+	draftFromExercise,
+	draftMuscles,
+	emptyDraft,
+	emptyVariationDraft,
+	exerciseFromDraft
+} from './exerciseDraft';
 
 const halo: Exercise = {
 	id: 'halo',
@@ -12,7 +18,13 @@ const halo: Exercise = {
 	muscles: { primary: ['shoulders'], secondary: ['grip', 'core'] },
 	variations: [
 		{ id: 'halo', name: 'Halo', perSide: false },
-		{ id: 'squat-halo', name: 'Squat halo', perSide: false }
+		{
+			id: 'squat-halo',
+			name: 'Squat halo',
+			perSide: false,
+			tips: ['Sit between your heels'],
+			addsMuscles: { primary: ['quads'], secondary: ['glutes'] }
+		}
 	],
 	defaultVariationId: 'halo'
 };
@@ -98,5 +110,66 @@ describe('exerciseFromDraft', () => {
 		const draft = { ...draftFromExercise(halo), defaultLoadKg: undefined };
 
 		expect(exerciseFromDraft(draft, halo, idsFrom()).defaultLoadKg).toBeUndefined();
+	});
+});
+
+describe('variations in the draft', () => {
+	it('adds a new variation with its guide and extra muscles', () => {
+		const draft = draftFromExercise(halo);
+		const added = {
+			...emptyVariationDraft('v1'),
+			name: 'Standing halo',
+			perSide: true,
+			howTo: 'Stand tall.',
+			avoid: ['Leaning back', ''],
+			addsMuscles: { ...emptyVariationDraft('v1').addsMuscles, core: 'primary' as const }
+		};
+		draft.variations.push(added);
+
+		expect(exerciseFromDraft(draft, halo, idsFrom()).variations[2]).toEqual({
+			id: 'v1',
+			name: 'Standing halo',
+			perSide: true,
+			howTo: 'Stand tall.',
+			tips: undefined,
+			avoid: ['Leaning back'],
+			addsMuscles: { primary: ['core'] }
+		});
+	});
+
+	it('removes a variation and changes the default', () => {
+		const draft = draftFromExercise(halo);
+		draft.variations = draft.variations.filter((variation) => variation.id !== 'halo');
+		draft.defaultVariationId = 'squat-halo';
+
+		const exercise = exerciseFromDraft(draft, halo, idsFrom());
+
+		expect(exercise.variations.map((variation) => variation.id)).toEqual(['squat-halo']);
+		expect(exercise.defaultVariationId).toBe('squat-halo');
+	});
+
+	it('keeps a renamed default variation’s new name when the exercise is renamed too', () => {
+		const draft = { ...draftFromExercise(halo), name: 'Bell halo' };
+		draft.variations[0].name = 'Standard halo';
+
+		expect(exerciseFromDraft(draft, halo, idsFrom()).variations[0].name).toBe('Standard halo');
+	});
+
+	it('drops the extra muscles when a variation adds none', () => {
+		const draft = draftFromExercise(halo);
+		draft.variations[1].addsMuscles.quads = 'none';
+		draft.variations[1].addsMuscles.glutes = 'none';
+
+		expect(exerciseFromDraft(draft, halo, idsFrom()).variations[1].addsMuscles).toBeUndefined();
+	});
+
+	it('previews the exercise’s muscles plus the variation’s, as edited', () => {
+		const draft = draftFromExercise(halo);
+		draft.muscles.chest = 'secondary';
+
+		expect(draftMuscles(draft, draft.variations[1])).toEqual({
+			primary: ['shoulders', 'quads'],
+			secondary: ['chest', 'grip', 'core', 'glutes']
+		});
 	});
 });

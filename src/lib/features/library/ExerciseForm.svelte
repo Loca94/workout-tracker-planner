@@ -3,25 +3,28 @@
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import { categoryLabel } from '#lib/format/categoryLabel.ts';
-	import { muscleLabel } from '#lib/format/muscleLabel.ts';
 	import { EXERCISE_CATEGORIES, type Exercise } from '#lib/model/exercise.ts';
-	import { MUSCLE_GROUPS } from '#lib/model/muscles.ts';
 	import {
 		deleteExercise,
 		saveExercise,
-		workoutsUsingExercise
+		workoutsUsingExercise,
+		workoutsUsingVariation
 	} from '#lib/storage/exerciseRepo.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
-	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
+	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import {
 		draftFromExercise,
+		draftMuscles,
 		emptyDraft,
+		emptyVariationDraft,
 		exerciseFromDraft,
-		type MuscleRole
+		type VariationDraft
 	} from './exerciseDraft';
 	import { LeaveGuard } from './leaveGuard.svelte';
 	import LinesInput from './LinesInput.svelte';
+	import MuscleRoles from './MuscleRoles.svelte';
+	import VariationFields from './VariationFields.svelte';
 
 	type Props = {
 		/** Without an exercise, the form creates a new one. */
@@ -41,6 +44,10 @@
 	let saving = $state(false);
 	let confirmingDelete = $state(false);
 	let usedBy: string[] = $state([]);
+	let addedVariationId: string | undefined = $state();
+	let blockedRemoval = $state({ open: false, name: '', usedBy: [] as string[] });
+
+	const defaultGroupName = $props.id();
 
 	const guard = new LeaveGuard(() => JSON.stringify(draft) !== initialDraft);
 
@@ -54,12 +61,6 @@
 		if (cameFrom === backPath) history.back();
 		else void goto(backPath, { replace: true });
 	}
-
-	const roleOptions: { value: MuscleRole; label: string }[] = [
-		{ value: 'none', label: '—' },
-		{ value: 'secondary', label: 'Secondary' },
-		{ value: 'primary', label: 'Primary' }
-	];
 
 	const categoryOptions = EXERCISE_CATEGORIES.map((category) => ({
 		value: category,
@@ -81,6 +82,25 @@
 		guard.allow();
 		if (original) return goBack();
 		void goto(resolve('/(app)/library/exercises/[id]', { id: exercise.id }), { replace: true });
+	}
+
+	function addVariation(): void {
+		const variation = emptyVariationDraft(crypto.randomUUID());
+		draft.variations.push(variation);
+		addedVariationId = variation.id;
+	}
+
+	// A variation that was never saved can't be in a workout.
+	async function removeVariation(variation: VariationDraft): Promise<void> {
+		const stored = original?.variations.some((saved) => saved.id === variation.id);
+		const names = stored && original ? await workoutsUsingVariation(original.id, variation.id) : [];
+
+		if (names.length > 0) {
+			blockedRemoval = { open: true, name: variation.name, usedBy: names };
+			return;
+		}
+
+		draft.variations = draft.variations.filter((kept) => kept.id !== variation.id);
 	}
 
 	async function askToDelete(): Promise<void> {
@@ -132,7 +152,7 @@
 			/>
 		</label>
 
-		<SegmentedControl label="Category" options={categoryOptions} bind:value={draft.category} />
+		<ToggleGroup label="Category" options={categoryOptions} bind:value={draft.category} />
 
 		<label class="block space-y-1">
 			<span class="font-medium">Default load (kg)</span>
@@ -168,14 +188,25 @@
 
 		<section class="space-y-3">
 			<h2 class="text-lg font-semibold">Muscles</h2>
-			{#each MUSCLE_GROUPS as group (group)}
-				<SegmentedControl
-					label={muscleLabel(group)}
-					options={roleOptions}
-					bind:value={draft.muscles[group]}
-				/>
-			{/each}
+			<MuscleRoles bind:roles={draft.muscles} />
 		</section>
+
+		{#if original}
+			<section class="space-y-4">
+				<h2 class="text-lg font-semibold">Variations</h2>
+				{#each draft.variations as variation, index (variation.id)}
+					<VariationFields
+						bind:variation={draft.variations[index]}
+						bind:defaultId={draft.defaultVariationId}
+						{defaultGroupName}
+						trains={draftMuscles(draft, variation)}
+						focusName={variation.id === addedVariationId}
+						onremove={() => removeVariation(variation)}
+					/>
+				{/each}
+				<Button variant="secondary" size="compact" onclick={addVariation}>Add variation</Button>
+			</section>
+		{/if}
 
 		<div class="flex flex-wrap gap-3">
 			<Button type="submit" disabled={saving}>Save</Button>
@@ -192,6 +223,13 @@
 	{#snippet actions()}
 		<Button variant="secondary" onclick={() => guard.stay()}>Keep editing</Button>
 		<Button variant="danger" onclick={() => guard.discard()}>Discard</Button>
+	{/snippet}
+</Dialog>
+
+<Dialog bind:open={blockedRemoval.open} title="Can't remove {blockedRemoval.name}">
+	It's used by: {blockedRemoval.usedBy.join(', ')}. Remove it from those workouts first.
+	{#snippet actions()}
+		<Button variant="secondary" onclick={() => (blockedRemoval.open = false)}>OK</Button>
 	{/snippet}
 </Dialog>
 
