@@ -3,7 +3,7 @@ import { buildTimeline } from '#lib/engine/buildTimeline.ts';
 import { idlePlayback, playbackPosition, start } from '#lib/engine/playback.ts';
 import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
-import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import type { Workout } from '#lib/model/workout.ts';
 import { timerView, type TimerView } from './timerView';
 
@@ -20,7 +20,7 @@ function viewAt(workout: Workout, elapsedSec: number): TimerView {
 	return timerView(enriched, timeline, playbackPosition(playback, timeline, elapsedSec * 1000));
 }
 
-const emom = sampleWorkouts[0];
+const emom = seedWorkouts[0];
 const PREP_SEC = 10;
 
 describe('timerView for an EMOM', () => {
@@ -87,8 +87,8 @@ describe('timerView for an EMOM', () => {
 });
 
 describe('timerView for intervals', () => {
-	const tabata = sampleWorkouts.find((workout) => workout.id === 'sample-tabata')!;
-	const mobility = sampleWorkouts.find((workout) => workout.id === 'sample-mobility')!;
+	const tabata = seedWorkouts.find((workout) => workout.id === 'sample-tabata')!;
+	const mobility = seedWorkouts.find((workout) => workout.id === 'sample-mobility')!;
 
 	it('numbers the work blocks', () => {
 		const view = viewAt(tabata, PREP_SEC + 2 * 30 + 5);
@@ -134,7 +134,7 @@ describe('timerView for intervals', () => {
 });
 
 describe('timerView for an AMRAP', () => {
-	const amrap = sampleWorkouts[1];
+	const amrap = seedWorkouts[1];
 	const roundItems = [
 		'One-arm swing ×10 / side · 16 kg',
 		'Goblet squat ×10 · 16 kg',

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Exercise } from '#lib/model/exercise.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
-import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import { db } from './db';
 import {
 	deleteExercise,
@@ -56,7 +56,7 @@ describe('saveExercise', () => {
 
 	it('refuses to drop a variation a saved workout uses', async () => {
 		await db.exercises.bulkPut(seedExercises);
-		await db.workouts.bulkPut(sampleWorkouts);
+		await db.workouts.bulkPut(seedWorkouts);
 
 		const withoutSquatHalo = {
 			...halo,
@@ -72,7 +72,7 @@ describe('saveExercise', () => {
 
 	it('allows dropping a variation no workout uses', async () => {
 		await db.exercises.bulkPut(seedExercises);
-		await db.workouts.bulkPut(sampleWorkouts);
+		await db.workouts.bulkPut(seedWorkouts);
 
 		const withoutKneeling = {
 			...halo,
@@ -104,7 +104,7 @@ describe('deleteExercise', () => {
 
 	it('refuses while workouts use it, naming them', async () => {
 		await db.exercises.bulkPut(seedExercises);
-		await db.workouts.bulkPut(sampleWorkouts);
+		await db.workouts.bulkPut(seedWorkouts);
 
 		expect(await deleteExercise('halo')).toEqual({
 			ok: false,
@@ -121,7 +121,7 @@ describe('deleteExercise', () => {
 describe('workoutsUsingExercise', () => {
 	it('names the workouts that use the exercise, A to Z', async () => {
 		await db.exercises.bulkPut(seedExercises);
-		await db.workouts.bulkPut(sampleWorkouts);
+		await db.workouts.bulkPut(seedWorkouts);
 
 		expect(await workoutsUsingExercise('halo')).toEqual([
 			'20-minute AMRAP',
@@ -134,7 +134,7 @@ describe('workoutsUsingExercise', () => {
 describe('workoutsUsingVariation', () => {
 	it('names only the workouts that use that variation', async () => {
 		await db.exercises.bulkPut(seedExercises);
-		await db.workouts.bulkPut(sampleWorkouts);
+		await db.workouts.bulkPut(seedWorkouts);
 
 		expect(await workoutsUsingVariation('halo', 'squat-halo')).toEqual(['20-minute AMRAP']);
 		expect(await workoutsUsingVariation('halo', 'kneeling-halo')).toEqual([]);

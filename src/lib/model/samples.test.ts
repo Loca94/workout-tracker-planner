@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exerciseSchema } from './exercise';
 import { enrichWorkout } from './enrichWorkout';
 import { seedExercises } from '#lib/model/seed/index.ts';
-import { sampleWorkouts } from './sampleWorkouts';
+import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import { workoutSchema } from './workout';
 
 describe('sample data', () => {
@@ -13,7 +13,7 @@ describe('sample data', () => {
 		}
 	);
 
-	it.each(sampleWorkouts.map((workout) => [workout.id, workout]))(
+	it.each(seedWorkouts.map((workout) => [workout.id, workout]))(
 		'workout %s is valid and can be enriched',
 		(_id, workout) => {
 			expect(workoutSchema.safeParse(workout).error?.issues).toBeUndefined();
@@ -22,7 +22,7 @@ describe('sample data', () => {
 	);
 
 	it('covers every mode', () => {
-		const modes = new Set(sampleWorkouts.map((workout) => workout.mode));
+		const modes = new Set(seedWorkouts.map((workout) => workout.mode));
 
 		expect(modes).toEqual(new Set(['amrap', 'emom', 'intervals']));
 	});

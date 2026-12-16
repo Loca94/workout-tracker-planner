@@ -1,6 +1,7 @@
-import type { Workout } from './workout';
+import type { Workout } from '#lib/model/workout.ts';
 
-export const sampleWorkouts: Workout[] = [
+/** The starter workouts, one per mode. Ids are stable, like the exercise seed's. */
+export const seedWorkouts: Workout[] = [
 	{
 		id: 'sample-emom',
 		name: 'Swing, squat, halo EMOM',

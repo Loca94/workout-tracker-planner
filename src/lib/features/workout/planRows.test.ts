@@ -3,13 +3,13 @@ import { buildTimeline } from '#lib/engine/buildTimeline.ts';
 import { segmentAt } from '#lib/engine/timeline.ts';
 import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
-import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import { planFocus, planRows, type PlanRow } from './planRows';
 
 const PREP_MS = 10_000;
 
 function sample(id: string) {
-	const workout = sampleWorkouts.find((candidate) => candidate.id === id);
+	const workout = seedWorkouts.find((candidate) => candidate.id === id);
 	if (!workout) throw new Error(`No sample ${id}`);
 	const result = enrichWorkout(workout, seedExercises);
 	if (!result.ok) throw new Error(result.problems.join('\n'));

@@ -1,3 +1,4 @@
+import { copyName } from '#lib/model/copyName.ts';
 import type { Exercise } from '#lib/model/exercise.ts';
 import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 import { workoutSchema, type Workout } from '#lib/model/workout.ts';
@@ -31,6 +32,21 @@ export async function saveWorkout(workout: Workout): Promise<WriteResult> {
 
 		await db.workouts.put(saved);
 		return OK;
+	});
+}
+
+/** Saves a copy with a new id, named "Swing Tabata (copy)". */
+export async function duplicateWorkout(id: string): Promise<WriteResult> {
+	const original = await getWorkout(id);
+
+	if (!original) return refused('This workout no longer exists');
+
+	const names = (await db.workouts.toArray()).map((workout) => workout.name);
+
+	return saveWorkout({
+		...original,
+		id: crypto.randomUUID(),
+		name: copyName(original.name, names)
 	});
 }
 

@@ -2,12 +2,18 @@ import 'fake-indexeddb/auto';
 import { liveQuery } from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { seedExercises } from '#lib/model/seed/index.ts';
-import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import type { Workout } from '#lib/model/workout.ts';
 import { db } from './db';
-import { deleteWorkout, getWorkout, listWorkouts, saveWorkout } from './workoutRepo';
+import {
+	deleteWorkout,
+	duplicateWorkout,
+	getWorkout,
+	listWorkouts,
+	saveWorkout
+} from './workoutRepo';
 
-const emom = sampleWorkouts.find((workout) => workout.id === 'sample-emom')!;
+const emom = seedWorkouts.find((workout) => workout.id === 'sample-emom')!;
 
 beforeEach(async () => {
 	await db.exercises.clear();
@@ -16,7 +22,7 @@ beforeEach(async () => {
 });
 
 describe('saveWorkout', () => {
-	it.each(sampleWorkouts.map((workout) => [workout.id, workout]))(
+	it.each(seedWorkouts.map((workout) => [workout.id, workout]))(
 		'saves %s and reads it back',
 		async (id, workout) => {
 			expect(await saveWorkout(workout)).toEqual({ ok: true });
@@ -59,7 +65,7 @@ describe('saveWorkout', () => {
 
 describe('listWorkouts', () => {
 	it('lists by name', async () => {
-		await db.workouts.bulkPut(sampleWorkouts);
+		await db.workouts.bulkPut(seedWorkouts);
 
 		expect((await listWorkouts()).map((workout) => workout.name)).toEqual([
 			'20-minute AMRAP',
@@ -82,6 +88,38 @@ describe('live reads', () => {
 		await expect.poll(() => seen).toEqual([[], [emom.id]]);
 
 		subscription.unsubscribe();
+	});
+});
+
+describe('duplicateWorkout', () => {
+	it('saves a copy with a new id and a "(copy)" name', async () => {
+		await saveWorkout(emom);
+
+		expect(await duplicateWorkout(emom.id)).toEqual({ ok: true });
+
+		const [original, copy] = await listWorkouts();
+		expect(original).toEqual(emom);
+		expect(copy).toEqual({ ...emom, id: copy.id, name: 'Swing, squat, halo EMOM (copy)' });
+		expect(copy.id).not.toBe(emom.id);
+	});
+
+	it('numbers a second copy', async () => {
+		await saveWorkout(emom);
+		await duplicateWorkout(emom.id);
+		await duplicateWorkout(emom.id);
+
+		expect((await listWorkouts()).map((workout) => workout.name)).toEqual([
+			'Swing, squat, halo EMOM',
+			'Swing, squat, halo EMOM (copy 2)',
+			'Swing, squat, halo EMOM (copy)'
+		]);
+	});
+
+	it('refuses a workout that no longer exists', async () => {
+		expect(await duplicateWorkout('gone')).toEqual({
+			ok: false,
+			problems: ['This workout no longer exists']
+		});
 	});
 });
 

@@ -1,0 +1,60 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+function workouts(page: Page): Locator {
+	return page.getByRole('list', { name: 'Workouts' }).getByRole('listitem');
+}
+
+function names(page: Page): Locator {
+	return workouts(page).locator('p.font-semibold');
+}
+
+// The list comes from the database, so it only shows once the page has hydrated.
+async function openHome(page: Page): Promise<void> {
+	await page.goto('/');
+	await expect(workouts(page).first()).toBeVisible();
+}
+
+test('Home lists the starter workouts A to Z with mode, duration and size', async ({ page }) => {
+	await openHome(page);
+
+	await expect(names(page)).toHaveText([
+		'20-minute AMRAP',
+		'Hip mobility flow',
+		'Swing Tabata',
+		'Swing, squat, halo EMOM'
+	]);
+	await expect(workouts(page).nth(2)).toContainText('Intervals · 03:50 · 1 exercise');
+});
+
+test('duplicate a workout; the copy is still there after a reload', async ({ page }) => {
+	await openHome(page);
+
+	await page.getByRole('button', { name: 'Duplicate Swing Tabata' }).click();
+	await expect(names(page)).toContainText(['Swing Tabata', 'Swing Tabata (copy)']);
+
+	await page.reload();
+	await expect(workouts(page)).toHaveCount(5);
+	await expect(
+		workouts(page).filter({ has: page.getByText('Swing Tabata (copy)', { exact: true }) })
+	).toContainText('Intervals · 03:50 · 1 exercise');
+});
+
+test('delete asks first; Cancel keeps the workout, Delete removes it for good', async ({
+	page
+}) => {
+	await openHome(page);
+	const dialog = page.getByRole('dialog', { name: 'Delete Swing Tabata?' });
+
+	await page.getByRole('button', { name: 'Delete Swing Tabata' }).click();
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(workouts(page)).toHaveCount(4);
+
+	await page.getByRole('button', { name: 'Delete Swing Tabata' }).click();
+	await dialog.getByRole('button', { name: 'Delete' }).click();
+	await expect(workouts(page)).toHaveCount(3);
+	await expect(names(page)).not.toContainText(['Swing Tabata']);
+
+	await page.reload();
+	await expect(workouts(page)).toHaveCount(3);
+});

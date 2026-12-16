@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('home page lists the sample workouts', async ({ page }) => {
+test('home page lists the starter workouts', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 
@@ -8,7 +8,7 @@ test('home page lists the sample workouts', async ({ page }) => {
 
 	expect(response?.ok()).toBe(true);
 	await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Start Swing, squat, halo EMOM' })).toHaveAttribute(
+	await expect(page.getByRole('link', { name: 'Play Swing, squat, halo EMOM' })).toHaveAttribute(
 		'href',
 		'/workout/sample-emom'
 	);

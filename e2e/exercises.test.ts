@@ -92,16 +92,36 @@ test('Back from the form with changes asks with the browser confirm box', async 
 });
 
 test('delete an exercise after confirming', async ({ page }) => {
-	await openExercise(page, 'Halo');
+	await openExercise(page, 'Snatch');
 	await page.getByRole('link', { name: 'Edit' }).click();
 
 	await page.getByRole('button', { name: 'Delete exercise' }).click();
-	const dialog = page.getByRole('dialog', { name: 'Delete Halo?' });
+	const dialog = page.getByRole('dialog', { name: 'Delete Snatch?' });
 	await expect(dialog).toContainText("This can't be undone.");
 	await dialog.getByRole('button', { name: 'Delete' }).click();
 
 	await expect(page).toHaveURL(/\/library\/exercises$/);
 	await expect(page.getByRole('list', { name: 'Exercises' }).getByRole('listitem')).toHaveCount(40);
+});
+
+test("an exercise or variation a workout uses can't be removed", async ({ page }) => {
+	await openExercise(page, 'Halo');
+	await page.getByRole('link', { name: 'Edit' }).click();
+
+	await page.getByRole('button', { name: 'Delete exercise' }).click();
+	const deleteDialog = page.getByRole('dialog', { name: 'Delete Halo?' });
+	await expect(deleteDialog).toContainText(
+		"It's used by: 20-minute AMRAP, Swing, squat, halo EMOM."
+	);
+	await expect(deleteDialog.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+	await deleteDialog.getByRole('button', { name: 'OK' }).click();
+
+	const squat = page.getByRole('group', { name: 'Squat halo' });
+	await squat.getByRole('button', { name: 'Remove variation' }).click();
+	const removeDialog = page.getByRole('dialog', { name: "Can't remove Squat halo" });
+	await expect(removeDialog).toContainText("It's used by: 20-minute AMRAP.");
+	await removeDialog.getByRole('button', { name: 'OK' }).click();
+	await expect(squat).toBeVisible();
 });
 
 test('add a variation, make it the default, and remove another', async ({ page }) => {

@@ -410,7 +410,7 @@ test('a browser without a wake lock shows the keep-your-screen-on hint', async (
 test('going back mid-workout asks first, and stays when you cancel', async ({ page }) => {
 	// Wait for hydration, so the link is a SvelteKit navigation and Back stays inside the app.
 	await page.goto('/', { waitUntil: 'networkidle' });
-	await page.getByRole('link', { name: 'Start Swing, squat, halo EMOM' }).click();
+	await page.getByRole('link', { name: 'Play Swing, squat, halo EMOM' }).click();
 	await startWorkout(page);
 
 	page.once('dialog', (dialog) => dialog.dismiss());

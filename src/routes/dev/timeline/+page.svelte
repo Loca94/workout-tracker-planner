@@ -5,17 +5,17 @@
 	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import { seedExercises } from '#lib/model/seed/index.ts';
-	import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+	import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 
 	type Inspection =
 		{ ok: true; enriched: EnrichedWorkout; timeline: Timeline } | { ok: false; message: string };
 
-	let workoutId = $state(sampleWorkouts[0].id);
+	let workoutId = $state(seedWorkouts[0].id);
 
 	const inspection = $derived(inspect(workoutId));
 
 	function inspect(id: string): Inspection {
-		const workout = sampleWorkouts.find((sample) => sample.id === id);
+		const workout = seedWorkouts.find((sample) => sample.id === id);
 		if (!workout) return { ok: false, message: `No sample workout "${id}"` };
 
 		const result = enrichWorkout(workout, seedExercises);
@@ -56,7 +56,7 @@
 	<label class="flex flex-col gap-1">
 		<span class="text-sm font-medium">Sample workout</span>
 		<select bind:value={workoutId} class="rounded border p-2">
-			{#each sampleWorkouts as workout (workout.id)}
+			{#each seedWorkouts as workout (workout.id)}
 				<option value={workout.id}>{workout.name} ({workout.mode})</option>
 			{/each}
 		</select>

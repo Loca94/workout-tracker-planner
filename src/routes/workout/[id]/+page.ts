@@ -2,11 +2,11 @@ import { error } from '@sveltejs/kit';
 import { buildTimeline } from '#lib/engine/buildTimeline.ts';
 import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
-import { sampleWorkouts } from '#lib/model/sampleWorkouts.ts';
+import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = ({ params }) => {
-	const workout = sampleWorkouts.find((sample) => sample.id === params.id);
+	const workout = seedWorkouts.find((sample) => sample.id === params.id);
 	if (!workout) error(404, 'Workout not found');
 
 	const result = enrichWorkout(workout, seedExercises);
