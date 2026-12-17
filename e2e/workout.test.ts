@@ -14,14 +14,8 @@ function timer(page: Page): Locator {
 	return page.getByRole('region', { name: 'Timer' });
 }
 
-// The button is server-rendered, so a click before hydration does nothing: retry until it takes.
 async function startWorkout(page: Page): Promise<void> {
-	const start = page.getByRole('button', { name: 'Start' });
-	await expect(start).toBeVisible();
-	await expect(async () => {
-		if (await start.isVisible()) await start.click();
-		await expect(start).toBeHidden({ timeout: 2_000 });
-	}).toPass();
+	await page.getByRole('button', { name: 'Start' }).click();
 }
 
 test('the EMOM timer counts down the prep, then the first minute', async ({ page }) => {

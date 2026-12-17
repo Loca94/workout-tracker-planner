@@ -36,8 +36,10 @@ test('navigation sits at the bottom on phones and on the side on desktop', async
 	}
 });
 
-test('an unknown workout id returns 404', async ({ page }) => {
-	const response = await page.goto('/workout/no-such-workout');
+// The workout page renders in the browser, so the server answers with the app shell.
+test('an unknown workout id shows Not found', async ({ page }) => {
+	await page.goto('/workout/no-such-workout');
 
-	expect(response?.status()).toBe(404);
+	await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+	await expect(page.getByText('Workout not found')).toBeVisible();
 });
