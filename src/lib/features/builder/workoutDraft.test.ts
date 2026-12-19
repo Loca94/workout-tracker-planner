@@ -23,7 +23,7 @@ describe('draftFromWorkout and workoutFromDraft', () => {
 		expect(workoutFromDraft(draft, seed('sample-amrap')).config).toEqual({ durationSec: 720 });
 	});
 
-	it('keeps the id, the description and the items', () => {
+	it('keeps the id and the description', () => {
 		const original = { ...seed('sample-emom'), description: 'Legs day' };
 		const draft = draftFromWorkout(original);
 		draft.name = 'Renamed';
@@ -31,7 +31,15 @@ describe('draftFromWorkout and workoutFromDraft', () => {
 		const saved = workoutFromDraft(draft, original);
 
 		expect(saved).toMatchObject({ id: original.id, description: 'Legs day', name: 'Renamed' });
-		expect(saved.items).toBe(original.items);
+	});
+
+	it('saves the rows as they are on screen', () => {
+		const original = seed('sample-emom');
+		const draft = draftFromWorkout(original);
+
+		draft.rows.splice(0, 1);
+
+		expect(workoutFromDraft(draft, original).items).toEqual(original.items.slice(1));
 	});
 
 	it('saves the rest between rounds only when it has its own value', () => {
@@ -88,7 +96,11 @@ describe('changeMode', () => {
 
 describe('holdsOnly', () => {
 	it('is true for a mobility routine and false when a rep exercise is in it', () => {
-		expect(holdsOnly(seed('sample-mobility').items)).toBe(true);
-		expect(holdsOnly(seed('sample-tabata').items)).toBe(false);
+		expect(holdsOnly(draftFromWorkout(seed('sample-mobility')).rows)).toBe(true);
+		expect(holdsOnly(draftFromWorkout(seed('sample-tabata')).rows)).toBe(false);
+	});
+
+	it('is false when every row has been removed', () => {
+		expect(holdsOnly([])).toBe(false);
 	});
 });

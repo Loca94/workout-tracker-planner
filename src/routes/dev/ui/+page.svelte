@@ -15,6 +15,7 @@
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Radio from '#lib/ui/Radio.svelte';
+	import Select from '#lib/ui/Select.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 
@@ -28,6 +29,7 @@
 	let name = $state('Halo');
 	let perSide = $state(false);
 	let picked = $state('one');
+	let variation = $state('two-hand');
 
 	function choose(choice: string) {
 		lastChoice = choice;
@@ -84,6 +86,16 @@
 		<h2 class="text-lg font-semibold">Form controls</h2>
 		<Field label="Name"><Input class="w-full" bind:value={name} /></Field>
 		<Field label="How to"><Textarea rows={2} /></Field>
+		<Field label="Variation">
+			<Select
+				options={[
+					{ value: 'two-hand', label: 'Two-hand swing' },
+					{ value: 'one-arm', label: 'One-arm swing' }
+				]}
+				bind:value={variation}
+				class="w-full"
+			/>
+		</Field>
 		<Checkbox label="Done on each side" bind:checked={perSide} />
 		<div class="flex gap-6">
 			<Radio label="One" name="choice" value="one" bind:group={picked} />

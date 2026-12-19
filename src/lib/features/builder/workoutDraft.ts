@@ -3,9 +3,9 @@ import {
 	type EmomConfig,
 	type IntervalsConfig,
 	type Workout,
-	type WorkoutItem,
 	type WorkoutMode
 } from '#lib/model/workout.ts';
+import { itemFromRow, rowFromItem, type DraftRow } from './rowDraft';
 
 /**
  * What the Builder's form edits: plain values that inputs can bind to.
@@ -20,6 +20,7 @@ export type WorkoutDraft = {
 	/** Off: the rest between rounds is the same as the rest between exercises. */
 	ownRestBetweenRounds: boolean;
 	restBetweenRoundsSec: number;
+	rows: DraftRow[];
 };
 
 const DEFAULT_AMRAP_MINUTES = 20;
@@ -34,7 +35,8 @@ export function draftFromWorkout(workout: Workout): WorkoutDraft {
 		emom: { ...DEFAULT_EMOM },
 		intervals: { ...DEFAULT_INTERVALS },
 		ownRestBetweenRounds: false,
-		restBetweenRoundsSec: DEFAULT_INTERVALS.restSec
+		restBetweenRoundsSec: DEFAULT_INTERVALS.restSec,
+		rows: workout.items.map(rowFromItem)
 	};
 
 	if (workout.mode === 'amrap') {
@@ -66,13 +68,12 @@ export function changeMode(draft: WorkoutDraft, mode: WorkoutMode): void {
 	}
 }
 
-/** The saved workout keeps the original's id, description and items: the form doesn't edit those. */
 export function workoutFromDraft(draft: WorkoutDraft, original: Workout): Workout {
 	const base = {
 		id: original.id,
 		name: draft.name,
 		description: original.description,
-		items: original.items
+		items: draft.rows.map(itemFromRow)
 	};
 
 	if (draft.mode === 'amrap') {
@@ -91,6 +92,6 @@ export function workoutFromDraft(draft: WorkoutDraft, original: Workout): Workou
 }
 
 /** A mobility routine: each hold sets its own length, so the work time means nothing. */
-export function holdsOnly(items: WorkoutItem[]): boolean {
-	return items.every((item) => item.kind === 'hold');
+export function holdsOnly(rows: DraftRow[]): boolean {
+	return rows.length > 0 && rows.every((row) => row.kind === 'hold');
 }

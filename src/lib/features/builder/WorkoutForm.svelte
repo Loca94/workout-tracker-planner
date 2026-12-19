@@ -4,10 +4,8 @@
 	import { untrack } from 'svelte';
 	import { LeaveGuard } from '#lib/features/leaveGuard.svelte.ts';
 	import { emomTotalLabel } from '#lib/format/emomTotalLabel.ts';
-	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { modeLabel } from '#lib/format/modeLabel.ts';
 	import type { Exercise } from '#lib/model/exercise.ts';
-	import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 	import type { Workout } from '#lib/model/workout.ts';
 	import { saveWorkout } from '#lib/storage/workoutRepo.ts';
 	import Alert from '#lib/ui/Alert.svelte';
@@ -18,6 +16,8 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
+	import ExerciseRow from './ExerciseRow.svelte';
+	import { copyRow } from './rowDraft';
 	import { changeMode, draftFromWorkout, holdsOnly, workoutFromDraft } from './workoutDraft';
 
 	type Props = {
@@ -34,11 +34,16 @@
 	let draft = $state(draftFromWorkout(original));
 	const initialDraft = JSON.stringify(draft);
 
-	const enriched = enrichWorkout(
-		original,
-		untrack(() => $state.snapshot(exercises))
-	);
-	const onlyHolds = holdsOnly(original.items);
+	const onlyHolds = $derived(holdsOnly(draft.rows));
+	const exercisesById = $derived(new Map(exercises.map((exercise) => [exercise.id, exercise])));
+
+	function duplicate(index: number): void {
+		draft.rows.splice(index + 1, 0, copyRow(draft.rows[index]!));
+	}
+
+	function remove(index: number): void {
+		draft.rows.splice(index, 1);
+	}
 
 	let problems: string[] = $state([]);
 	let saving = $state(false);
@@ -153,15 +158,19 @@
 
 		<section class="space-y-2">
 			<h2 class="text-lg font-semibold">Exercises</h2>
-			{#if enriched.ok}
-				<ol aria-label="Exercises" class="list-decimal pl-5">
-					{#each enriched.enriched.items as item, index (index)}
-						<li>{itemLabel(item)}</li>
-					{/each}
-				</ol>
-			{:else}
-				<p class="text-error">{enriched.problems.join(' ')}</p>
-			{/if}
+			<ol aria-label="Exercises" class="space-y-4">
+				{#each draft.rows as row, index (row.key)}
+					<li>
+						<ExerciseRow
+							bind:row={draft.rows[index]!}
+							rowNumber={index + 1}
+							exercise={exercisesById.get(row.exerciseId)}
+							onduplicate={() => duplicate(index)}
+							onremove={() => remove(index)}
+						/>
+					</li>
+				{/each}
+			</ol>
 		</section>
 
 		<div class="flex flex-wrap gap-3">

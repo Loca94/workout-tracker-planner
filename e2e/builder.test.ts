@@ -128,3 +128,61 @@ test('an unknown workout says so', async ({ page }) => {
 	await page.goto('/builder/no-such-id');
 	await expect(page.getByText("This workout doesn't exist.")).toBeVisible();
 });
+
+function rows(page: Page): Locator {
+	return page.getByRole('list', { name: 'Exercises' }).getByRole('listitem');
+}
+
+test('change a row’s variation, reps and load; they are kept after a reload', async ({ page }) => {
+	await openBuilder(page, 'Swing Tabata');
+	const row = rows(page).first();
+	await expect(row.getByLabel('Done on each side')).not.toBeChecked();
+
+	await row.getByLabel('Variation').selectOption({ label: 'One-arm swing' });
+	await expect(row.getByLabel('Done on each side')).toBeChecked();
+	await row.getByRole('button', { name: 'Increase Reps' }).click();
+	await row.getByRole('button', { name: 'Increase Load (kg)' }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/');
+
+	await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
+	await expect(row.getByLabel('Variation')).toHaveValue('one-arm-swing');
+	await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('11');
+	await expect(row.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText('18');
+	await expect(row.getByLabel('Done on each side')).toBeChecked();
+});
+
+test('a row switched to a hold and back keeps its reps', async ({ page }) => {
+	await openBuilder(page, 'Swing Tabata');
+	const row = rows(page).first();
+	const type = row.getByRole('radiogroup', { name: 'Type' });
+
+	await type.getByRole('radio', { name: 'Hold' }).check();
+	await expect(row.getByRole('group', { name: 'Hold (seconds)' }).getByRole('status')).toHaveText(
+		'30'
+	);
+	await expect(stepper(page, 'Work (seconds)')).toBeHidden();
+
+	await type.getByRole('radio', { name: 'Reps' }).check();
+	await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
+	await expect(stepper(page, 'Work (seconds)')).toBeVisible();
+});
+
+test('duplicate and remove rows; a workout without any can’t be saved', async ({ page }) => {
+	await openBuilder(page, 'Swing, squat, halo EMOM');
+	await expect(rows(page)).toHaveCount(3);
+
+	await page.getByRole('button', { name: 'Duplicate exercise 1' }).click();
+	await expect(rows(page)).toHaveCount(4);
+	await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(card(page, 'Swing, squat, halo EMOM')).toContainText('4 exercises');
+
+	await page.getByRole('link', { name: 'Edit Swing, squat, halo EMOM' }).click();
+	for (let remaining = 4; remaining > 0; remaining--) {
+		await page.getByRole('button', { name: 'Remove exercise 1' }).click();
+		await expect(rows(page)).toHaveCount(remaining - 1);
+	}
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('alert')).toContainText('A workout needs at least one exercise');
+});

@@ -1,0 +1,76 @@
+<script lang="ts">
+	import { findVariation, type Exercise } from '#lib/model/exercise.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Field from '#lib/ui/Field.svelte';
+	import Fieldset from '#lib/ui/Fieldset.svelte';
+	import Select from '#lib/ui/Select.svelte';
+	import Stepper from '#lib/ui/Stepper.svelte';
+	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
+	import { changeVariation, type DraftRow } from './rowDraft';
+
+	type Props = {
+		row: DraftRow;
+		rowNumber: number;
+		exercise: Exercise | undefined;
+		onduplicate: () => void;
+		onremove: () => void;
+	};
+
+	let { row = $bindable(), rowNumber, exercise, onduplicate, onremove }: Props = $props();
+
+	const variationOptions = $derived(
+		(exercise?.variations ?? []).map((variation) => ({
+			value: variation.id,
+			label: variation.name
+		}))
+	);
+
+	const kindOptions = [
+		{ value: 'reps' as const, label: 'Reps' },
+		{ value: 'hold' as const, label: 'Hold' }
+	];
+
+	function selectVariation(variationId: string): void {
+		const variation = exercise && findVariation(exercise, variationId);
+		if (variation) changeVariation(row, variation);
+	}
+</script>
+
+<Fieldset legend="{rowNumber}. {exercise?.name ?? 'Unknown exercise'}">
+	<Field label="Variation">
+		<Select
+			options={variationOptions}
+			bind:value={() => row.variationId, selectVariation}
+			class="w-full"
+		/>
+	</Field>
+
+	<ToggleGroup label="Type" options={kindOptions} bind:value={row.kind} />
+
+	<div class="flex flex-wrap gap-x-8 gap-y-4">
+		{#if row.kind === 'reps'}
+			<Stepper label="Reps" bind:value={row.reps} min={1} max={999} />
+		{:else}
+			<Stepper label="Hold (seconds)" bind:value={row.holdSec} min={5} max={600} step={5} />
+		{/if}
+		<Stepper label="Load (kg)" bind:value={row.loadKg} min={0} max={200} step={2} />
+	</div>
+
+	<Checkbox label="Done on each side" bind:checked={row.perSide} />
+
+	<div class="flex flex-wrap gap-3">
+		<Button
+			variant="secondary"
+			size="compact"
+			aria-label="Duplicate exercise {rowNumber}"
+			onclick={onduplicate}>Duplicate</Button
+		>
+		<Button
+			variant="secondary"
+			size="compact"
+			aria-label="Remove exercise {rowNumber}"
+			onclick={onremove}>Remove</Button
+		>
+	</div>
+</Fieldset>
