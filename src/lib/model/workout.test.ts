@@ -63,29 +63,18 @@ describe('workoutSchema', () => {
 		expect(firstError({ ...emom, items: [] })).toBe('A workout needs at least one exercise');
 	});
 
-	it('rejects an EMOM with zero intervals', () => {
-		expect(firstError({ ...emom, config: { intervalSec: 60, intervals: 0 } })).toBe(
-			'Intervals must be at least 1'
-		);
-	});
+	it('rejects settings outside the limits', () => {
+		const intervals = { workSec: 20, restSec: -10, rounds: 8 };
+		const cases: [object, string][] = [
+			[{ config: { intervalSec: 60, intervals: 0 } }, 'Intervals must be at least 1'],
+			[{ config: { intervalSec: 1.5, intervals: 10 } }, 'Durations must be whole seconds'],
+			[{ config: { intervalSec: 3601, intervals: 1 } }, 'Duration must be 1 hour or less'],
+			[{ mode: 'intervals', config: intervals }, 'Rest cannot be negative']
+		];
 
-	it('rejects durations that are not whole seconds, or longer than an hour', () => {
-		expect(firstError({ ...emom, config: { intervalSec: 1.5, intervals: 10 } })).toBe(
-			'Durations must be whole seconds'
-		);
-		expect(firstError({ ...emom, config: { intervalSec: 3601, intervals: 1 } })).toBe(
-			'Duration must be 1 hour or less'
-		);
-	});
-
-	it('rejects negative rest', () => {
-		const intervals = {
-			...emom,
-			mode: 'intervals',
-			config: { workSec: 20, restSec: -10, rounds: 8 }
-		};
-
-		expect(firstError(intervals)).toBe('Rest cannot be negative');
+		for (const [change, message] of cases) {
+			expect(firstError({ ...emom, ...change })).toBe(message);
+		}
 	});
 });
 
@@ -94,12 +83,9 @@ describe('workout items', () => {
 		return { ...emom, items: [{ ...emom.items[0], ...item }] };
 	}
 
-	it('rejects zero reps and more than 999', () => {
+	it('rejects reps and load outside the limits', () => {
 		expect(firstError(withItem({ reps: 0 }))).toBe('Reps must be at least 1');
 		expect(firstError(withItem({ reps: 1000 }))).toBe('Reps must be 999 or fewer');
-	});
-
-	it('rejects a load above 200 kg', () => {
 		expect(firstError(withItem({ loadKg: 201 }))).toBe('Load must be 200 kg or less');
 	});
 

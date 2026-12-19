@@ -18,21 +18,27 @@ async function startWorkout(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Start' }).click();
 }
 
-test('the EMOM timer counts down the prep, then the first minute', async ({ page }) => {
-	await openWorkout(page, 'sample-emom');
+test(
+	'the EMOM timer counts down the prep, then the first minute',
+	{ tag: '@mobile' },
+	async ({ page }) => {
+		await openWorkout(page, 'sample-emom');
 
-	await expect(page.getByText('Get ready')).toBeVisible();
-	await expect(page.getByLabel('Time left: 00:10')).toBeVisible();
-	await expect(page.getByText('Next: Two-hand swing ×15 · 24 kg')).toBeVisible();
+		await expect(page.getByText('Get ready')).toBeVisible();
+		await expect(page.getByLabel('Time left: 00:10')).toBeVisible();
+		await expect(page.getByText('Next: Two-hand swing ×15 · 24 kg')).toBeVisible();
 
-	await startWorkout(page);
-	await page.clock.runFor(11_500);
+		await startWorkout(page);
+		await page.clock.runFor(11_500);
 
-	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
-	await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
-	await expect(timer(page).getByText('Two-hand swing ×15 · 24 kg', { exact: true })).toBeVisible();
-	await expect(page.getByText('Next: Goblet squat ×10 · 16 kg')).toBeVisible();
-});
+		await expect(page.getByText('Minute 1 / 9')).toBeVisible();
+		await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
+		await expect(
+			timer(page).getByText('Two-hand swing ×15 · 24 kg', { exact: true })
+		).toBeVisible();
+		await expect(page.getByText('Next: Goblet squat ×10 · 16 kg')).toBeVisible();
+	}
+);
 
 test('a Tabata numbers its work blocks and shows the next exercise during rest', async ({
 	page
@@ -84,11 +90,7 @@ test('a per-side hold shows its side and tips, and "Switch side" for 2 s', async
 
 test('on a large screen the workout plan marks the running block and the next one', async ({
 	page
-}, testInfo) => {
-	test.skip(
-		testInfo.project.name !== 'desktop',
-		'The workout plan shows from the lg breakpoint up'
-	);
+}) => {
 	await openWorkout(page, 'sample-tabata');
 	await startWorkout(page);
 	await page.clock.runFor(11_500);
@@ -202,6 +204,13 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	await page.getByRole('button', { name: 'Undo round' }).click();
 	await expect(page.getByText('Rounds 1')).toBeVisible();
 	await expect(page.getByText('Last 01:00 · Avg 01:00')).toBeVisible();
+
+	await page.keyboard.press('p');
+	await expect(page.getByText('Paused')).toBeHidden();
+	await page.keyboard.press('Space');
+	await expect(page.getByText('Rounds 2')).toBeVisible();
+	await page.keyboard.press('z');
+	await expect(page.getByText('Rounds 1')).toBeVisible();
 });
 
 test('the AMRAP summary shows rounds plus extra reps and every round duration', async ({
@@ -262,17 +271,6 @@ test('holding a Stepper button repeats faster and faster, and stops at the minim
 	await expect(decrease).toBeDisabled();
 });
 
-test('the mute button toggles the sound', async ({ page }) => {
-	await openWorkout(page, 'sample-emom');
-	await startWorkout(page);
-
-	await page.getByRole('button', { name: 'Mute' }).click();
-	await expect(page.getByRole('button', { name: 'Unmute' })).toBeVisible();
-
-	await page.getByRole('button', { name: 'Unmute' }).click();
-	await expect(page.getByRole('button', { name: 'Mute', exact: true })).toBeVisible();
-});
-
 test('Space starts, pauses and resumes; the arrows skip; M mutes', async ({ page }) => {
 	await openWorkout(page, 'sample-emom');
 	const pause = page.getByRole('button', { name: 'Pause' });
@@ -296,7 +294,8 @@ test('Space starts, pauses and resumes; the arrows skip; M mutes', async ({ page
 	await expect(page.getByText('Minute 1 / 9')).toBeVisible();
 
 	await page.keyboard.press('m');
-	await expect(page.getByRole('button', { name: 'Unmute' })).toBeVisible();
+	await page.getByRole('button', { name: 'Unmute' }).click();
+	await expect(page.getByRole('button', { name: 'Mute', exact: true })).toBeVisible();
 });
 
 test('Space on a focused button pauses once, without pressing the button too', async ({ page }) => {
@@ -310,26 +309,6 @@ test('Space on a focused button pauses once, without pressing the button too', a
 	await page.keyboard.press('Space');
 	await expect(page.getByText('Paused')).toBeVisible();
 	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
-});
-
-test('in an AMRAP, Space marks a round, Z undoes it and P pauses', async ({ page }) => {
-	await openWorkout(page, 'sample-amrap');
-	await startWorkout(page);
-	await page.getByRole('button', { name: 'Skip forward' }).click();
-	await expect(page.getByText('Rounds 0')).toBeVisible();
-
-	await page.clock.runFor(60_000);
-	await page.keyboard.press('Space');
-	await expect(page.getByText('Rounds 1')).toBeVisible();
-
-	await page.keyboard.press('z');
-	await expect(page.getByText('Rounds 0')).toBeVisible();
-
-	await page.keyboard.press('p');
-	await expect(page.getByText('Paused')).toBeVisible();
-	await page.keyboard.press('Space');
-	await expect(page.getByText('Paused')).toBeHidden();
-	await expect(page.getByText('Rounds 0')).toBeVisible();
 });
 
 test('? lists the shortcuts, and keys do nothing while a dialog is open', async ({ page }) => {

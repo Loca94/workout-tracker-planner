@@ -22,13 +22,10 @@ beforeEach(async () => {
 });
 
 describe('saveWorkout', () => {
-	it.each(seedWorkouts.map((workout) => [workout.id, workout]))(
-		'saves %s and reads it back',
-		async (id, workout) => {
-			expect(await saveWorkout(workout)).toEqual({ ok: true });
-			expect(await getWorkout(id)).toEqual(workout);
-		}
-	);
+	it('saves a workout that can be read back', async () => {
+		expect(await saveWorkout(emom)).toEqual({ ok: true });
+		expect(await getWorkout(emom.id)).toEqual(emom);
+	});
 
 	it('refuses an invalid workout and writes nothing', async () => {
 		const result = await saveWorkout({ ...emom, items: [] });

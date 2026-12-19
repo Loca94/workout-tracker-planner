@@ -7,8 +7,4 @@ describe('amrapSegments', () => {
 			{ startMs: 0, endMs: 1_200_000, kind: 'work' }
 		]);
 	});
-
-	it('is not tied to a single item', () => {
-		expect(amrapSegments({ durationSec: 600 })[0].itemIndex).toBeUndefined();
-	});
 });

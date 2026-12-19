@@ -14,36 +14,40 @@ function muscle(page: Page, group: string) {
 	return page.getByRole('radiogroup', { name: group });
 }
 
-test('create an exercise; it is still there after a reload', async ({ page }) => {
-	await page.goto('/library/exercises');
-	await expect(page.getByRole('list', { name: 'Exercises' })).toBeVisible();
-	await page.getByRole('link', { name: 'New exercise' }).click();
+test(
+	'create an exercise; it is still there after a reload',
+	{ tag: '@mobile' },
+	async ({ page }) => {
+		await page.goto('/library/exercises');
+		await expect(page.getByRole('list', { name: 'Exercises' })).toBeVisible();
+		await page.getByRole('link', { name: 'New exercise' }).click();
 
-	await page.getByLabel('Name', { exact: true }).fill('Bear crawl');
-	await page.getByRole('radio', { name: 'Bodyweight' }).check();
-	await page.getByLabel('Done on each side').check();
-	await page.getByLabel('How to').fill('Crawl on hands and feet, knees just off the floor.');
-	await page.getByRole('button', { name: 'Add tip' }).click();
-	await page.getByLabel('Tip 1', { exact: true }).fill('Keep the knees low');
-	await muscle(page, 'Quads').getByRole('radio', { name: 'Primary' }).check();
-	await muscle(page, 'Core').getByRole('radio', { name: 'Secondary' }).check();
-	await page.getByRole('button', { name: 'Save' }).click();
+		await page.getByLabel('Name', { exact: true }).fill('Bear crawl');
+		await page.getByRole('radio', { name: 'Bodyweight' }).check();
+		await page.getByLabel('Done on each side').check();
+		await page.getByLabel('How to').fill('Crawl on hands and feet, knees just off the floor.');
+		await page.getByRole('button', { name: 'Add tip' }).click();
+		await page.getByLabel('Tip 1', { exact: true }).fill('Keep the knees low');
+		await muscle(page, 'Quads').getByRole('radio', { name: 'Primary' }).check();
+		await muscle(page, 'Core').getByRole('radio', { name: 'Secondary' }).check();
+		await page.getByRole('button', { name: 'Save' }).click();
 
-	await expect(page.getByRole('heading', { level: 1, name: 'Bear crawl' })).toBeVisible();
-	await expect(page).toHaveURL(/\/library\/exercises\/[0-9a-f-]{36}$/);
-	await expect(page.getByRole('link', { name: 'Exercises', exact: true })).toHaveAttribute(
-		'aria-current',
-		'page'
-	);
-	await page.reload();
+		await expect(page.getByRole('heading', { level: 1, name: 'Bear crawl' })).toBeVisible();
+		await expect(page).toHaveURL(/\/library\/exercises\/[0-9a-f-]{36}$/);
+		await expect(page.getByRole('link', { name: 'Exercises', exact: true })).toHaveAttribute(
+			'aria-current',
+			'page'
+		);
+		await page.reload();
 
-	await expect(page.getByText('Primary: Quads')).toBeVisible();
-	await expect(page.getByText('Secondary: Core')).toBeVisible();
-	await expect(page.getByText('Keep the knees low')).toBeVisible();
-	await expect(page.getByRole('list', { name: 'Variations' })).toHaveText(
-		/Bear crawl\s*· default\s*· each side/
-	);
-});
+		await expect(page.getByText('Primary: Quads')).toBeVisible();
+		await expect(page.getByText('Secondary: Core')).toBeVisible();
+		await expect(page.getByText('Keep the knees low')).toBeVisible();
+		await expect(page.getByRole('list', { name: 'Variations' })).toHaveText(
+			/Bear crawl\s*· default\s*· each side/
+		);
+	}
+);
 
 test('renaming an exercise renames its default variation, and Save goes back', async ({ page }) => {
 	await openExercise(page, 'Halo');

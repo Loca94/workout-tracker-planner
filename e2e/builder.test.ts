@@ -133,40 +133,30 @@ function rows(page: Page): Locator {
 	return page.getByRole('list', { name: 'Exercises' }).getByRole('listitem');
 }
 
-test('change a row’s variation, reps and load; they are kept after a reload', async ({ page }) => {
-	await openBuilder(page, 'Swing Tabata');
-	const row = rows(page).first();
-	await expect(row.getByLabel('Done on each side')).not.toBeChecked();
+test(
+	'change a row’s variation, reps and load; they are kept after a reload',
+	{ tag: '@mobile' },
+	async ({ page }) => {
+		await openBuilder(page, 'Swing Tabata');
+		const row = rows(page).first();
+		await expect(row.getByLabel('Done on each side')).not.toBeChecked();
 
-	await row.getByLabel('Variation').selectOption({ label: 'One-arm swing' });
-	await expect(row.getByLabel('Done on each side')).toBeChecked();
-	await row.getByRole('button', { name: 'Increase Reps' }).click();
-	await row.getByRole('button', { name: 'Increase Load (kg)' }).click();
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page).toHaveURL('/');
+		await row.getByLabel('Variation').selectOption({ label: 'One-arm swing' });
+		await expect(row.getByLabel('Done on each side')).toBeChecked();
+		await row.getByRole('button', { name: 'Increase Reps' }).click();
+		await row.getByRole('button', { name: 'Increase Load (kg)' }).click();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/');
 
-	await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
-	await expect(row.getByLabel('Variation')).toHaveValue('one-arm-swing');
-	await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('11');
-	await expect(row.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText('18');
-	await expect(row.getByLabel('Done on each side')).toBeChecked();
-});
-
-test('a row switched to a hold and back keeps its reps', async ({ page }) => {
-	await openBuilder(page, 'Swing Tabata');
-	const row = rows(page).first();
-	const type = row.getByRole('radiogroup', { name: 'Type' });
-
-	await type.getByRole('radio', { name: 'Hold' }).check();
-	await expect(row.getByRole('group', { name: 'Hold (seconds)' }).getByRole('status')).toHaveText(
-		'30'
-	);
-	await expect(stepper(page, 'Work (seconds)')).toBeHidden();
-
-	await type.getByRole('radio', { name: 'Reps' }).check();
-	await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
-	await expect(stepper(page, 'Work (seconds)')).toBeVisible();
-});
+		await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
+		await expect(row.getByLabel('Variation')).toHaveValue('one-arm-swing');
+		await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('11');
+		await expect(row.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
+			'18'
+		);
+		await expect(row.getByLabel('Done on each side')).toBeChecked();
+	}
+);
 
 test('duplicate and remove rows; a workout without any can’t be saved', async ({ page }) => {
 	await openBuilder(page, 'Swing, squat, halo EMOM');
@@ -204,34 +194,36 @@ async function tick(page: Page, ...names: string[]): Promise<void> {
 	}
 }
 
-test('a new workout takes the ticked exercises in order and is kept after a reload', async ({
-	page
-}) => {
-	await openNewWorkout(page);
-	await expect(page.getByRole('radio', { name: 'EMOM' })).toBeChecked();
-	await page.getByLabel('Name', { exact: true }).fill('My complex');
+test(
+	'a new workout takes the ticked exercises in order and is kept after a reload',
+	{ tag: '@mobile' },
+	async ({ page }) => {
+		await openNewWorkout(page);
+		await expect(page.getByRole('radio', { name: 'EMOM' })).toBeChecked();
+		await page.getByLabel('Name', { exact: true }).fill('My complex');
 
-	await page.getByRole('button', { name: 'Add exercises' }).click();
-	await expect(sheet(page).getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
-	await tick(page, 'Swing', 'Halo', 'Goblet squat');
-	await sheet(page).getByRole('button', { name: 'Add 3' }).click();
-	await expect(sheet(page)).toBeHidden();
+		await page.getByRole('button', { name: 'Add exercises' }).click();
+		await expect(sheet(page).getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+		await tick(page, 'Swing', 'Halo', 'Goblet squat');
+		await sheet(page).getByRole('button', { name: 'Add 3' }).click();
+		await expect(sheet(page)).toBeHidden();
 
-	await expect(rows(page)).toHaveCount(3);
-	await expect(rows(page).nth(0).getByRole('group', { name: '1. Swing' })).toBeVisible();
-	await expect(rows(page).nth(1).getByRole('group', { name: '2. Halo' })).toBeVisible();
-	await expect(rows(page).nth(2).getByRole('group', { name: '3. Goblet squat' })).toBeVisible();
-	const swing = rows(page).first();
-	await expect(swing.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
-	await expect(swing.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
-		'24'
-	);
+		await expect(rows(page)).toHaveCount(3);
+		await expect(rows(page).nth(0).getByRole('group', { name: '1. Swing' })).toBeVisible();
+		await expect(rows(page).nth(1).getByRole('group', { name: '2. Halo' })).toBeVisible();
+		await expect(rows(page).nth(2).getByRole('group', { name: '3. Goblet squat' })).toBeVisible();
+		const swing = rows(page).first();
+		await expect(swing.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
+		await expect(swing.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
+			'24'
+		);
 
-	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page).toHaveURL('/');
-	await page.reload();
-	await expect(card(page, 'My complex')).toContainText('EMOM · 10:00 · 3 exercises');
-});
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page).toHaveURL('/');
+		await page.reload();
+		await expect(card(page, 'My complex')).toContainText('EMOM · 10:00 · 3 exercises');
+	}
+);
 
 test('the sheet counts what is already in the workout, and a stretch comes in as a hold', async ({
 	page

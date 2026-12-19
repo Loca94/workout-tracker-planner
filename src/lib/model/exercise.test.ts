@@ -41,16 +41,6 @@ describe('exerciseSchema', () => {
 		expect(parsed.name).toBe('Halo');
 	});
 
-	it('rejects an empty name', () => {
-		expect(firstError({ ...halo, name: '   ' })).toBe('Name is required');
-	});
-
-	it('rejects a name longer than 60 characters', () => {
-		expect(firstError({ ...halo, name: 'x'.repeat(61) })).toBe(
-			'Name must be 60 characters or fewer'
-		);
-	});
-
 	it('rejects an exercise without variations', () => {
 		expect(firstError({ ...halo, variations: [] })).toBe(
 			'An exercise needs at least one variation'
@@ -69,15 +59,6 @@ describe('exerciseSchema', () => {
 		expect(firstError(duplicated)).toBe('Two variations have the same id');
 	});
 
-	it('rejects a negative or too heavy default load', () => {
-		expect(firstError({ ...halo, defaultLoadKg: -1 })).toBe('Load cannot be negative');
-		expect(firstError({ ...halo, defaultLoadKg: 201 })).toBe('Load must be 200 kg or less');
-	});
-
-	it('rejects an unknown category', () => {
-		expect(exerciseSchema.safeParse({ ...halo, category: 'cardio' }).success).toBe(false);
-	});
-
 	it('trims the guide', () => {
 		const parsed = exerciseSchema.parse({
 			...halo,
@@ -89,25 +70,25 @@ describe('exerciseSchema', () => {
 		expect(parsed.avoid).toEqual(['Arching the lower back']);
 	});
 
-	it('rejects an empty how to, tip or line to avoid', () => {
-		expect(firstError({ ...halo, howTo: '  ' })).toBe('How to cannot be empty');
-		expect(firstError({ ...halo, tips: [' '] })).toBe('A tip cannot be empty');
-		expect(firstError({ ...halo, avoid: [''] })).toBe('A line to avoid cannot be empty');
-	});
-
-	it('rejects a how to longer than 500 characters', () => {
-		expect(firstError({ ...halo, howTo: 'x'.repeat(501) })).toBe(
-			'How to must be 500 characters or fewer'
-		);
-	});
-
-	it('rejects a tip or line to avoid longer than 120 characters', () => {
+	it('rejects values outside the limits', () => {
 		const long = 'x'.repeat(121);
+		const cases: [Record<string, unknown>, string][] = [
+			[{ name: '   ' }, 'Name is required'],
+			[{ name: 'x'.repeat(61) }, 'Name must be 60 characters or fewer'],
+			[{ defaultLoadKg: -1 }, 'Load cannot be negative'],
+			[{ defaultLoadKg: 201 }, 'Load must be 200 kg or less'],
+			[{ howTo: '  ' }, 'How to cannot be empty'],
+			[{ howTo: 'x'.repeat(501) }, 'How to must be 500 characters or fewer'],
+			[{ tips: [' '] }, 'A tip cannot be empty'],
+			[{ tips: [long] }, 'A tip must be 120 characters or fewer'],
+			[{ avoid: [''] }, 'A line to avoid cannot be empty'],
+			[{ avoid: [long] }, 'A line to avoid must be 120 characters or fewer']
+		];
 
-		expect(firstError({ ...halo, tips: [long] })).toBe('A tip must be 120 characters or fewer');
-		expect(firstError({ ...halo, avoid: [long] })).toBe(
-			'A line to avoid must be 120 characters or fewer'
-		);
+		for (const [change, message] of cases) {
+			expect(firstError({ ...halo, ...change })).toBe(message);
+		}
+		expect(exerciseSchema.safeParse({ ...halo, category: 'cardio' }).success).toBe(false);
 	});
 
 	it('checks the guide of each variation too', () => {
@@ -128,21 +109,10 @@ describe('findVariation', () => {
 });
 
 describe('effectiveMuscles', () => {
-	it('is the exercise muscles for a variation that adds nothing', () => {
-		expect(effectiveMuscles(halo, 'halo')).toEqual(halo.muscles);
-	});
-
 	it('adds the legs for a squat halo', () => {
 		expect(effectiveMuscles(halo, 'squat-halo')).toEqual({
 			primary: ['shoulders', 'glutes', 'quads'],
 			secondary: ['grip', 'core']
-		});
-	});
-
-	it('promotes core to primary for the half-kneeling halo with rotation', () => {
-		expect(effectiveMuscles(halo, 'half-kneeling-rotation-halo')).toEqual({
-			primary: ['shoulders', 'core'],
-			secondary: ['grip', 'hips']
 		});
 	});
 

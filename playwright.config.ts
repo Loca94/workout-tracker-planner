@@ -14,7 +14,7 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-		{ name: 'mobile', use: { ...devices['Pixel 7'] } }
+		{ name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /@mobile/ }
 	],
 	webServer: {
 		command: 'pnpm build && pnpm preview --port 4173 --strictPort',

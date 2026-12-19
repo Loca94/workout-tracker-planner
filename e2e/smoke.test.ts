@@ -15,26 +15,28 @@ test('home page lists the starter workouts', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test('navigation sits at the bottom on phones and on the side on desktop', async ({
-	page
-}, testInfo) => {
-	await page.goto('/');
+test(
+	'navigation sits at the bottom on phones and on the side on desktop',
+	{ tag: '@mobile' },
+	async ({ page }, testInfo) => {
+		await page.goto('/');
 
-	const nav = page.getByRole('navigation', { name: 'Main' });
-	await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+		const nav = page.getByRole('navigation', { name: 'Main' });
+		await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
-	const box = await nav.boundingBox();
-	const viewport = page.viewportSize();
-	if (!box || !viewport) throw new Error('navigation or viewport has no size');
+		const box = await nav.boundingBox();
+		const viewport = page.viewportSize();
+		if (!box || !viewport) throw new Error('navigation or viewport has no size');
 
-	if (testInfo.project.name === 'mobile') {
-		expect(box.y + box.height).toBeCloseTo(viewport.height, 0);
-		expect(box.width).toBeCloseTo(viewport.width, 0);
-	} else {
-		expect(box.x).toBe(0);
-		expect(box.height).toBeCloseTo(viewport.height, 0);
+		if (testInfo.project.name === 'mobile') {
+			expect(box.y + box.height).toBeCloseTo(viewport.height, 0);
+			expect(box.width).toBeCloseTo(viewport.width, 0);
+		} else {
+			expect(box.x).toBe(0);
+			expect(box.height).toBeCloseTo(viewport.height, 0);
+		}
 	}
-});
+);
 
 test('an unknown workout id shows Not found', async ({ page }) => {
 	await page.goto('/workout/no-such-workout');
