@@ -27,15 +27,24 @@ const DEFAULT_AMRAP_MINUTES = 20;
 const DEFAULT_EMOM: EmomConfig = { intervalSec: 60, intervals: 10 };
 const DEFAULT_INTERVALS = { workSec: 30, restSec: 15, rounds: 5 };
 
-export function draftFromWorkout(workout: Workout): WorkoutDraft {
-	const draft: WorkoutDraft = {
-		name: workout.name,
-		mode: workout.mode,
+export function emptyDraft(): WorkoutDraft {
+	return {
+		name: '',
+		mode: 'emom',
 		amrapMinutes: DEFAULT_AMRAP_MINUTES,
 		emom: { ...DEFAULT_EMOM },
 		intervals: { ...DEFAULT_INTERVALS },
 		ownRestBetweenRounds: false,
 		restBetweenRoundsSec: DEFAULT_INTERVALS.restSec,
+		rows: []
+	};
+}
+
+export function draftFromWorkout(workout: Workout): WorkoutDraft {
+	const draft: WorkoutDraft = {
+		...emptyDraft(),
+		name: workout.name,
+		mode: workout.mode,
 		rows: workout.items.map(rowFromItem)
 	};
 
@@ -68,11 +77,14 @@ export function changeMode(draft: WorkoutDraft, mode: WorkoutMode): void {
 	}
 }
 
-export function workoutFromDraft(draft: WorkoutDraft, original: Workout): Workout {
+export function workoutFromDraft(
+	draft: WorkoutDraft,
+	kept: Pick<Workout, 'id' | 'description'>
+): Workout {
 	const base = {
-		id: original.id,
+		id: kept.id,
 		name: draft.name,
-		description: original.description,
+		description: kept.description,
 		items: draft.rows.map(itemFromRow)
 	};
 

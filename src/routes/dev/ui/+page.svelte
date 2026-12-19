@@ -16,6 +16,7 @@
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Radio from '#lib/ui/Radio.svelte';
 	import Select from '#lib/ui/Select.svelte';
+	import Sheet from '#lib/ui/Sheet.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 
@@ -25,6 +26,7 @@
 	let load = $state(16);
 	let progress = $state(0.4);
 	let dialogOpen = $state(false);
+	let sheetOpen = $state(false);
 	let lastChoice = $state('none yet');
 	let name = $state('Halo');
 	let perSide = $state(false);
@@ -123,6 +125,17 @@
 				<Button variant="danger" onclick={() => choose('end')}>End</Button>
 			{/snippet}
 		</Dialog>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Sheet</h2>
+		<Button variant="secondary" onclick={() => (sheetOpen = true)}>Open sheet</Button>
+		<Sheet bind:open={sheetOpen} title="A sheet">
+			<p>Content that scrolls between the title and the actions.</p>
+			{#snippet actions()}
+				<Button onclick={() => (sheetOpen = false)}>Close</Button>
+			{/snippet}
+		</Sheet>
 	</section>
 
 	<section class="space-y-3">

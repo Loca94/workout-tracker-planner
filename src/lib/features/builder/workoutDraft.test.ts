@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { seedWorkouts } from '#lib/model/seed/workouts.ts';
 import type { Workout } from '#lib/model/workout.ts';
-import { changeMode, draftFromWorkout, holdsOnly, workoutFromDraft } from './workoutDraft';
+import {
+	changeMode,
+	draftFromWorkout,
+	emptyDraft,
+	holdsOnly,
+	workoutFromDraft
+} from './workoutDraft';
 
 function seed(id: string): Workout {
 	return seedWorkouts.find((workout) => workout.id === id)!;
@@ -58,6 +64,19 @@ describe('draftFromWorkout and workoutFromDraft', () => {
 
 		expect(draft.ownRestBetweenRounds).toBe(false);
 		expect(draft.restBetweenRoundsSec).toBe(10);
+	});
+});
+
+describe('emptyDraft', () => {
+	it('is an unnamed EMOM of 10 minutes with no exercises', () => {
+		expect(workoutFromDraft(emptyDraft(), { id: 'new-id' })).toEqual({
+			id: 'new-id',
+			name: '',
+			description: undefined,
+			mode: 'emom',
+			config: { intervalSec: 60, intervals: 10 },
+			items: []
+		});
 	});
 });
 

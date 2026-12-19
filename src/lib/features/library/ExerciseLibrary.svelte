@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { toggled } from '#lib/features/toggled.ts';
 	import { categoryLabel } from '#lib/format/categoryLabel.ts';
 	import { muscleLabel } from '#lib/format/muscleLabel.ts';
 	import { variationCountLabel } from '#lib/format/variationCountLabel.ts';
@@ -33,10 +34,6 @@
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, new query string
 		void goto(url, { replace: true, shallow: true });
 	});
-
-	function toggled<T>(list: T[], value: T): T[] {
-		return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-	}
 
 	function details(exercise: Exercise): string {
 		const muscles = exercise.muscles.primary.map(muscleLabel).join(', ');

@@ -77,11 +77,11 @@ test('the schema refuses a hold that is longer than the EMOM interval', async ({
 	await expect(page).toHaveURL(/\/builder\/sample-mobility$/);
 });
 
-test('a workout made only of holds has no work time or rounds', async ({ page }) => {
+test('a workout made only of holds has no work time, but has rounds', async ({ page }) => {
 	await openBuilder(page, 'Hip mobility flow');
 	await expect(stepper(page, 'Rest (seconds)')).toBeVisible();
 	await expect(stepper(page, 'Work (seconds)')).toBeHidden();
-	await expect(stepper(page, 'Rounds')).toBeHidden();
+	await expect(stepper(page, 'Rounds').getByRole('status')).toHaveText('1');
 
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
@@ -183,6 +183,106 @@ test('duplicate and remove rows; a workout without any can’t be saved', async 
 		await page.getByRole('button', { name: 'Remove exercise 1' }).click();
 		await expect(rows(page)).toHaveCount(remaining - 1);
 	}
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('alert')).toContainText('A workout needs at least one exercise');
+});
+
+async function openNewWorkout(page: Page): Promise<void> {
+	await page.goto('/');
+	await expect(page.getByRole('link', { name: 'Play Swing Tabata' })).toBeVisible();
+	await page.getByRole('link', { name: 'New workout' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'New workout' })).toBeVisible();
+}
+
+function sheet(page: Page): Locator {
+	return page.getByRole('dialog', { name: 'Add exercises' });
+}
+
+async function tick(page: Page, ...names: string[]): Promise<void> {
+	for (const name of names) {
+		await sheet(page).getByRole('checkbox', { name, exact: true }).check();
+	}
+}
+
+test('a new workout takes the ticked exercises in order and is kept after a reload', async ({
+	page
+}) => {
+	await openNewWorkout(page);
+	await expect(page.getByRole('radio', { name: 'EMOM' })).toBeChecked();
+	await page.getByLabel('Name', { exact: true }).fill('My complex');
+
+	await page.getByRole('button', { name: 'Add exercises' }).click();
+	await expect(sheet(page).getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+	await tick(page, 'Swing', 'Halo', 'Goblet squat');
+	await sheet(page).getByRole('button', { name: 'Add 3' }).click();
+	await expect(sheet(page)).toBeHidden();
+
+	await expect(rows(page)).toHaveCount(3);
+	await expect(rows(page).nth(0).getByRole('group', { name: '1. Swing' })).toBeVisible();
+	await expect(rows(page).nth(1).getByRole('group', { name: '2. Halo' })).toBeVisible();
+	await expect(rows(page).nth(2).getByRole('group', { name: '3. Goblet squat' })).toBeVisible();
+	const swing = rows(page).first();
+	await expect(swing.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
+	await expect(swing.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
+		'24'
+	);
+
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL('/');
+	await page.reload();
+	await expect(card(page, 'My complex')).toContainText('EMOM · 10:00 · 3 exercises');
+});
+
+test('the sheet counts what is already in the workout, and a stretch comes in as a hold', async ({
+	page
+}) => {
+	await openBuilder(page, 'Swing Tabata');
+	await page.getByRole('button', { name: 'Add exercises' }).click();
+
+	const swing = sheet(page)
+		.getByRole('listitem')
+		.filter({ has: page.getByRole('checkbox', { name: 'Swing', exact: true }) });
+	await expect(swing).toContainText('×1');
+	await expect(swing.getByRole('checkbox')).not.toBeChecked();
+
+	await tick(page, 'Couch stretch');
+	await sheet(page).getByRole('button', { name: 'Add 1' }).click();
+
+	const stretch = rows(page).nth(1);
+	await expect(
+		stretch.getByRole('group', { name: 'Hold (seconds)' }).getByRole('status')
+	).toHaveText('30');
+	await expect(stretch.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
+		'0'
+	);
+});
+
+test('ticks survive a search, and closing the sheet forgets them', async ({ page }) => {
+	await openNewWorkout(page);
+	await page.getByRole('button', { name: 'Add exercises' }).click();
+	await tick(page, 'Swing');
+
+	await sheet(page).getByLabel('Search exercises').fill('halo');
+	await tick(page, 'Halo');
+	await expect(sheet(page).getByRole('button', { name: 'Add 2' })).toBeVisible();
+
+	await page.keyboard.press('Escape');
+	await expect(sheet(page)).toBeHidden();
+	await expect(rows(page)).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Add exercises' }).click();
+	await expect(sheet(page).getByRole('checkbox', { name: 'Swing', exact: true })).not.toBeChecked();
+});
+
+test('a new workout without changes is left at once, and can’t be saved without exercises', async ({
+	page
+}) => {
+	await openNewWorkout(page);
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page).toHaveURL('/');
+
+	await page.getByRole('link', { name: 'New workout' }).click();
+	await page.getByLabel('Name', { exact: true }).fill('Empty');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByRole('alert')).toContainText('A workout needs at least one exercise');
 });

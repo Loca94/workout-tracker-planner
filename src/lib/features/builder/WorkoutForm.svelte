@@ -16,12 +16,19 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
+	import AddExercisesSheet from './AddExercisesSheet.svelte';
 	import ExerciseRow from './ExerciseRow.svelte';
-	import { copyRow } from './rowDraft';
-	import { changeMode, draftFromWorkout, holdsOnly, workoutFromDraft } from './workoutDraft';
+	import { copyRow, countRowsByExercise, newRow } from './rowDraft';
+	import {
+		changeMode,
+		draftFromWorkout,
+		emptyDraft,
+		holdsOnly,
+		workoutFromDraft
+	} from './workoutDraft';
 
 	type Props = {
-		workout: Workout;
+		workout?: Workout;
 		exercises: Exercise[];
 		/** The path of the page before this one. */
 		cameFrom: string | undefined;
@@ -31,11 +38,19 @@
 
 	// The form edits a copy taken when it opens; later changes to the stored workout don't reach it.
 	const original = untrack(() => $state.snapshot(workout));
-	let draft = $state(draftFromWorkout(original));
+	const kept = original ?? { id: crypto.randomUUID() };
+	const title = original ? `Edit ${original.name}` : 'New workout';
+	let draft = $state(original ? draftFromWorkout(original) : emptyDraft());
 	const initialDraft = JSON.stringify(draft);
 
 	const onlyHolds = $derived(holdsOnly(draft.rows));
 	const exercisesById = $derived(new Map(exercises.map((exercise) => [exercise.id, exercise])));
+
+	let adding = $state(false);
+
+	function addRows(picked: Exercise[]): void {
+		draft.rows.push(...picked.map(newRow));
+	}
 
 	function duplicate(index: number): void {
 		draft.rows.splice(index + 1, 0, copyRow(draft.rows[index]!));
@@ -66,7 +81,7 @@
 	async function save(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		saving = true;
-		const result = await saveWorkout(workoutFromDraft($state.snapshot(draft), original));
+		const result = await saveWorkout(workoutFromDraft($state.snapshot(draft), kept));
 		saving = false;
 
 		if (!result.ok) {
@@ -80,12 +95,12 @@
 </script>
 
 <svelte:head>
-	<title>Edit {original.name}</title>
+	<title>{title}</title>
 </svelte:head>
 
 <main class="mx-auto max-w-2xl p-4">
 	<form onsubmit={save} class="space-y-6">
-		<h1 class="text-2xl font-bold">Edit {original.name}</h1>
+		<h1 class="text-2xl font-bold">{title}</h1>
 
 		{#if problems.length > 0}
 			<Alert>
@@ -140,9 +155,7 @@
 					max={600}
 					step={5}
 				/>
-				{#if !onlyHolds}
-					<Stepper label="Rounds" bind:value={draft.intervals.rounds} min={1} max={100} />
-				{/if}
+				<Stepper label="Rounds" bind:value={draft.intervals.rounds} min={1} max={100} />
 				<Checkbox label="Different rest between rounds" bind:checked={draft.ownRestBetweenRounds} />
 				{#if draft.ownRestBetweenRounds}
 					<Stepper
@@ -171,6 +184,10 @@
 					</li>
 				{/each}
 			</ol>
+			{#if draft.rows.length === 0}
+				<p class="text-base-content/70">No exercises yet.</p>
+			{/if}
+			<Button variant="secondary" onclick={() => (adding = true)}>Add exercises</Button>
 		</section>
 
 		<div class="flex flex-wrap gap-3">
@@ -179,6 +196,15 @@
 		</div>
 	</form>
 </main>
+
+{#if adding}
+	<AddExercisesSheet
+		{exercises}
+		rowCounts={countRowsByExercise(draft.rows)}
+		onadd={addRows}
+		onclose={() => (adding = false)}
+	/>
+{/if}
 
 <Dialog bind:open={guard.asking} title="Discard your changes?">
 	{#snippet actions()}

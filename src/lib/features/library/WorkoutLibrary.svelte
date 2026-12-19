@@ -38,7 +38,10 @@
 </script>
 
 <main class="mx-auto max-w-2xl space-y-4 p-4">
-	<h1 class="text-2xl font-bold">Workouts</h1>
+	<div class="flex items-center justify-between gap-4">
+		<h1 class="text-2xl font-bold">Workouts</h1>
+		<ButtonLink href={resolve('/(app)/builder/new')}>New workout</ButtonLink>
+	</div>
 
 	{#if problems.length > 0}
 		<Alert>

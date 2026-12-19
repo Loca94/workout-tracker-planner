@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { seedExercises } from '#lib/model/seed/index.ts';
 import type { WorkoutItem } from '#lib/model/workout.ts';
-import { changeVariation, copyRow, itemFromRow, rowFromItem } from './rowDraft';
+import {
+	changeVariation,
+	copyRow,
+	countRowsByExercise,
+	itemFromRow,
+	newRow,
+	rowFromItem
+} from './rowDraft';
+
+function exercise(id: string) {
+	return seedExercises.find((candidate) => candidate.id === id)!;
+}
 
 const swings: WorkoutItem = {
 	kind: 'reps',
@@ -51,6 +63,43 @@ describe('rowFromItem and itemFromRow', () => {
 
 		row.loadKg = 8;
 		expect(itemFromRow(row).loadKg).toBe(8);
+	});
+});
+
+describe('newRow', () => {
+	it('starts a kettlebell exercise at 10 reps with its default load and variation', () => {
+		expect(itemFromRow(newRow(exercise('swing')))).toEqual({
+			kind: 'reps',
+			exerciseId: 'swing',
+			variationId: 'two-hand-swing',
+			reps: 10,
+			loadKg: 24,
+			perSide: false
+		});
+	});
+
+	it('starts a mobility exercise as a 30 second hold without a load', () => {
+		const item = itemFromRow(newRow(exercise('couch-stretch')));
+
+		expect(item).toMatchObject({ kind: 'hold', holdSec: 30, perSide: true });
+		expect(item.loadKg).toBeUndefined();
+	});
+
+	it('starts a bodyweight exercise with reps', () => {
+		expect(newRow(exercise('push-up'))).toMatchObject({ kind: 'reps', reps: 10, loadKg: 0 });
+	});
+});
+
+describe('countRowsByExercise', () => {
+	it('counts the rows of each exercise, whatever their variation', () => {
+		const rows = [newRow(exercise('swing')), newRow(exercise('halo')), newRow(exercise('swing'))];
+
+		expect(countRowsByExercise(rows)).toEqual(
+			new Map([
+				['swing', 2],
+				['halo', 1]
+			])
+		);
 	});
 });
 
