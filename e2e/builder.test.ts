@@ -7,10 +7,15 @@ function card(page: Page, name: string): Locator {
 		.filter({ has: page.getByText(name, { exact: true }) });
 }
 
-// The list comes from the database, so the Edit button only shows once the page has hydrated.
+async function openEditor(page: Page, name: string): Promise<void> {
+	await page.getByRole('button', { name: `More actions for ${name}` }).click();
+	await page.getByRole('link', { name: `Edit ${name}` }).click();
+}
+
+// The list comes from the database, so its menus only show once the page has hydrated.
 async function openBuilder(page: Page, name: string): Promise<void> {
 	await page.goto('/');
-	await page.getByRole('link', { name: `Edit ${name}` }).click();
+	await openEditor(page, name);
 	await expect(page.getByRole('heading', { level: 1, name: `Edit ${name}` })).toBeVisible();
 }
 
@@ -84,7 +89,7 @@ test('a workout made only of holds has no work time, but has rounds', async ({ p
 	await expect(stepper(page, 'Rounds').getByRole('status')).toHaveText('1');
 
 	await page.goto('/');
-	await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
+	await openEditor(page, 'Swing Tabata');
 	await expect(stepper(page, 'Work (seconds)')).toBeVisible();
 	await expect(stepper(page, 'Rounds')).toBeVisible();
 });
@@ -109,7 +114,7 @@ test('Cancel asks before throwing changes away, and leaves at once without any',
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page).toHaveURL('/');
 
-	await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
+	await openEditor(page, 'Swing Tabata');
 	await page.getByRole('button', { name: 'Increase Rounds' }).click();
 	await page.getByRole('button', { name: 'Cancel' }).click();
 
@@ -155,7 +160,7 @@ test(
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/');
 
-		await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
+		await openEditor(page, 'Swing Tabata');
 		await expect(row).toContainText('One-arm swing ×11 / side · 18 kg');
 		await openRow(row);
 		await expect(row.getByLabel('Variation')).toHaveValue('one-arm-swing');
@@ -180,7 +185,7 @@ test('duplicate and remove rows; a workout without any can’t be saved', async 
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(card(page, 'Swing, squat, halo EMOM')).toContainText('4 exercises');
 
-	await page.getByRole('link', { name: 'Edit Swing, squat, halo EMOM' }).click();
+	await openEditor(page, 'Swing, squat, halo EMOM');
 	for (let remaining = 4; remaining > 0; remaining--) {
 		await openRow(rows(page).first());
 		await page.getByRole('button', { name: 'Remove exercise 1' }).click();

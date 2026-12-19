@@ -9,11 +9,13 @@
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Collapse from '#lib/ui/Collapse.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import Kbd from '#lib/ui/Kbd.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
+	import Menu from '#lib/ui/Menu.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Radio from '#lib/ui/Radio.svelte';
 	import Select from '#lib/ui/Select.svelte';
@@ -123,6 +125,21 @@
 		<Collapse title="2. Halo" summary="Halo ×5 / side · 12 kg" group="showcase">
 			<p>Only one is open at a time.</p>
 		</Collapse>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Disclosure</h2>
+		<Disclosure label="Muscles">
+			<p>Hidden until asked for.</p>
+		</Disclosure>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Menu</h2>
+		<Menu
+			label="More actions"
+			items={[{ text: 'Duplicate', label: 'Duplicate', onclick: () => (lastChoice = 'duplicate') }]}
+		/>
 	</section>
 
 	<section class="space-y-3">

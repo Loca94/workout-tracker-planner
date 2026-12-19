@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { toggled } from '#lib/features/toggled.ts';
 	import { categoryLabel } from '#lib/format/categoryLabel.ts';
+	import { exerciseCountLabel } from '#lib/format/exerciseCountLabel.ts';
 	import { muscleLabel } from '#lib/format/muscleLabel.ts';
 	import { variationCountLabel } from '#lib/format/variationCountLabel.ts';
 	import { EXERCISE_CATEGORIES, type Exercise } from '#lib/model/exercise.ts';
@@ -13,6 +14,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Chip from '#lib/ui/Chip.svelte';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
@@ -71,15 +73,28 @@
 		{/each}
 	</div>
 
-	<div role="group" aria-label="Muscle group" class="flex flex-wrap gap-2">
-		{#each MUSCLE_GROUPS as group (group)}
-			<Chip
-				selected={filter.muscles.includes(group)}
-				onclick={() => (filter.muscles = toggled(filter.muscles, group))}
-			>
-				{muscleLabel(group)}
-			</Chip>
-		{/each}
+	<Disclosure
+		label={filter.muscles.length === 0 ? 'Muscles' : `Muscles · ${filter.muscles.length}`}
+	>
+		<div role="group" aria-label="Muscle group" class="flex flex-wrap gap-2">
+			{#each MUSCLE_GROUPS as group (group)}
+				<Chip
+					selected={filter.muscles.includes(group)}
+					onclick={() => (filter.muscles = toggled(filter.muscles, group))}
+				>
+					{muscleLabel(group)}
+				</Chip>
+			{/each}
+		</div>
+	</Disclosure>
+
+	<div class="flex min-h-14 items-center justify-between gap-4">
+		<p class="text-base-content/70">{shown && exerciseCountLabel(shown.length)}</p>
+		{#if isFiltering(filter)}
+			<Button variant="secondary" size="compact" onclick={() => (filter = { ...NO_FILTER })}>
+				Clear filters
+			</Button>
+		{/if}
 	</div>
 
 	{#if exercises.error}
@@ -102,9 +117,5 @@
 				</ListRow>
 			{/each}
 		</List>
-	{/if}
-
-	{#if isFiltering(filter)}
-		<Button variant="secondary" onclick={() => (filter = { ...NO_FILTER })}>Clear filters</Button>
 	{/if}
 </main>

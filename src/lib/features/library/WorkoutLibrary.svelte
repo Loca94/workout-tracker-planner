@@ -9,6 +9,7 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Menu from '#lib/ui/Menu.svelte';
 	import { workoutSummary } from './workoutSummary';
 
 	// The exercises are read too: the duration needs each hold's length and side.
@@ -72,30 +73,27 @@
 							>
 								Play
 							</ButtonLink>
-							<ButtonLink
-								href={resolve('/(app)/builder/[id]', { id: workout.id })}
-								variant="secondary"
-								size="compact"
-								aria-label="Edit {workout.name}"
-							>
-								Edit
-							</ButtonLink>
-							<Button
-								variant="secondary"
-								size="compact"
-								aria-label="Duplicate {workout.name}"
-								onclick={() => duplicate(workout)}
-							>
-								Duplicate
-							</Button>
-							<Button
-								variant="secondary"
-								size="compact"
-								aria-label="Delete {workout.name}"
-								onclick={() => askToDelete(workout)}
-							>
-								Delete
-							</Button>
+							<Menu
+								label="More actions for {workout.name}"
+								class="ml-auto"
+								items={[
+									{
+										text: 'Edit',
+										label: `Edit ${workout.name}`,
+										href: resolve('/(app)/builder/[id]', { id: workout.id })
+									},
+									{
+										text: 'Duplicate',
+										label: `Duplicate ${workout.name}`,
+										onclick: () => duplicate(workout)
+									},
+									{
+										text: 'Delete',
+										label: `Delete ${workout.name}`,
+										onclick: () => askToDelete(workout)
+									}
+								]}
+							/>
 						{/snippet}
 					</Card>
 				</li>
