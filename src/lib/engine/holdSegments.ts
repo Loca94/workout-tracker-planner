@@ -3,7 +3,6 @@ import type { Segment } from './timeline';
 
 export type EnrichedHold = Extract<EnrichedItem, { kind: 'hold' }>;
 
-/** A per-side hold becomes two segments, left then right, each lasting holdSec. */
 export function holdSegments(hold: EnrichedHold, itemIndex: number, startMs: number): Segment[] {
 	const holdMs = hold.holdSec * 1000;
 

@@ -71,6 +71,8 @@ function layerRules(layer) {
 	};
 }
 
+const perLayerOverrides = LAYERS.map(layerRules);
+
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	js.configs.recommended,
@@ -81,8 +83,6 @@ export default defineConfig(
 	{
 		languageOptions: { globals: { ...globals.browser, ...globals.node } },
 		rules: {
-			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
-			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
 			'no-undef': 'off'
 		}
 	},
@@ -97,11 +97,9 @@ export default defineConfig(
 		}
 	},
 	{
-		// Files directly in src/lib (index.ts, assets) only get the ../ ban.
 		files: ['src/lib/**'],
 		/** @type {import('eslint').Linter.RulesRecord} */
 		rules: { 'no-restricted-imports': ['error', { patterns: [noParentImports] }] }
 	},
-	// Later blocks override the one above for files inside a layer.
-	...LAYERS.map(layerRules)
+	...perLayerOverrides
 );

@@ -60,7 +60,6 @@ export const muscleAdditionsSchema = z
 
 export type MuscleAdditions = z.infer<typeof muscleAdditionsSchema>;
 
-/** Primary wins over secondary; the result follows MUSCLE_GROUPS order. */
 export function mergeMuscles(base: Muscles, additions: MuscleAdditions = {}): Muscles {
 	const isPrimary = (group: MuscleGroup) =>
 		base.primary.includes(group) || (additions.primary ?? []).includes(group);

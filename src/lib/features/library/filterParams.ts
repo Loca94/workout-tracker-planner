@@ -2,7 +2,6 @@ import { EXERCISE_CATEGORIES, type ExerciseCategory } from '#lib/model/exercise.
 import { MUSCLE_GROUPS, type MuscleGroup } from '#lib/model/muscles.ts';
 import type { ExerciseFilter } from './exerciseFilter';
 
-/** Unknown values (an old or hand-edited link) are dropped. */
 export function filterFromParams(params: Pick<URLSearchParams, 'get' | 'getAll'>): ExerciseFilter {
 	return {
 		query: params.get('q') ?? '',

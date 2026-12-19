@@ -1,6 +1,6 @@
 import type { Workout } from '#lib/model/workout.ts';
 
-/** The starter workouts, one per mode. Ids are stable, like the exercise seed's. */
+// Never change a released id: installed databases would add it again as new.
 export const seedWorkouts: Workout[] = [
 	{
 		id: 'sample-emom',

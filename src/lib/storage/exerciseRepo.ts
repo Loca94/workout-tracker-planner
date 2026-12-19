@@ -12,7 +12,6 @@ export function getExercise(id: string): Promise<Exercise | undefined> {
 	return db.exercises.get(id);
 }
 
-/** Refused if the exercise is invalid, or if it drops a variation a saved workout still uses. */
 export async function saveExercise(exercise: Exercise): Promise<WriteResult> {
 	const parsed = exerciseSchema.safeParse(exercise);
 
@@ -44,7 +43,6 @@ export async function saveExercise(exercise: Exercise): Promise<WriteResult> {
 	});
 }
 
-/** Refused while a saved workout uses the exercise; the problem names those workouts. */
 export async function deleteExercise(id: string): Promise<WriteResult> {
 	return db.transaction('rw', db.exercises, db.workouts, async () => {
 		const exercise = await db.exercises.get(id);
@@ -60,12 +58,10 @@ export async function deleteExercise(id: string): Promise<WriteResult> {
 	});
 }
 
-/** The names of the saved workouts that use the exercise, A to Z. */
 export function workoutsUsingExercise(id: string): Promise<string[]> {
 	return workoutNamesWhere((item) => item.exerciseId === id);
 }
 
-/** The names of the saved workouts that use this variation of the exercise, A to Z. */
 export function workoutsUsingVariation(exerciseId: string, variationId: string): Promise<string[]> {
 	return workoutNamesWhere(
 		(item) => item.exerciseId === exerciseId && item.variationId === variationId

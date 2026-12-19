@@ -3,11 +3,6 @@ import type { EmomConfig } from '#lib/model/workout.ts';
 import { holdSegments } from './holdSegments';
 import type { Segment } from './timeline';
 
-/**
- * One item per interval, cycling A → B → C → A. Segments start at 0; buildTimeline() adds the prep.
- * A reps item fills its interval. A hold is timed (left then right when per side), and the rest
- * of the interval becomes a rest segment.
- */
 export function emomSegments(config: EmomConfig, items: EnrichedItem[]): Segment[] {
 	const intervalMs = config.intervalSec * 1000;
 	const segments: Segment[] = [];

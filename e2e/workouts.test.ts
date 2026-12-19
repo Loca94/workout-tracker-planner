@@ -8,7 +8,6 @@ function names(page: Page): Locator {
 	return workouts(page).locator('p.font-semibold');
 }
 
-// The list comes from the database, so it only shows once the page has hydrated.
 async function openHome(page: Page): Promise<void> {
 	await page.goto('/');
 	await expect(workouts(page).first()).toBeVisible();

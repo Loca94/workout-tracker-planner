@@ -16,11 +16,9 @@ export type VariationDraft = {
 	howTo: string;
 	tips: string[];
 	avoid: string[];
-	/** What the variation trains on top of the exercise's muscles. */
 	addsMuscles: Record<MuscleGroup, MuscleRole>;
 };
 
-/** What the exercise form edits: plain values that inputs can bind to. */
 export type ExerciseDraft = {
 	name: string;
 	category: ExerciseCategory;
@@ -29,9 +27,7 @@ export type ExerciseDraft = {
 	tips: string[];
 	avoid: string[];
 	muscles: Record<MuscleGroup, MuscleRole>;
-	/** Only asked on a new exercise: it sets the first variation. */
 	perSide: boolean;
-	/** Empty on a new exercise, which gets one variation when it's saved. */
 	variations: VariationDraft[];
 	defaultVariationId: string;
 };
@@ -93,15 +89,10 @@ function variationDraftFrom(variation: Variation): VariationDraft {
 	};
 }
 
-/** The muscles a variation draft trains: the exercise's, plus what the variation adds. */
 export function draftMuscles(draft: ExerciseDraft, variation: VariationDraft): Muscles {
 	return mergeMuscles(rolesToMuscles(draft.muscles), rolesToAdditions(variation.addsMuscles));
 }
 
-/**
- * Builds the exercise to save. A new exercise gets one variation named like it.
- * Renaming an exercise also renames its default variation when the two names were equal.
- */
 export function exerciseFromDraft(
 	draft: ExerciseDraft,
 	original: Exercise | undefined,
@@ -128,7 +119,7 @@ export function exerciseFromDraft(
 	}
 
 	const variations = draft.variations.map((variation) => {
-		const named = keepsExerciseName(variation, original)
+		const named = isDefaultStillNamedAfterExercise(variation, original)
 			? { ...variation, name: draft.name }
 			: variation;
 		return variationFromDraft(named);
@@ -142,8 +133,7 @@ export function exerciseFromDraft(
 	};
 }
 
-/** True for the default variation while it's still named like the stored exercise. */
-function keepsExerciseName(variation: VariationDraft, original: Exercise): boolean {
+function isDefaultStillNamedAfterExercise(variation: VariationDraft, original: Exercise): boolean {
 	return variation.id === original.defaultVariationId && variation.name === original.name;
 }
 
@@ -183,7 +173,6 @@ function rolesToMuscles(roles: Record<MuscleGroup, MuscleRole>): Muscles {
 	};
 }
 
-/** Leaves out an empty list, and returns undefined when the variation adds nothing. */
 function rolesToAdditions(roles: Record<MuscleGroup, MuscleRole>): MuscleAdditions | undefined {
 	const { primary, secondary } = rolesToMuscles(roles);
 	const additions: MuscleAdditions = {};

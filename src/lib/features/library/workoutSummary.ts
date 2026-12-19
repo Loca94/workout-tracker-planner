@@ -6,13 +6,13 @@ import type { Exercise } from '#lib/model/exercise.ts';
 import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 import type { Workout } from '#lib/model/workout.ts';
 
-/** "EMOM · 09:00 · 3 exercises". The duration leaves out the countdown before the start. */
 export function workoutSummary(workout: Workout, exercises: Exercise[]): string {
 	const parts = [modeLabel(workout.mode)];
 	const result = enrichWorkout(workout, exercises);
 
 	if (result.ok) {
-		parts.push(formatClock(buildTimeline(result.enriched, { prepSec: 0 }).totalMs));
+		const withoutCountdown = { prepSec: 0 };
+		parts.push(formatClock(buildTimeline(result.enriched, withoutCountdown).totalMs));
 	}
 
 	parts.push(exerciseCountLabel(workout.items.length));

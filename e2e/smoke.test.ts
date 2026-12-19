@@ -36,7 +36,6 @@ test('navigation sits at the bottom on phones and on the side on desktop', async
 	}
 });
 
-// The workout page renders in the browser, so the server answers with the app shell.
 test('an unknown workout id shows Not found', async ({ page }) => {
 	await page.goto('/workout/no-such-workout');
 

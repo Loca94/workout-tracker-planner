@@ -12,7 +12,6 @@ export type ShortcutAction =
 	| 'toggleFullscreen'
 	| 'showShortcuts';
 
-/** What the timer's buttons allow right now: a key never does more than a tap could. */
 export type Controls = {
 	status: PlaybackStatus;
 	countingRounds: boolean;
@@ -20,7 +19,6 @@ export type Controls = {
 	canSkipForward: boolean;
 };
 
-/** The action for a pressed key (`KeyboardEvent.key`), or undefined when it does nothing now. */
 export function shortcutAction(key: string, controls: Controls): ShortcutAction | undefined {
 	if (key === '?') return 'showShortcuts';
 
@@ -39,7 +37,6 @@ export function shortcutAction(key: string, controls: Controls): ShortcutAction 
 	return undefined;
 }
 
-// Space never ends the workout: End always goes through its confirmation.
 function mainAction({ status, countingRounds }: Controls): ShortcutAction | undefined {
 	if (status === 'idle') return 'start';
 	if (status === 'paused') return 'resume';

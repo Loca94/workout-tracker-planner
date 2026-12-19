@@ -24,8 +24,7 @@ const avoidSchema = z
 	.min(1, 'A line to avoid cannot be empty')
 	.max(120, 'A line to avoid must be 120 characters or fewer');
 
-// An exercise and each of its variations have the same guide fields.
-const guideFields = {
+const sharedGuideFields = {
 	howTo: howToSchema.optional(),
 	tips: z.array(tipSchema).optional(),
 	avoid: z.array(avoidSchema).optional()
@@ -35,7 +34,7 @@ export const variationSchema = z.object({
 	id: idSchema,
 	name: nameSchema,
 	perSide: z.boolean(),
-	...guideFields,
+	...sharedGuideFields,
 	addsMuscles: muscleAdditionsSchema.optional()
 });
 
@@ -47,7 +46,7 @@ export const exerciseSchema = z
 		name: nameSchema,
 		category: z.enum(EXERCISE_CATEGORIES),
 		defaultLoadKg: loadKgSchema.optional(),
-		...guideFields,
+		...sharedGuideFields,
 		muscles: musclesSchema,
 		variations: z.array(variationSchema).min(1, 'An exercise needs at least one variation'),
 		defaultVariationId: idSchema
@@ -78,7 +77,6 @@ export function findVariation(exercise: Exercise, variationId: string): Variatio
 	return exercise.variations.find((variation) => variation.id === variationId);
 }
 
-/** Throws on an unknown variation: workouts are validated before this is called, so it's a bug. */
 export function effectiveMuscles(exercise: Exercise, variationId: string): Muscles {
 	const variation = findVariation(exercise, variationId);
 

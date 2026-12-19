@@ -14,7 +14,6 @@ export function getWorkout(id: string): Promise<Workout | undefined> {
 	return db.workouts.get(id);
 }
 
-/** Refused if the workout is invalid or points at an exercise or variation that doesn't exist. */
 export async function saveWorkout(workout: Workout): Promise<WriteResult> {
 	const parsed = workoutSchema.safeParse(workout);
 
@@ -35,7 +34,6 @@ export async function saveWorkout(workout: Workout): Promise<WriteResult> {
 	});
 }
 
-/** Saves a copy with a new id, named "Swing Tabata (copy)". */
 export async function duplicateWorkout(id: string): Promise<WriteResult> {
 	const original = await getWorkout(id);
 

@@ -16,10 +16,6 @@ export type EnrichedWorkout = {
 export type EnrichResult =
 	{ ok: true; enriched: EnrichedWorkout } | { ok: false; problems: string[] };
 
-/**
- * A workout only stores exercise and variation ids, which a schema can't check on its own.
- * This checks them against the exercise list and attaches the names and tips to show.
- */
 export function enrichWorkout(workout: Workout, exercises: Exercise[]): EnrichResult {
 	const exercisesById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
 	const items: EnrichedItem[] = [];

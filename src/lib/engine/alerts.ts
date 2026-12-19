@@ -4,8 +4,14 @@ const TICK_SECONDS = [3, 2, 1];
 const ANNOUNCE_BEFORE_MS = 5_000;
 const HALFWAY_MIN_MS = 40_000;
 
-/** When two alerts fall at the same moment, the more important one comes first. */
-const TYPE_ORDER: AlertType[] = ['go', 'switch', 'end', 'halfway', 'announce', 'tick'];
+const PRIORITY_WHEN_SIMULTANEOUS: AlertType[] = [
+	'go',
+	'switch',
+	'end',
+	'halfway',
+	'announce',
+	'tick'
+];
 
 export function buildAlerts(segments: Segment[]): Alert[] {
 	const alerts: Alert[] = [];
@@ -17,7 +23,7 @@ export function buildAlerts(segments: Segment[]): Alert[] {
 			if (atMs >= 0) alerts.push({ atMs, segmentIndex, type });
 		};
 
-		if (isSideSwitch(segments[segmentIndex - 1], segment)) {
+		if (isSecondSideOfHold(segments[segmentIndex - 1], segment)) {
 			add('switch', segment.startMs);
 		} else {
 			add('announce', segment.startMs - ANNOUNCE_BEFORE_MS);
@@ -39,12 +45,13 @@ export function buildAlerts(segments: Segment[]): Alert[] {
 	}
 
 	return alerts.sort(
-		(a, b) => a.atMs - b.atMs || TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type)
+		(a, b) =>
+			a.atMs - b.atMs ||
+			PRIORITY_WHEN_SIMULTANEOUS.indexOf(a.type) - PRIORITY_WHEN_SIMULTANEOUS.indexOf(b.type)
 	);
 }
 
-/** The right half of a per-side hold: same item as the segment just before, other side. */
-function isSideSwitch(previous: Segment | undefined, segment: Segment): boolean {
+function isSecondSideOfHold(previous: Segment | undefined, segment: Segment): boolean {
 	return (
 		previous !== undefined &&
 		previous.kind === 'work' &&

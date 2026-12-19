@@ -7,7 +7,6 @@
 
 	let { children }: LayoutProps = $props();
 
-	// Screens read the database live, so they show the starter data once this finishes.
 	onMount(() => {
 		void applyStarterData();
 	});

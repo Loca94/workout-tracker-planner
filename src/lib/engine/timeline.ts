@@ -18,7 +18,6 @@ export type Alert = {
 	type: AlertType;
 };
 
-/** All times are milliseconds from the start of the workout. Alerts are sorted by atMs. */
 export type Timeline = {
 	totalMs: number;
 	segments: Segment[];
@@ -30,10 +29,6 @@ export type SegmentPosition = {
 	elapsedInSegmentMs: number;
 };
 
-/**
- * A segment includes its start and excludes its end, so a boundary belongs to the next segment.
- * Times outside the workout are clamped: the end of the workout belongs to the last segment.
- */
 export function segmentAt(timeline: Timeline, ms: number): SegmentPosition {
 	const { segments, totalMs } = timeline;
 
@@ -55,7 +50,6 @@ export function segmentAt(timeline: Timeline, ms: number): SegmentPosition {
 	return { segmentIndex: lastIndex, elapsedInSegmentMs: last.endMs - last.startMs };
 }
 
-/** Where the workout itself starts: the end of the prep, or 0 when there is none. */
 export function workStartMs(timeline: Timeline): number {
 	const first = timeline.segments[0];
 	return first.kind === 'prep' ? first.endMs : 0;

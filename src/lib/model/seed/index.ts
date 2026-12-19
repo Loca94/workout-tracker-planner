@@ -4,7 +4,7 @@ import { comboExercises } from './combos';
 import { kettlebellExercises } from './kettlebell';
 import { mobilityExercises } from './mobility';
 
-/** The starter library. Ids are stable: the database uses them to add only what's new. */
+// Never change a released id: installed databases would add it again as new.
 export const seedExercises: Exercise[] = [
 	...kettlebellExercises,
 	...comboExercises,

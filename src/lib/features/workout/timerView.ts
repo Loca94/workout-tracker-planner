@@ -19,13 +19,10 @@ export type TimerView = {
 	kind: SegmentKind;
 	heading: string;
 	clock: string;
-	current?: string; // Empty during rest: the screen shows `next` big instead.
+	current?: string;
 	next?: string;
-	/** Only during a per-side hold. */
 	side?: string;
-	/** Only during a hold: there is time to read them. */
 	tips?: string[];
-	/** An AMRAP's work is one long segment, so the screen lists the whole round instead. */
 	roundItems?: string[];
 	segmentProgress: number;
 	workoutProgress: number;
@@ -68,9 +65,9 @@ function heading(enriched: EnrichedWorkout, timeline: Timeline, segmentIndex: nu
 	return emomLabel(interval, workout.config.intervals, workout.config.intervalSec);
 }
 
-// A per-side hold is two segments (left, then right) but one work block.
 function isNewWorkBlock(segment: Segment): boolean {
-	return segment.kind === 'work' && segment.side !== 'R';
+	const isSecondSideOfHold = segment.side === 'R';
+	return segment.kind === 'work' && !isSecondSideOfHold;
 }
 
 function workBlockHeading(timeline: Timeline, segmentIndex: number): string {

@@ -12,12 +12,10 @@ function pageIsVisible(): boolean {
 	return document.visibilityState === 'visible';
 }
 
-/** Keeps the screen on while `active()` is true. Create it while a component is setting up. */
 export class ScreenWakeLock {
 	status: WakeLockStatus = $state('off');
 
 	constructor(active: () => boolean) {
-		// Browsers drop the lock whenever the page is hidden, so it is requested again on return.
 		$effect(() => {
 			if (!active() || !pageIsVisible()) return;
 			return this.hold();
@@ -35,7 +33,6 @@ export class ScreenWakeLock {
 
 		navigator.wakeLock.request('screen').then(
 			(acquired) => {
-				// Stopped while the request was pending: let go of the lock straight away.
 				if (stopped) {
 					void acquired.release();
 					return;

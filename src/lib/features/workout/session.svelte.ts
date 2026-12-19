@@ -1,5 +1,5 @@
 import { playAlerts } from '#lib/engine/alertScheduler.ts';
-import { createAudioContext } from '#lib/engine/alertSound.ts';
+import { createAudioContextDuringTap } from '#lib/engine/alertSound.ts';
 import {
 	finish,
 	idlePlayback,
@@ -24,18 +24,12 @@ import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
 
-/**
- * Create it while a component is setting up: its effects (frame loop, alerts, wake lock) then
- * belong to that component, and Svelte stops them when the component goes away.
- */
 export class Session {
 	readonly timeline: Timeline;
 	playback: PlaybackState = $state.raw(idlePlayback);
 	now: number = $state(Date.now());
 	muted: boolean = $state(false);
-	// Kept apart from playback, so a round tap doesn't restart the alerts effect.
 	roundMarksMs: number[] = $state.raw([]);
-	/** The reps done in the unfinished last round of an AMRAP, entered on the finished screen. */
 	extraReps: number = $state(0);
 	readonly status: PlaybackStatus;
 	readonly position: PlaybackPosition;
@@ -66,11 +60,10 @@ export class Session {
 		});
 	}
 
-	/** Must be called from a tap: browsers only allow audio to start inside a user gesture. */
 	start(): void {
 		if (this.status !== 'idle') return;
 
-		this.audio = createAudioContext();
+		this.audio = createAudioContextDuringTap();
 		this.apply(start);
 	}
 
@@ -94,7 +87,6 @@ export class Session {
 		this.apply((state, now) => skipBack(state, this.timeline, now));
 	}
 
-	/** Only counts while the work is running: not in the prep, and not while paused. */
 	markRound(): void {
 		if (this.status !== 'running') return;
 
@@ -118,8 +110,6 @@ export class Session {
 		this.playback = transition(this.playback, this.now);
 	}
 
-	// requestAnimationFrame doesn't fire in a hidden tab, so the loop pauses on its own
-	// while the page is hidden; the position catches up from the timestamps on return.
 	private runFrameLoop(): () => void {
 		let frame = 0;
 

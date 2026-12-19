@@ -1,9 +1,5 @@
 import type { z } from 'zod';
 
-/**
- * What a save or delete returns. A refusal (invalid data, a record still in use) is a
- * result with readable problems; only real failures, such as a broken database, throw.
- */
 export type WriteResult = { ok: true } | { ok: false; problems: string[] };
 
 export const OK: WriteResult = { ok: true };

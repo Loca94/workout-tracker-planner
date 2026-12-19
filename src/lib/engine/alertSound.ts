@@ -13,29 +13,34 @@ const VOICES: Record<AlertType, Voice> = {
 
 const GAP_SEC = 0.08;
 const PEAK_GAIN = 0.3;
-const FADE_SEC = 0.01;
+const CLICK_FREE_FADE_SEC = 0.01;
 
 export type ScheduledSound = { startsAt: number; endsAt: number; cancel: () => void };
 
-/** Returns undefined where Web Audio isn't available; the workout then runs silently. */
-export function createAudioContext(): AudioContext | undefined {
+export function createAudioContextDuringTap(): AudioContext | undefined {
 	if (typeof AudioContext === 'undefined') return undefined;
 
 	const context = new AudioContext();
-	// iOS only lets audio start inside a tap, so play one silent sample while we're in it.
-	const silence = context.createBufferSource();
-	silence.buffer = context.createBuffer(1, 1, context.sampleRate);
-	silence.connect(context.destination);
-	silence.start();
-	void context.resume();
+	unlockIosAudio(context);
 
 	return context;
 }
 
-/** `at` is in AudioContext time (seconds). */
-export function playAlertSound(context: AudioContext, type: AlertType, at: number): ScheduledSound {
+function unlockIosAudio(context: AudioContext): void {
+	const silentSample = context.createBufferSource();
+	silentSample.buffer = context.createBuffer(1, 1, context.sampleRate);
+	silentSample.connect(context.destination);
+	silentSample.start();
+	void context.resume();
+}
+
+export function playAlertSound(
+	context: AudioContext,
+	type: AlertType,
+	atContextSec: number
+): ScheduledSound {
 	const voice = VOICES[type];
-	const startsAt = Math.max(at, context.currentTime);
+	const startsAt = Math.max(atContextSec, context.currentTime);
 	const oscillators: OscillatorNode[] = [];
 
 	for (let beep = 0; beep < voice.beeps; beep++) {
@@ -59,15 +64,18 @@ function playBeep(context: AudioContext, voice: Voice, at: number): OscillatorNo
 	oscillator.type = 'square';
 	oscillator.frequency.value = voice.frequency;
 
-	// Short fades in and out, or the speaker clicks.
-	gain.gain.setValueAtTime(0, at);
-	gain.gain.linearRampToValueAtTime(PEAK_GAIN, at + FADE_SEC);
-	gain.gain.setValueAtTime(PEAK_GAIN, at + voice.beepSec - FADE_SEC);
-	gain.gain.linearRampToValueAtTime(0, at + voice.beepSec);
+	fadeInAndOutToAvoidClicks(gain.gain, at, voice.beepSec);
 
 	oscillator.connect(gain).connect(context.destination);
 	oscillator.start(at);
 	oscillator.stop(at + voice.beepSec);
 
 	return oscillator;
+}
+
+function fadeInAndOutToAvoidClicks(gain: AudioParam, at: number, durationSec: number): void {
+	gain.setValueAtTime(0, at);
+	gain.linearRampToValueAtTime(PEAK_GAIN, at + CLICK_FREE_FADE_SEC);
+	gain.setValueAtTime(PEAK_GAIN, at + durationSec - CLICK_FREE_FADE_SEC);
+	gain.linearRampToValueAtTime(0, at + durationSec);
 }
