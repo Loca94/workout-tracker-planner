@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+/* The agent skill docs list every daisyUI class; don't generate CSS for them. */
+@source not '../../.claude';
+@plugin 'daisyui' {
+	themes: light --default;
+}
 
 @theme inline {
 	--color-surface: var(--color-white);

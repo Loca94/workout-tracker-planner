@@ -6,7 +6,7 @@ A local-first, installable PWA for home training.
 
 ## Tech stack
 
-SvelteKit · Svelte 5 (runes) · TypeScript · Tailwind CSS 4 · pnpm
+SvelteKit · Svelte 5 (runes) · TypeScript · Tailwind CSS 4 · daisyUI 5 · pnpm
 
 ## License
 
