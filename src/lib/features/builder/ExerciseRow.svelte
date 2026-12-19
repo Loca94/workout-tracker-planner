@@ -1,13 +1,14 @@
 <script lang="ts">
+	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { findVariation, type Exercise } from '#lib/model/exercise.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Collapse from '#lib/ui/Collapse.svelte';
 	import Field from '#lib/ui/Field.svelte';
-	import Fieldset from '#lib/ui/Fieldset.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
-	import { changeVariation, type DraftRow } from './rowDraft';
+	import { changeVariation, itemFromRow, type DraftRow } from './rowDraft';
 
 	type Props = {
 		row: DraftRow;
@@ -26,6 +27,16 @@
 		}))
 	);
 
+	const name = $derived(exercise?.name ?? 'Unknown exercise');
+	const summary = $derived.by(() => {
+		const variation = exercise && findVariation(exercise, row.variationId);
+		return itemLabel({
+			...itemFromRow(row),
+			exerciseName: name,
+			variationName: variation?.name ?? name
+		});
+	});
+
 	const kindOptions = [
 		{ value: 'reps' as const, label: 'Reps' },
 		{ value: 'hold' as const, label: 'Hold' }
@@ -37,7 +48,7 @@
 	}
 </script>
 
-<Fieldset legend="{rowNumber}. {exercise?.name ?? 'Unknown exercise'}">
+<Collapse title="{rowNumber}. {name}" {summary} group="exercise-rows">
 	<Field label="Variation">
 		<Select
 			options={variationOptions}
@@ -73,4 +84,4 @@
 			onclick={onremove}>Remove</Button
 		>
 	</div>
-</Fieldset>
+</Collapse>

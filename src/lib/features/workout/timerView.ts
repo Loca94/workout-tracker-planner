@@ -19,7 +19,6 @@ export type TimerView = {
 	kind: SegmentKind;
 	heading: string;
 	clock: string;
-	clockLabel: 'Time left' | 'Time elapsed';
 	current?: string;
 	next?: string;
 	side?: string;
@@ -37,28 +36,19 @@ export function timerView(
 	const segment = timeline.segments[position.segmentIndex];
 	const segmentMs = segment.endMs - segment.startMs;
 	const nextWork = nextWorkSegment(timeline, position.segmentIndex);
-	const elapsedInSegmentMs = segmentMs - position.segmentRemainingMs;
-	const countsUp = enriched.workout.mode === 'amrap' && segment.kind === 'work';
 
 	return {
 		kind: segment.kind,
 		heading: heading(enriched, timeline, position.segmentIndex),
-		clock: countsUp
-			? formatWholeSecondsPassed(elapsedInSegmentMs)
-			: formatClock(position.segmentRemainingMs),
-		clockLabel: countsUp ? 'Time elapsed' : 'Time left',
+		clock: formatClock(position.segmentRemainingMs),
 		current: current(enriched, segment),
 		next: nextWork ? itemLabelAt(enriched, nextWork) : undefined,
-		side: side(segment, elapsedInSegmentMs),
+		side: side(segment, segmentMs - position.segmentRemainingMs),
 		tips: holdTips(enriched, segment),
 		roundItems: enriched.workout.mode === 'amrap' ? enriched.items.map(itemLabel) : undefined,
 		segmentProgress: 1 - position.segmentRemainingMs / segmentMs,
 		workoutProgress: position.elapsedMs / timeline.totalMs
 	};
-}
-
-function formatWholeSecondsPassed(ms: number): string {
-	return formatClock(Math.floor(ms / 1000) * 1000);
 }
 
 function heading(enriched: EnrichedWorkout, timeline: Timeline, segmentIndex: number): string {

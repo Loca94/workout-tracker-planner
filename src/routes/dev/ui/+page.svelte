@@ -7,6 +7,7 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Collapse from '#lib/ui/Collapse.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
@@ -112,6 +113,16 @@
 			<ListRow><span>Space</span><Kbd>␣</Kbd></ListRow>
 			<ListRow><span>Mute</span><Kbd>M</Kbd></ListRow>
 		</List>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Collapse</h2>
+		<Collapse title="1. Swing" summary="Two-hand swing ×15 · 24 kg" group="showcase">
+			<p>Opening one closes the other.</p>
+		</Collapse>
+		<Collapse title="2. Halo" summary="Halo ×5 / side · 12 kg" group="showcase">
+			<p>Only one is open at a time.</p>
+		</Collapse>
 	</section>
 
 	<section class="space-y-3">

@@ -171,7 +171,7 @@
 
 		<section class="space-y-2">
 			<h2 class="text-lg font-semibold">Exercises</h2>
-			<ol aria-label="Exercises" class="space-y-4">
+			<ol aria-label="Exercises" class="space-y-2">
 				{#each draft.rows as row, index (row.key)}
 					<li>
 						<ExerciseRow

@@ -133,12 +133,19 @@ function rows(page: Page): Locator {
 	return page.getByRole('list', { name: 'Exercises' }).getByRole('listitem');
 }
 
+// The title is the first line of the summary, which is what opens and closes a row.
+async function openRow(row: Locator): Promise<void> {
+	await row.locator('summary').click();
+}
+
 test(
 	'change a row’s variation, reps and load; they are kept after a reload',
 	{ tag: '@mobile' },
 	async ({ page }) => {
 		await openBuilder(page, 'Swing Tabata');
 		const row = rows(page).first();
+		await expect(row).toContainText('Two-hand swing ×10 · 16 kg');
+		await openRow(row);
 		await expect(row.getByLabel('Done on each side')).not.toBeChecked();
 
 		await row.getByLabel('Variation').selectOption({ label: 'One-arm swing' });
@@ -149,6 +156,8 @@ test(
 		await expect(page).toHaveURL('/');
 
 		await page.getByRole('link', { name: 'Edit Swing Tabata' }).click();
+		await expect(row).toContainText('One-arm swing ×11 / side · 18 kg');
+		await openRow(row);
 		await expect(row.getByLabel('Variation')).toHaveValue('one-arm-swing');
 		await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('11');
 		await expect(row.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
@@ -162,6 +171,9 @@ test('duplicate and remove rows; a workout without any can’t be saved', async 
 	await openBuilder(page, 'Swing, squat, halo EMOM');
 	await expect(rows(page)).toHaveCount(3);
 
+	await openRow(rows(page).nth(1));
+	await openRow(rows(page).first());
+	await expect(rows(page).nth(1).getByLabel('Variation')).toBeHidden();
 	await page.getByRole('button', { name: 'Duplicate exercise 1' }).click();
 	await expect(rows(page)).toHaveCount(4);
 	await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();
@@ -170,6 +182,7 @@ test('duplicate and remove rows; a workout without any can’t be saved', async 
 
 	await page.getByRole('link', { name: 'Edit Swing, squat, halo EMOM' }).click();
 	for (let remaining = 4; remaining > 0; remaining--) {
+		await openRow(rows(page).first());
 		await page.getByRole('button', { name: 'Remove exercise 1' }).click();
 		await expect(rows(page)).toHaveCount(remaining - 1);
 	}
@@ -213,6 +226,7 @@ test(
 		await expect(rows(page).nth(1).getByRole('group', { name: '2. Halo' })).toBeVisible();
 		await expect(rows(page).nth(2).getByRole('group', { name: '3. Goblet squat' })).toBeVisible();
 		const swing = rows(page).first();
+		await openRow(swing);
 		await expect(swing.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
 		await expect(swing.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
 			'24'
@@ -241,6 +255,7 @@ test('the sheet counts what is already in the workout, and a stretch comes in as
 	await sheet(page).getByRole('button', { name: 'Add 1' }).click();
 
 	const stretch = rows(page).nth(1);
+	await openRow(stretch);
 	await expect(
 		stretch.getByRole('group', { name: 'Hold (seconds)' }).getByRole('status')
 	).toHaveText('30');

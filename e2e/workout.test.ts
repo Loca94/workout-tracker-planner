@@ -21,14 +21,23 @@ async function startWorkout(page: Page): Promise<void> {
 test(
 	'the EMOM timer counts down the prep, then the first minute',
 	{ tag: '@mobile' },
-	async ({ page }) => {
+	async ({ page, isMobile }) => {
 		await openWorkout(page, 'sample-emom');
 
 		await expect(page.getByText('Get ready')).toBeVisible();
 		await expect(page.getByLabel('Time left: 00:10')).toBeVisible();
-		await expect(page.getByText('Next: Two-hand swing ×15 · 24 kg')).toBeVisible();
+		await expect(page.getByText("You'll need 12, 16 and 24 kg")).toBeVisible();
+		await expect(page.getByText(/^Next:/)).toBeHidden();
+		const listed = timer(page).getByRole('list', { name: 'Exercises' }).getByRole('listitem');
+		await expect(listed).toHaveText(
+			isMobile
+				? ['Two-hand swing ×15 · 24 kg', 'Goblet squat ×10 · 16 kg', 'Halo ×5 / side · 12 kg']
+				: []
+		);
 
 		await startWorkout(page);
+		await expect(listed).toHaveCount(0);
+		await expect(page.getByText('Next: Two-hand swing ×15 · 24 kg')).toBeVisible();
 		await page.clock.runFor(11_500);
 
 		await expect(page.getByText('Minute 1 / 9')).toBeVisible();
@@ -119,6 +128,7 @@ test('pausing holds the clock, and resuming carries on from the same time', asyn
 
 	await expect(page.getByText('Paused')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
+	await expect(page.getByRole('main')).not.toHaveClass(/bg-success/);
 
 	await page.getByRole('button', { name: 'Resume' }).click();
 	await page.clock.runFor(1_000);
@@ -174,7 +184,7 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	// Skipping the prep lands exactly on the start of the work, so the round durations are whole numbers.
 	await page.getByRole('button', { name: 'Skip forward' }).click();
 	await expect(page.getByText('Rounds 0')).toBeVisible();
-	await expect(page.getByLabel(/^Time elapsed: 00:0\d$/)).toBeVisible();
+	await expect(page.getByLabel(/^Time left: (20:00|19:5\d)$/)).toBeVisible();
 	await expect(
 		page.getByRole('list', { name: 'Round exercises' }).getByRole('listitem')
 	).toHaveText([

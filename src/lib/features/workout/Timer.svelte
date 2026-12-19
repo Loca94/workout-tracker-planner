@@ -17,6 +17,8 @@
 	import { activeMs } from '#lib/engine/playback.ts';
 	import { workStartMs, type SegmentKind, type Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
+	import { itemLabel } from '#lib/format/itemLabel.ts';
+	import { loadsLabel } from '#lib/format/loadsLabel.ts';
 	import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -57,6 +59,10 @@
 	const summary = $derived(
 		amrapSummary(session.roundMarksMs, workStartMs(timeline), session.extraReps)
 	);
+
+	const loadsNeeded = $derived(loadsLabel(enriched.items));
+	// Before Start the whole workout is listed, so you can set up for it.
+	const listedItems = $derived(status === 'idle' ? enriched.items.map(itemLabel) : view.roundItems);
 
 	const rows = $derived(planRows(enriched, timeline));
 	const focus = $derived(planFocus(rows, session.position.segmentIndex));
@@ -128,21 +134,23 @@
 
 	const outlineAgainstPhaseColour = 'ring-2 ring-current';
 
-	const background: Record<SegmentKind, string> = {
+	const phaseBackground: Record<SegmentKind, string> = {
 		prep: 'bg-warning text-warning-content',
 		work: 'bg-success text-success-content',
 		rest: 'bg-info text-info-content'
 	};
+
+	// Paused and finished drop the phase colour, so they can't pass for a running clock.
+	const background = $derived.by(() => {
+		if (status === 'finished') return 'bg-base-100';
+		if (status === 'paused') return 'bg-base-200';
+		return phaseBackground[view.kind];
+	});
 </script>
 
 <svelte:window onkeydown={onKeydown} />
 
-<main
-	class={[
-		'flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh',
-		status === 'finished' ? 'bg-base-100' : background[view.kind]
-	]}
->
+<main class={['flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh', background]}>
 	<ProgressBar value={view.workoutProgress} label="Workout progress" size="thin" />
 
 	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -220,7 +228,9 @@
 					{#if status === 'paused'}
 						<p class="text-xl font-semibold uppercase">Paused</p>
 					{/if}
-					<BigDigits text={view.clock} label={view.clockLabel} />
+					<div class={[status === 'paused' && 'opacity-50']}>
+						<BigDigits text={view.clock} label="Time left" />
+					</div>
 					{#if view.side}
 						<p class="text-4xl font-black tracking-wide uppercase">{view.side}</p>
 					{/if}
@@ -240,19 +250,22 @@
 								{/each}
 							</ul>
 						{/if}
-						{#if view.next}
+						{#if view.next && status !== 'idle'}
 							<p class="text-xl text-balance">Next: {view.next}</p>
 						{/if}
 					{/if}
-					{#if view.roundItems}
+					{#if status === 'idle' && loadsNeeded}
+						<p class="text-xl font-semibold">{loadsNeeded}</p>
+					{/if}
+					{#if listedItems}
 						<!-- From lg up the list moves to the workout plan beside the timer. -->
 						<List
 							ordered
-							class="w-full max-w-sm text-left leading-snug lg:hidden"
-							aria-label="Round exercises"
+							class="w-full max-w-sm text-left text-lg leading-snug lg:hidden"
+							aria-label={amrap ? 'Round exercises' : 'Exercises'}
 						>
-							{#each view.roundItems as item, index (index)}
-								<ListRow class="px-0 py-1">{item}</ListRow>
+							{#each listedItems as item, index (index)}
+								<ListRow class="px-0 py-0.5">{item}</ListRow>
 							{/each}
 						</List>
 					{/if}
@@ -292,7 +305,7 @@
 							{#if countingRounds}
 								<Button
 									size="xl"
-									class={['min-h-[30dvh] w-full', outlineAgainstPhaseColour]}
+									class={['min-h-[24dvh] w-full', outlineAgainstPhaseColour]}
 									disabled={status === 'paused'}
 									onclick={() => session.markRound()}
 								>
