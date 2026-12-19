@@ -66,6 +66,14 @@
 							>
 								Play
 							</ButtonLink>
+							<ButtonLink
+								href={resolve('/(app)/builder/[id]', { id: workout.id })}
+								variant="secondary"
+								size="compact"
+								aria-label="Edit {workout.name}"
+							>
+								Edit
+							</ButtonLink>
 							<Button
 								variant="secondary"
 								size="compact"

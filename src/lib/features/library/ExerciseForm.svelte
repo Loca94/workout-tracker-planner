@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
+	import { LeaveGuard } from '#lib/features/leaveGuard.svelte.ts';
 	import { categoryLabel } from '#lib/format/categoryLabel.ts';
 	import { EXERCISE_CATEGORIES, type Exercise } from '#lib/model/exercise.ts';
 	import {
@@ -21,7 +22,6 @@
 		exerciseFromDraft,
 		type VariationDraft
 	} from './exerciseDraft';
-	import { LeaveGuard } from './leaveGuard.svelte';
 	import LinesInput from './LinesInput.svelte';
 	import MuscleRoles from './MuscleRoles.svelte';
 	import VariationFields from './VariationFields.svelte';
