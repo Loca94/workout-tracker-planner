@@ -1,13 +1,22 @@
 <script lang="ts">
+	import type { ButtonVariant } from '#lib/ui/buttonVariants.ts';
+	import { resolve } from '$app/paths';
+	import Alert from '#lib/ui/Alert.svelte';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Field from '#lib/ui/Field.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import Kbd from '#lib/ui/Kbd.svelte';
+	import List from '#lib/ui/List.svelte';
+	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
+	import Radio from '#lib/ui/Radio.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
-	import type { ButtonVariant } from '#lib/ui/buttonVariants.ts';
-	import { resolve } from '$app/paths';
+	import Textarea from '#lib/ui/Textarea.svelte';
 
 	const variants: ButtonVariant[] = ['primary', 'secondary', 'danger'];
 
@@ -16,6 +25,9 @@
 	let progress = $state(0.4);
 	let dialogOpen = $state(false);
 	let lastChoice = $state('none yet');
+	let name = $state('Halo');
+	let perSide = $state(false);
+	let picked = $state('one');
 
 	function choose(choice: string) {
 		lastChoice = choice;
@@ -63,15 +75,35 @@
 		<ProgressBar value={progress} label="Workout progress" size="thin" />
 		<label class="flex items-center gap-3 text-sm">
 			Value
-			<input type="range" min="0" max="1" step="0.01" bind:value={progress} />
+			<input type="range" class="range" min="0" max="1" step="0.01" bind:value={progress} />
 			<span class="tabular-nums">{Math.round(progress * 100)}%</span>
 		</label>
 	</section>
 
 	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Form controls</h2>
+		<Field label="Name"><Input class="w-full" bind:value={name} /></Field>
+		<Field label="How to"><Textarea rows={2} /></Field>
+		<Checkbox label="Done on each side" bind:checked={perSide} />
+		<div class="flex gap-6">
+			<Radio label="One" name="choice" value="one" bind:group={picked} />
+			<Radio label="Two" name="choice" value="two" bind:group={picked} />
+		</div>
+		<Alert>Something couldn't be saved.</Alert>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">List and Kbd</h2>
+		<List>
+			<ListRow><span>Space</span><Kbd>␣</Kbd></ListRow>
+			<ListRow><span>Mute</span><Kbd>M</Kbd></ListRow>
+		</List>
+	</section>
+
+	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">Dialog</h2>
 		<Button variant="danger" onclick={() => (dialogOpen = true)}>End workout…</Button>
-		<p class="text-sm text-muted">Last choice: {lastChoice}</p>
+		<p class="text-sm text-base-content/70">Last choice: {lastChoice}</p>
 		<Dialog bind:open={dialogOpen} title="End workout?">
 			The time so far won't be saved.
 			{#snippet actions()}
@@ -85,16 +117,16 @@
 		<h2 class="text-lg font-semibold">Card</h2>
 		<Card>
 			<p class="font-semibold">A card</p>
-			<p class="text-sm text-muted">On surface-raised, for lists and panels.</p>
+			<p class="text-sm text-base-content/70">For lists and panels.</p>
 		</Card>
 	</section>
 
 	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">Phase colours</h2>
 		<div class="grid grid-cols-3 gap-3 text-center font-semibold">
-			<div class="rounded bg-prep p-6">prep</div>
-			<div class="rounded bg-work p-6">work</div>
-			<div class="rounded bg-rest p-6">rest</div>
+			<div class="rounded-box bg-warning p-6 text-warning-content">prep</div>
+			<div class="rounded-box bg-success p-6 text-success-content">work</div>
+			<div class="rounded-box bg-info p-6 text-info-content">rest</div>
 		</div>
 	</section>
 </main>

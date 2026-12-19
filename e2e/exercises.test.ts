@@ -20,13 +20,13 @@ test('create an exercise; it is still there after a reload', async ({ page }) =>
 	await page.getByRole('link', { name: 'New exercise' }).click();
 
 	await page.getByLabel('Name', { exact: true }).fill('Bear crawl');
-	await page.getByRole('radiogroup', { name: 'Category' }).getByText('Bodyweight').click();
+	await page.getByRole('radio', { name: 'Bodyweight' }).check();
 	await page.getByLabel('Done on each side').check();
 	await page.getByLabel('How to').fill('Crawl on hands and feet, knees just off the floor.');
 	await page.getByRole('button', { name: 'Add tip' }).click();
 	await page.getByLabel('Tip 1', { exact: true }).fill('Keep the knees low');
-	await muscle(page, 'Quads').getByText('Primary').click();
-	await muscle(page, 'Core').getByText('Secondary').click();
+	await muscle(page, 'Quads').getByRole('radio', { name: 'Primary' }).check();
+	await muscle(page, 'Core').getByRole('radio', { name: 'Secondary' }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page.getByRole('heading', { level: 1, name: 'Bear crawl' })).toBeVisible();
@@ -137,7 +137,10 @@ test('add a variation, make it the default, and remove another', async ({ page }
 	await added.getByLabel('Done on each side').check();
 	await added.getByRole('button', { name: 'Add tip' }).click();
 	await added.getByLabel('Tip 1', { exact: true }).fill('Pause behind the head');
-	await added.getByRole('radiogroup', { name: 'Core' }).getByText('Primary').click();
+	await added
+		.getByRole('radiogroup', { name: 'Core' })
+		.getByRole('radio', { name: 'Primary' })
+		.check();
 	await expect(added).toContainText('Trains: Shoulders, Core · Grip (secondary)');
 
 	const kneeling = page.getByRole('group', { name: 'Kneeling halo', exact: true });

@@ -8,6 +8,8 @@
 	import { getExercise } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
+	import List from '#lib/ui/List.svelte';
+	import ListRow from '#lib/ui/ListRow.svelte';
 
 	let { id }: { id: string } = $props();
 
@@ -29,10 +31,10 @@
 </svelte:head>
 
 <main class="mx-auto max-w-2xl space-y-6 p-4">
-	<a href={resolve('/(app)/library/exercises')} class="text-accent">← Exercises</a>
+	<a href={resolve('/(app)/library/exercises')} class="hover:underline">← Exercises</a>
 
 	{#if exercise.error}
-		<p class="text-danger">The exercise couldn't be loaded.</p>
+		<p class="text-error">The exercise couldn't be loaded.</p>
 	{:else if exercise.current === null}
 		<p>This exercise doesn't exist.</p>
 	{:else if exercise.current}
@@ -40,7 +42,7 @@
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<h1 class="text-2xl font-bold">{current.name}</h1>
-				<p class="text-muted">{details(current)}</p>
+				<p class="text-base-content/70">{details(current)}</p>
 			</div>
 			<ButtonLink
 				variant="secondary"
@@ -87,33 +89,35 @@
 
 		<section>
 			<h2 class="text-lg font-semibold">Variations</h2>
-			<ul aria-label="Variations">
+			<List aria-label="Variations">
 				{#each current.variations as variation (variation.id)}
-					<li class="border-b border-surface-raised py-3">
-						<p class="font-semibold">
-							{variation.name}
-							{#if variation.id === current.defaultVariationId}
-								<span class="text-sm font-normal text-muted">· default</span>
-							{/if}
-							{#if variation.perSide}
-								<span class="text-sm font-normal text-muted">· each side</span>
-							{/if}
-						</p>
-						{#if variation.addsMuscles}
-							<p class="text-sm">
-								Trains: {musclesLabel(effectiveMuscles(current, variation.id))}
+					<ListRow class="px-0">
+						<div class="col-span-full">
+							<p class="font-semibold">
+								{variation.name}
+								{#if variation.id === current.defaultVariationId}
+									<span class="text-sm font-normal text-base-content/70">· default</span>
+								{/if}
+								{#if variation.perSide}
+									<span class="text-sm font-normal text-base-content/70">· each side</span>
+								{/if}
 							</p>
-						{/if}
-						{#if variation.howTo}<p class="text-sm">{variation.howTo}</p>{/if}
-						{#each variation.tips ?? [] as tip, index (index)}
-							<p class="text-sm text-muted">Tip: {tip}</p>
-						{/each}
-						{#each variation.avoid ?? [] as line, index (index)}
-							<p class="text-sm text-muted">Avoid: {line}</p>
-						{/each}
-					</li>
+							{#if variation.addsMuscles}
+								<p class="text-sm">
+									Trains: {musclesLabel(effectiveMuscles(current, variation.id))}
+								</p>
+							{/if}
+							{#if variation.howTo}<p class="text-sm">{variation.howTo}</p>{/if}
+							{#each variation.tips ?? [] as tip, index (index)}
+								<p class="text-sm text-base-content/70">Tip: {tip}</p>
+							{/each}
+							{#each variation.avoid ?? [] as line, index (index)}
+								<p class="text-sm text-base-content/70">Avoid: {line}</p>
+							{/each}
+						</div>
+					</ListRow>
 				{/each}
-			</ul>
+			</List>
 		</section>
 	{/if}
 </main>

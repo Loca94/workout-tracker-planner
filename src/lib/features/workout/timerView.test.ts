@@ -29,6 +29,7 @@ describe('timerView for an EMOM', () => {
 			kind: 'prep',
 			heading: 'Get ready',
 			clock: '00:10',
+			clockLabel: 'Time left',
 			current: undefined,
 			next: 'Two-hand swing ×15 · 24 kg',
 			segmentProgress: 0,
@@ -155,5 +156,25 @@ describe('timerView for an AMRAP', () => {
 describe('timerView for other modes', () => {
 	it('has no round list', () => {
 		expect(viewAt(emom, PREP_SEC + 1).roundItems).toBeUndefined();
+	});
+});
+
+describe('the clock in an AMRAP', () => {
+	const amrap = seedWorkouts[1];
+
+	it('counts down during the prep', () => {
+		const view = viewAt(amrap, 3);
+
+		expect(view.clock).toBe('00:07');
+		expect(view.clockLabel).toBe('Time left');
+	});
+
+	it('counts up once the work starts', () => {
+		expect(viewAt(amrap, PREP_SEC).clock).toBe('00:00');
+
+		const view = viewAt(amrap, PREP_SEC + 61.5);
+
+		expect(view.clock).toBe('01:01');
+		expect(view.clockLabel).toBe('Time elapsed');
 	});
 });

@@ -4,6 +4,7 @@
 	import { listExercises } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
 	import { deleteWorkout, duplicateWorkout, listWorkouts } from '#lib/storage/workoutRepo.ts';
+	import Alert from '#lib/ui/Alert.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
@@ -40,26 +41,28 @@
 	<h1 class="text-2xl font-bold">Workouts</h1>
 
 	{#if problems.length > 0}
-		<p role="alert" class="text-danger">Couldn't duplicate: {problems.join(' ')}</p>
+		<Alert>
+			Couldn't duplicate: {problems.join(' ')}
+		</Alert>
 	{/if}
 
 	{#if library.error}
-		<p class="text-danger">The workouts couldn't be loaded.</p>
+		<p class="text-error">The workouts couldn't be loaded.</p>
 	{:else if library.current === undefined}
-		<p class="text-muted">Loading…</p>
+		<p class="text-base-content/70">Loading…</p>
 	{:else if library.current.workouts.length === 0}
-		<p class="text-muted">No workouts yet.</p>
+		<p class="text-base-content/70">No workouts yet.</p>
 	{:else}
 		{@const exercises = library.current.exercises}
 		<ul aria-label="Workouts" class="space-y-3">
 			{#each library.current.workouts as workout (workout.id)}
 				<li>
-					<Card class="space-y-3">
+					<Card>
 						<div>
 							<p class="font-semibold">{workout.name}</p>
-							<p class="text-sm text-muted">{workoutSummary(workout, exercises)}</p>
+							<p class="text-sm text-base-content/70">{workoutSummary(workout, exercises)}</p>
 						</div>
-						<div class="flex flex-wrap gap-2">
+						{#snippet actions()}
 							<ButtonLink
 								href={resolve('/workout/[id]', { id: workout.id })}
 								aria-label="Play {workout.name}"
@@ -90,7 +93,7 @@
 							>
 								Delete
 							</Button>
-						</div>
+						{/snippet}
 					</Card>
 				</li>
 			{/each}

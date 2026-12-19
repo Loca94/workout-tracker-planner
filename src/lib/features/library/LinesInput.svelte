@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import Input from '#lib/ui/Input.svelte';
 
 	type Props = { label: string; itemLabel: string; lines: string[]; maxLength: number };
 
@@ -24,13 +25,13 @@
 	<p id={labelId} class="font-medium">{label}</p>
 	{#each lines as line, index (index)}
 		<div class="flex gap-2">
-			<input
-				bind:this={inputs[index]}
+			<Input
+				bind:element={inputs[index]}
 				value={line}
 				oninput={(event) => (lines[index] = event.currentTarget.value)}
 				aria-label="{itemLabel} {index + 1}"
 				maxlength={maxLength}
-				class="min-h-12 flex-1 rounded border border-muted/40 px-3"
+				class="min-w-0 flex-1"
 			/>
 			<Button
 				variant="secondary"

@@ -29,9 +29,9 @@
 	}
 
 	const kindColour: Record<SegmentKind, string> = {
-		prep: 'bg-prep',
-		work: 'bg-work',
-		rest: 'bg-rest'
+		prep: 'bg-warning',
+		work: 'bg-success',
+		rest: 'bg-info'
 	};
 
 	function describe(segment: Segment, enriched: EnrichedWorkout): string {
@@ -55,7 +55,7 @@
 
 	<label class="flex flex-col gap-1">
 		<span class="text-sm font-medium">Sample workout</span>
-		<select bind:value={workoutId} class="rounded border p-2">
+		<select bind:value={workoutId} class="select w-full">
 			{#each seedWorkouts as workout (workout.id)}
 				<option value={workout.id}>{workout.name} ({workout.mode})</option>
 			{/each}
@@ -63,7 +63,7 @@
 	</label>
 
 	{#if !inspection.ok}
-		<p class="rounded border border-danger p-3 whitespace-pre-line text-danger">
+		<p role="alert" class="alert alert-soft whitespace-pre-line alert-error">
 			{inspection.message}
 		</p>
 	{:else}
@@ -75,10 +75,10 @@
 		</p>
 
 		<div class="relative">
-			<div class="flex h-12 overflow-hidden rounded border">
+			<div class="flex h-12 overflow-hidden rounded-field border border-base-300">
 				{#each timeline.segments as segment, index (index)}
 					<div
-						class="{kindColour[segment.kind]} border-r border-surface last:border-r-0"
+						class="{kindColour[segment.kind]} border-r border-base-100 last:border-r-0"
 						style:width={percent(segment.endMs - segment.startMs, timeline)}
 						title="{describe(segment, enriched)} ({formatClock(segment.startMs)}–{formatClock(
 							segment.endMs
@@ -88,7 +88,7 @@
 			</div>
 			{#each timeline.alerts as alert, index (index)}
 				<div
-					class="absolute top-0 h-12 w-0.5 bg-ink"
+					class="absolute top-0 h-12 w-0.5 bg-base-content"
 					style:left={percent(alert.atMs, timeline)}
 					title="{alert.type} at {formatClock(alert.atMs)}"
 				></div>
@@ -97,26 +97,26 @@
 
 		<section>
 			<h2 class="mb-2 text-lg font-semibold">Segments</h2>
-			<table class="w-full text-left text-sm">
+			<table class="table table-sm">
 				<thead>
-					<tr class="border-b">
-						<th class="p-1">#</th>
-						<th class="p-1">Start</th>
-						<th class="p-1">End</th>
-						<th class="p-1">Kind</th>
-						<th class="p-1">Side</th>
-						<th class="p-1">Item</th>
+					<tr>
+						<th>#</th>
+						<th>Start</th>
+						<th>End</th>
+						<th>Kind</th>
+						<th>Side</th>
+						<th>Item</th>
 					</tr>
 				</thead>
 				<tbody class="tabular-nums">
 					{#each timeline.segments as segment, index (index)}
-						<tr class="border-b">
-							<td class="p-1">{index}</td>
-							<td class="p-1">{formatClock(segment.startMs)}</td>
-							<td class="p-1">{formatClock(segment.endMs)}</td>
-							<td class="p-1">{segment.kind}</td>
-							<td class="p-1">{segment.side ?? ''}</td>
-							<td class="p-1">{describe(segment, enriched)}</td>
+						<tr>
+							<td>{index}</td>
+							<td>{formatClock(segment.startMs)}</td>
+							<td>{formatClock(segment.endMs)}</td>
+							<td>{segment.kind}</td>
+							<td>{segment.side ?? ''}</td>
+							<td>{describe(segment, enriched)}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -126,22 +126,22 @@
 		<section>
 			<h2 class="mb-2 text-lg font-semibold">Alerts</h2>
 			{#if timeline.alerts.length === 0}
-				<p class="text-sm text-muted">No alerts yet.</p>
+				<p class="text-sm text-base-content/70">No alerts yet.</p>
 			{:else}
-				<table class="w-full text-left text-sm">
+				<table class="table table-sm">
 					<thead>
-						<tr class="border-b">
-							<th class="p-1">At</th>
-							<th class="p-1">Type</th>
-							<th class="p-1">Segment</th>
+						<tr>
+							<th>At</th>
+							<th>Type</th>
+							<th>Segment</th>
 						</tr>
 					</thead>
 					<tbody class="tabular-nums">
 						{#each timeline.alerts as alert, index (index)}
-							<tr class="border-b">
-								<td class="p-1">{formatClock(alert.atMs)}</td>
-								<td class="p-1">{alert.type}</td>
-								<td class="p-1">{alert.segmentIndex}</td>
+							<tr>
+								<td>{formatClock(alert.atMs)}</td>
+								<td>{alert.type}</td>
+								<td>{alert.segmentIndex}</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -149,9 +149,9 @@
 			{/if}
 		</section>
 
-		<details>
-			<summary class="cursor-pointer font-semibold">Raw JSON</summary>
-			<pre class="mt-2 overflow-x-auto rounded bg-surface-raised p-3 text-xs">{JSON.stringify(
+		<details class="collapse-arrow collapse bg-base-200">
+			<summary class="collapse-title font-semibold">Raw JSON</summary>
+			<pre class="collapse-content overflow-x-auto text-xs">{JSON.stringify(
 					timeline,
 					null,
 					2

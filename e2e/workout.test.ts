@@ -44,7 +44,7 @@ test('a Tabata numbers its work blocks and shows the next exercise during rest',
 	await expect(page.getByText('Work 1 / 8')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:19')).toBeVisible();
 	await expect(timer(page).getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
-	await expect(page.getByRole('main')).toHaveClass(/bg-work/);
+	await expect(page.getByRole('main')).toHaveClass(/bg-success/);
 
 	await page.clock.runFor(20_000);
 
@@ -53,7 +53,7 @@ test('a Tabata numbers its work blocks and shows the next exercise during rest',
 	await expect(timer(page).getByText('Up next')).toBeVisible();
 	await expect(timer(page).getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
 	await expect(page.getByText(/^Next:/)).toBeHidden();
-	await expect(page.getByRole('main')).toHaveClass(/bg-rest/);
+	await expect(page.getByRole('main')).toHaveClass(/bg-info/);
 
 	await page.clock.runFor(10_000);
 
@@ -172,6 +172,7 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	// Skipping the prep lands exactly on the start of the work, so the round durations are whole numbers.
 	await page.getByRole('button', { name: 'Skip forward' }).click();
 	await expect(page.getByText('Rounds 0')).toBeVisible();
+	await expect(page.getByLabel(/^Time elapsed: 00:0\d$/)).toBeVisible();
 	await expect(
 		page.getByRole('list', { name: 'Round exercises' }).getByRole('listitem')
 	).toHaveText([

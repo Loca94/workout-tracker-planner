@@ -12,6 +12,9 @@
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Chip from '#lib/ui/Chip.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import List from '#lib/ui/List.svelte';
+	import ListRow from '#lib/ui/ListRow.svelte';
 	import { isFiltering, matchesFilter, NO_FILTER, type ExerciseFilter } from './exerciseFilter';
 	import { filterFromParams, filterToParams } from './filterParams';
 
@@ -52,12 +55,12 @@
 		<ButtonLink href={resolve('/(app)/library/exercises/new')}>New exercise</ButtonLink>
 	</div>
 
-	<input
+	<Input
 		type="search"
 		bind:value={filter.query}
 		placeholder="Search exercises"
 		aria-label="Search exercises"
-		class="min-h-12 w-full rounded border border-surface-raised bg-surface px-4 focus-visible:outline-2 focus-visible:outline-accent"
+		class="w-full"
 	/>
 
 	<div role="group" aria-label="Category" class="flex flex-wrap gap-2">
@@ -83,25 +86,25 @@
 	</div>
 
 	{#if exercises.error}
-		<p class="text-danger">The exercises couldn't be loaded.</p>
+		<p class="text-error">The exercises couldn't be loaded.</p>
 	{:else if shown === undefined}
-		<p class="text-muted">Loading…</p>
+		<p class="text-base-content/70">Loading…</p>
 	{:else if shown.length === 0}
-		<p class="text-muted">No exercises match.</p>
+		<p class="text-base-content/70">No exercises match.</p>
 	{:else}
-		<ul aria-label="Exercises">
+		<List aria-label="Exercises">
 			{#each shown as exercise (exercise.id)}
-				<li class="border-b border-surface-raised">
+				<ListRow class="p-0">
 					<a
 						href={resolve('/(app)/library/exercises/[id]', { id: exercise.id })}
-						class="block py-3 focus-visible:outline-2 focus-visible:outline-accent"
+						class="col-span-full py-3"
 					>
 						<p class="font-semibold">{exercise.name}</p>
-						<p class="text-sm text-muted">{details(exercise)}</p>
+						<p class="text-sm text-base-content/70">{details(exercise)}</p>
 					</a>
-				</li>
+				</ListRow>
 			{/each}
-		</ul>
+		</List>
 	{/if}
 
 	{#if isFiltering(filter)}

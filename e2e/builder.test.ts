@@ -57,7 +57,7 @@ test('switching the mode starts from that mode’s defaults and keeps the exerci
 }) => {
 	await openBuilder(page, '20-minute AMRAP');
 
-	await page.getByRole('radiogroup', { name: 'Mode' }).getByText('EMOM').click();
+	await page.getByRole('radio', { name: 'EMOM' }).check();
 	await expect(page.getByText('10 × 01:00 = 10:00')).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Exercises' }).getByRole('listitem')).toHaveCount(5);
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -68,7 +68,7 @@ test('switching the mode starts from that mode’s defaults and keeps the exerci
 test('the schema refuses a hold that is longer than the EMOM interval', async ({ page }) => {
 	await openBuilder(page, 'Hip mobility flow');
 
-	await page.getByRole('radiogroup', { name: 'Mode' }).getByText('EMOM').click();
+	await page.getByRole('radio', { name: 'EMOM' }).check();
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page.getByRole('alert')).toContainText(

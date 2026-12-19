@@ -21,7 +21,7 @@
 </script>
 
 {#if loaded.error}
-	<p class="p-4 text-danger">The workout couldn't be loaded.</p>
+	<p class="p-4 text-error">The workout couldn't be loaded.</p>
 {:else if loaded.current?.workout === null}
 	<p class="p-4">This workout doesn't exist.</p>
 {:else if loaded.current?.workout}

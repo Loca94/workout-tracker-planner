@@ -3,6 +3,12 @@
 	import { musclesLabel } from '#lib/format/musclesLabel.ts';
 	import type { Muscles } from '#lib/model/muscles.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Field from '#lib/ui/Field.svelte';
+	import Fieldset from '#lib/ui/Fieldset.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import Radio from '#lib/ui/Radio.svelte';
+	import Textarea from '#lib/ui/Textarea.svelte';
 	import type { VariationDraft } from './exerciseDraft';
 	import LinesInput from './LinesInput.svelte';
 	import MuscleRoles from './MuscleRoles.svelte';
@@ -34,45 +40,25 @@
 	});
 </script>
 
-<fieldset class="space-y-4 rounded border border-muted/40 p-4">
-	<legend class="px-1 font-semibold">{variation.name || 'New variation'}</legend>
-
-	<label class="block space-y-1">
-		<span class="font-medium">Variation name</span>
-		<input
-			bind:this={nameInput}
+<Fieldset legend={variation.name || 'New variation'}>
+	<Field label="Variation name">
+		<Input
+			bind:element={nameInput}
 			bind:value={variation.name}
 			required
 			maxlength={60}
-			class="min-h-12 w-full rounded border border-muted/40 px-3"
+			class="w-full"
 		/>
-	</label>
+	</Field>
 
 	<div class="flex flex-wrap gap-x-6">
-		<label class="flex min-h-11 items-center gap-3">
-			<input
-				type="radio"
-				name={defaultGroupName}
-				value={variation.id}
-				bind:group={defaultId}
-				class="size-5"
-			/>
-			<span class="font-medium">Default</span>
-		</label>
-		<label class="flex min-h-11 items-center gap-3">
-			<input type="checkbox" bind:checked={variation.perSide} class="size-5" />
-			<span class="font-medium">Done on each side</span>
-		</label>
+		<Radio label="Default" name={defaultGroupName} value={variation.id} bind:group={defaultId} />
+		<Checkbox label="Done on each side" bind:checked={variation.perSide} />
 	</div>
 
-	<label class="block space-y-1">
-		<span class="font-medium">How to</span>
-		<textarea
-			bind:value={variation.howTo}
-			maxlength={500}
-			rows={2}
-			class="w-full rounded border border-muted/40 p-3"></textarea>
-	</label>
+	<Field label="How to">
+		<Textarea bind:value={variation.howTo} maxlength={500} rows={2} />
+	</Field>
 
 	<LinesInput label="Tips" itemLabel="Tip" maxLength={120} bind:lines={variation.tips} />
 	<LinesInput label="Avoid" itemLabel="Line" maxLength={120} bind:lines={variation.avoid} />
@@ -80,10 +66,10 @@
 	<div class="space-y-3">
 		<p class="font-medium">Extra muscles</p>
 		<MuscleRoles bind:roles={variation.addsMuscles} />
-		<p class="text-sm text-muted">Trains: {musclesLabel(trains)}</p>
+		<p class="text-sm text-base-content/70">Trains: {musclesLabel(trains)}</p>
 	</div>
 
 	{#if variation.id !== defaultId}
 		<Button variant="secondary" size="compact" onclick={onremove}>Remove variation</Button>
 	{/if}
-</fieldset>
+</Fieldset>

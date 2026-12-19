@@ -10,8 +10,12 @@
 	import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 	import type { Workout } from '#lib/model/workout.ts';
 	import { saveWorkout } from '#lib/storage/workoutRepo.ts';
+	import Alert from '#lib/ui/Alert.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Field from '#lib/ui/Field.svelte';
+	import Input from '#lib/ui/Input.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import { changeMode, draftFromWorkout, holdsOnly, workoutFromDraft } from './workoutDraft';
@@ -79,25 +83,19 @@
 		<h1 class="text-2xl font-bold">Edit {original.name}</h1>
 
 		{#if problems.length > 0}
-			<div role="alert" class="rounded border border-danger p-4 text-danger">
+			<Alert>
 				<p class="font-semibold">The workout couldn't be saved:</p>
 				<ul class="list-disc pl-5">
 					{#each problems as problem, index (index)}
 						<li>{problem}</li>
 					{/each}
 				</ul>
-			</div>
+			</Alert>
 		{/if}
 
-		<label class="block space-y-1">
-			<span class="font-medium">Name</span>
-			<input
-				bind:value={draft.name}
-				required
-				maxlength={60}
-				class="min-h-12 w-full rounded border border-muted/40 px-3"
-			/>
-		</label>
+		<Field label="Name">
+			<Input bind:value={draft.name} required maxlength={60} class="w-full" />
+		</Field>
 
 		<ToggleGroup
 			label="Mode"
@@ -117,7 +115,9 @@
 					step={5}
 				/>
 				<Stepper label="Intervals" bind:value={draft.emom.intervals} min={1} max={100} />
-				<p class="text-muted">{emomTotalLabel(draft.emom.intervals, draft.emom.intervalSec)}</p>
+				<p class="text-base-content/70">
+					{emomTotalLabel(draft.emom.intervals, draft.emom.intervalSec)}
+				</p>
 			{:else}
 				{#if !onlyHolds}
 					<Stepper
@@ -138,10 +138,7 @@
 				{#if !onlyHolds}
 					<Stepper label="Rounds" bind:value={draft.intervals.rounds} min={1} max={100} />
 				{/if}
-				<label class="flex min-h-11 items-center gap-3">
-					<input type="checkbox" bind:checked={draft.ownRestBetweenRounds} class="size-5" />
-					<span class="font-medium">Different rest between rounds</span>
-				</label>
+				<Checkbox label="Different rest between rounds" bind:checked={draft.ownRestBetweenRounds} />
 				{#if draft.ownRestBetweenRounds}
 					<Stepper
 						label="Rest between rounds (seconds)"
@@ -163,7 +160,7 @@
 					{/each}
 				</ol>
 			{:else}
-				<p class="text-danger">{enriched.problems.join(' ')}</p>
+				<p class="text-error">{enriched.problems.join(' ')}</p>
 			{/if}
 		</section>
 

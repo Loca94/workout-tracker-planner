@@ -22,6 +22,9 @@
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Kbd from '#lib/ui/Kbd.svelte';
+	import List from '#lib/ui/List.svelte';
+	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import { amrapSummary } from './amrapSummary';
@@ -123,10 +126,12 @@
 		{ keys: '?', does: 'This list' }
 	];
 
+	const outlineAgainstPhaseColour = 'ring-2 ring-current';
+
 	const background: Record<SegmentKind, string> = {
-		prep: 'bg-prep',
-		work: 'bg-work',
-		rest: 'bg-rest'
+		prep: 'bg-warning text-warning-content',
+		work: 'bg-success text-success-content',
+		rest: 'bg-info text-info-content'
 	};
 </script>
 
@@ -135,7 +140,7 @@
 <main
 	class={[
 		'flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh',
-		status === 'finished' ? 'bg-surface' : background[view.kind]
+		status === 'finished' ? 'bg-base-100' : background[view.kind]
 	]}
 >
 	<ProgressBar value={view.workoutProgress} label="Workout progress" size="thin" />
@@ -170,7 +175,7 @@
 	<Dialog bind:open={showingShortcuts} title="Keyboard shortcuts">
 		<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-left">
 			{#each shortcuts as shortcut (shortcut.keys)}
-				<dt><kbd class="font-semibold text-ink">{shortcut.keys}</kbd></dt>
+				<dt><Kbd>{shortcut.keys}</Kbd></dt>
 				<dd>{shortcut.does}</dd>
 			{/each}
 		</dl>
@@ -188,19 +193,19 @@
 			{/if}
 			<p class="text-xl">Total time <span class="font-semibold tabular-nums">{totalTime}</span></p>
 			{#if amrap && summary.roundDurations.length > 0}
-				<ol class="w-full max-w-sm" aria-label="Round durations">
+				<List ordered class="w-full max-w-sm" aria-label="Round durations">
 					{#each summary.roundDurations as row (row.round)}
-						<li class="flex justify-between gap-4 border-b border-surface-raised py-2 text-lg">
+						<ListRow class="px-0 py-2 text-lg">
 							<span>Round {row.round}</span>
-							<span class="tabular-nums">
+							<span class="text-right tabular-nums">
 								{#if row.note}
-									<span class="text-sm text-muted">{row.note}</span>
+									<span class="text-sm opacity-70">{row.note}</span>
 								{/if}
 								{row.time}
 							</span>
-						</li>
+						</ListRow>
 					{/each}
-				</ol>
+				</List>
 			{/if}
 			<ButtonLink href={resolve('/(app)')}>Back to home</ButtonLink>
 		</div>
@@ -215,7 +220,7 @@
 					{#if status === 'paused'}
 						<p class="text-xl font-semibold uppercase">Paused</p>
 					{/if}
-					<BigDigits text={view.clock} label="Time left" />
+					<BigDigits text={view.clock} label={view.clockLabel} />
 					{#if view.side}
 						<p class="text-4xl font-black tracking-wide uppercase">{view.side}</p>
 					{/if}
@@ -241,14 +246,15 @@
 					{/if}
 					{#if view.roundItems}
 						<!-- From lg up the list moves to the workout plan beside the timer. -->
-						<ol
+						<List
+							ordered
 							class="w-full max-w-sm text-left leading-snug lg:hidden"
 							aria-label="Round exercises"
 						>
 							{#each view.roundItems as item, index (index)}
-								<li class="border-b border-current/15 py-0.5">{item}</li>
+								<ListRow class="px-0 py-1">{item}</ListRow>
 							{/each}
-						</ol>
+						</List>
 					{/if}
 					{#if countingRounds}
 						<div class="flex flex-wrap items-baseline justify-center gap-x-4">
@@ -274,7 +280,11 @@
 
 					{#if status === 'idle'}
 						<div class="flex flex-col items-center gap-3">
-							<Button size="xl" class="w-full" onclick={() => session.start()}>Start</Button>
+							<Button
+								size="xl"
+								class={['w-full', outlineAgainstPhaseColour]}
+								onclick={() => session.start()}>Start</Button
+							>
 							<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
 						</div>
 					{:else}
@@ -282,7 +292,7 @@
 							{#if countingRounds}
 								<Button
 									size="xl"
-									class="min-h-[30dvh] w-full"
+									class={['min-h-[30dvh] w-full', outlineAgainstPhaseColour]}
 									disabled={status === 'paused'}
 									onclick={() => session.markRound()}
 								>
@@ -316,7 +326,7 @@
 								{#if status === 'paused'}
 									<Button
 										size="compact"
-										class="flex-2"
+										class={['flex-2', outlineAgainstPhaseColour]}
 										aria-label="Resume"
 										onclick={() => session.resume()}
 									>
@@ -326,7 +336,7 @@
 									<Button
 										variant={countingRounds ? 'secondary' : 'primary'}
 										size="compact"
-										class="flex-2"
+										class={['flex-2', !countingRounds && outlineAgainstPhaseColour]}
 										aria-label="Pause"
 										onclick={() => session.pause()}
 									>
@@ -365,7 +375,7 @@
 						</div>
 
 						{#if session.wakeLock.status === 'unsupported' || session.wakeLock.status === 'refused'}
-							<p class="text-sm text-muted">
+							<p class="text-sm opacity-70">
 								Keep your screen on: this browser can't keep it awake.
 							</p>
 						{/if}
@@ -390,36 +400,38 @@
 				{#if amrap}
 					<div>
 						<h2 class="mb-2 text-lg font-semibold">Each round</h2>
-						<ol aria-label="Round exercises">
+						<List ordered aria-label="Round exercises">
 							{#each view.roundItems ?? [] as item, index (index)}
-								<li class="border-b border-current/15 py-2 text-lg">{item}</li>
+								<ListRow class="px-0 py-2 text-lg">{item}</ListRow>
 							{/each}
-						</ol>
+						</List>
 					</div>
 					{#if summary.roundDurations.length > 0}
 						<div>
 							<h2 class="mb-2 text-lg font-semibold">Round durations</h2>
-							<ol aria-label="Round durations">
+							<List ordered aria-label="Round durations">
 								{#each summary.roundDurations as row (row.round)}
-									<li class="flex justify-between gap-4 border-b border-current/15 py-2 text-lg">
+									<ListRow class="px-0 py-2 text-lg">
 										<span>Round {row.round}</span>
-										<span class="tabular-nums">{row.time}</span>
-									</li>
+										<span class="text-right tabular-nums">{row.time}</span>
+									</ListRow>
 								{/each}
-							</ol>
+							</List>
 						</div>
 					{/if}
 				{:else}
-					<ol class="space-y-1">
+					<List ordered>
 						{#each rows as row, index (row.firstSegmentIndex)}
-							<li
+							<ListRow
 								{@attach index === focusIndex && revealRow}
 								aria-current={index === focusIndex && !focus?.upNext ? 'step' : undefined}
 								class={[
-									'flex items-baseline gap-3 rounded px-3 py-2 text-lg',
+									'items-baseline gap-3 px-3 py-2 text-lg',
 									index < focusIndex && 'opacity-50',
-									index === focusIndex && !focus?.upNext && 'bg-ink font-semibold text-surface',
-									index === focusIndex && focus?.upNext && 'ring-2 ring-ink'
+									index === focusIndex &&
+										!focus?.upNext &&
+										'bg-base-100 font-semibold text-base-content',
+									index === focusIndex && focus?.upNext && 'ring-2 ring-current'
 								]}
 							>
 								<span class="tabular-nums">{row.time}</span>
@@ -427,9 +439,9 @@
 								{#if index === focusIndex && focus?.upNext}
 									<span class="text-sm font-semibold uppercase">Up next</span>
 								{/if}
-							</li>
+							</ListRow>
 						{/each}
-					</ol>
+					</List>
 				{/if}
 			</aside>
 		</div>

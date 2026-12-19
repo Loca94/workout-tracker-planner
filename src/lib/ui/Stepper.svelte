@@ -121,7 +121,7 @@
 </script>
 
 <div role="group" aria-labelledby={labelId} class="flex flex-col gap-1">
-	<span id={labelId} class="text-sm font-medium text-muted">{label}</span>
+	<span id={labelId} class="text-sm font-medium opacity-70">{label}</span>
 	<div class="flex items-center gap-3">
 		<Button
 			variant="secondary"

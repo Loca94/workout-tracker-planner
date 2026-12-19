@@ -11,8 +11,13 @@
 		workoutsUsingExercise,
 		workoutsUsingVariation
 	} from '#lib/storage/exerciseRepo.ts';
+	import Alert from '#lib/ui/Alert.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import Field from '#lib/ui/Field.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import Textarea from '#lib/ui/Textarea.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import {
 		draftFromExercise,
@@ -132,56 +137,41 @@
 		<h1 class="text-2xl font-bold">{original ? `Edit ${original.name}` : 'New exercise'}</h1>
 
 		{#if problems.length > 0}
-			<div role="alert" class="rounded border border-danger p-4 text-danger">
+			<Alert>
 				<p class="font-semibold">The exercise couldn't be saved:</p>
 				<ul class="list-disc pl-5">
 					{#each problems as problem, index (index)}
 						<li>{problem}</li>
 					{/each}
 				</ul>
-			</div>
+			</Alert>
 		{/if}
 
-		<label class="block space-y-1">
-			<span class="font-medium">Name</span>
-			<input
-				bind:value={draft.name}
-				required
-				maxlength={60}
-				class="min-h-12 w-full rounded border border-muted/40 px-3"
-			/>
-		</label>
+		<Field label="Name">
+			<Input bind:value={draft.name} required maxlength={60} class="w-full" />
+		</Field>
 
 		<ToggleGroup label="Category" options={categoryOptions} bind:value={draft.category} />
 
-		<label class="block space-y-1">
-			<span class="font-medium">Default load (kg)</span>
-			<input
+		<Field label="Default load (kg)">
+			<Input
 				type="number"
 				bind:value={draft.defaultLoadKg}
 				min={0}
 				max={200}
 				step={0.5}
 				inputmode="decimal"
-				class="min-h-12 w-32 rounded border border-muted/40 px-3"
+				class="w-32"
 			/>
-		</label>
+		</Field>
 
 		{#if !original}
-			<label class="flex min-h-11 items-center gap-3">
-				<input type="checkbox" bind:checked={draft.perSide} class="size-5" />
-				<span class="font-medium">Done on each side</span>
-			</label>
+			<Checkbox label="Done on each side" bind:checked={draft.perSide} />
 		{/if}
 
-		<label class="block space-y-1">
-			<span class="font-medium">How to</span>
-			<textarea
-				bind:value={draft.howTo}
-				maxlength={500}
-				rows={3}
-				class="w-full rounded border border-muted/40 p-3"></textarea>
-		</label>
+		<Field label="How to">
+			<Textarea bind:value={draft.howTo} maxlength={500} rows={3} />
+		</Field>
 
 		<LinesInput label="Tips" itemLabel="Tip" maxLength={120} bind:lines={draft.tips} />
 		<LinesInput label="Avoid" itemLabel="Line" maxLength={120} bind:lines={draft.avoid} />

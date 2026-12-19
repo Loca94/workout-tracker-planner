@@ -20,7 +20,7 @@
 {#if !id}
 	<ExerciseForm {cameFrom} />
 {:else if exercise.error}
-	<p class="p-4 text-danger">The exercise couldn't be loaded.</p>
+	<p class="p-4 text-error">The exercise couldn't be loaded.</p>
 {:else if exercise.current === null}
 	<p class="p-4">This exercise doesn't exist.</p>
 {:else if exercise.current}
