@@ -21,6 +21,7 @@
 	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import AddExercisesSheet from './AddExercisesSheet.svelte';
 	import ExerciseRow from './ExerciseRow.svelte';
+	import MuscleBalancePanel from './MuscleBalancePanel.svelte';
 	import TimelinePreview from './TimelinePreview.svelte';
 	import { copyRow, countRowsByExercise, newRow } from './rowDraft';
 	import {
@@ -207,6 +208,10 @@
 			{/if}
 			<Button variant="secondary" onclick={() => (adding = true)}>Add exercises</Button>
 		</section>
+
+		{#if draft.rows.length > 0}
+			<MuscleBalancePanel rows={draft.rows} {exercises} />
+		{/if}
 
 		<div class="flex flex-wrap gap-3">
 			<Button type="submit" disabled={saving}>Save</Button>

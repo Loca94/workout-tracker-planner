@@ -299,6 +299,7 @@ test(
 		await expect(rows(page).nth(0).getByRole('group', { name: '1. Swing' })).toBeVisible();
 		await expect(rows(page).nth(1).getByRole('group', { name: '2. Halo' })).toBeVisible();
 		await expect(rows(page).nth(2).getByRole('group', { name: '3. Goblet squat' })).toBeVisible();
+		await expect(page.getByRole('region', { name: 'Muscle balance' })).toContainText('Full body');
 		const preview = page.getByRole('region', { name: 'Timeline preview' });
 		await expect(preview).toContainText('Total 10:00');
 		const faded = preview.locator('[data-faded]');
