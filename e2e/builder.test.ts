@@ -14,7 +14,7 @@ async function openEditor(page: Page, name: string): Promise<void> {
 
 // The list comes from the database, so its menus only show once the page has hydrated.
 async function openBuilder(page: Page, name: string): Promise<void> {
-	await page.goto('/');
+	await page.goto('/workouts');
 	await openEditor(page, name);
 	await expect(page.getByRole('heading', { level: 1, name: `Edit ${name}` })).toBeVisible();
 }
@@ -35,7 +35,7 @@ test('change the rounds of a workout; the card and the timer show it after a rel
 	await expect(stepper(page, 'Rounds').getByRole('status')).toHaveText('5');
 	await page.getByRole('button', { name: 'Save' }).click();
 
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/workouts');
 	await expect(card(page, 'Swing Tabata')).toContainText('Intervals · 02:20 · 1 exercise');
 
 	await page.reload();
@@ -88,7 +88,7 @@ test('a workout made only of holds has no work time, but has rounds', async ({ p
 	await expect(stepper(page, 'Work (seconds)')).toBeHidden();
 	await expect(stepper(page, 'Rounds').getByRole('status')).toHaveText('1');
 
-	await page.goto('/');
+	await page.goto('/workouts');
 	await openEditor(page, 'Swing Tabata');
 	await expect(stepper(page, 'Work (seconds)')).toBeVisible();
 	await expect(stepper(page, 'Rounds')).toBeVisible();
@@ -112,7 +112,7 @@ test('Cancel asks before throwing changes away, and leaves at once without any',
 }) => {
 	await openBuilder(page, 'Swing Tabata');
 	await page.getByRole('button', { name: 'Cancel' }).click();
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/workouts');
 
 	await openEditor(page, 'Swing Tabata');
 	await page.getByRole('button', { name: 'Increase Rounds' }).click();
@@ -125,7 +125,7 @@ test('Cancel asks before throwing changes away, and leaves at once without any',
 
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await dialog.getByRole('button', { name: 'Discard' }).click();
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/workouts');
 	await expect(card(page, 'Swing Tabata')).toContainText('Intervals · 03:50 · 1 exercise');
 });
 
@@ -158,7 +158,7 @@ test(
 		await row.getByRole('button', { name: 'Increase Reps' }).click();
 		await row.getByRole('button', { name: 'Increase Load (kg)' }).click();
 		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(page).toHaveURL('/');
+		await expect(page).toHaveURL('/workouts');
 
 		await openEditor(page, 'Swing Tabata');
 		await expect(row).toContainText('One-arm swing ×11 / side · 18 kg');
@@ -213,6 +213,7 @@ test('move, duplicate and remove rows; a workout without any can’t be saved', 
 
 // A finger on the phone, because only touch shows that the page doesn't scroll instead.
 async function drag(page: Page, handle: Locator, distance: number, touch: boolean): Promise<void> {
+	await handle.scrollIntoViewIfNeeded();
 	const box = (await handle.boundingBox())!;
 	const x = box.x + box.width / 2;
 	const y = box.y + box.height / 2;
@@ -246,7 +247,6 @@ test(
 		const handle = (number: number) =>
 			page.getByRole('button', { name: `Drag exercise ${number}` });
 		await openRow(rows(page).first());
-		await handle(1).scrollIntoViewIfNeeded();
 
 		await drag(page, handle(1), 300, hasTouch);
 		await expect(rows(page).nth(2).getByRole('group', { name: '3. Swing' })).toBeVisible();
@@ -265,7 +265,7 @@ test(
 );
 
 async function openNewWorkout(page: Page): Promise<void> {
-	await page.goto('/');
+	await page.goto('/workouts');
 	await expect(page.getByRole('link', { name: 'Play Swing Tabata' })).toBeVisible();
 	await page.getByRole('link', { name: 'New workout' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'New workout' })).toBeVisible();
@@ -317,7 +317,7 @@ test(
 		);
 
 		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(page).toHaveURL('/');
+		await expect(page).toHaveURL('/workouts');
 		await page.reload();
 		await expect(card(page, 'My complex')).toContainText('EMOM · 10:00 · 3 exercises');
 	}
@@ -370,7 +370,7 @@ test('a new workout without changes is left at once, and can’t be saved withou
 }) => {
 	await openNewWorkout(page);
 	await page.getByRole('button', { name: 'Cancel' }).click();
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/workouts');
 
 	await page.getByRole('link', { name: 'New workout' }).click();
 	await page.getByLabel('Name', { exact: true }).fill('Empty');

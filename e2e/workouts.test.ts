@@ -8,8 +8,8 @@ function names(page: Page): Locator {
 	return workouts(page).locator('p.font-semibold');
 }
 
-async function openHome(page: Page): Promise<void> {
-	await page.goto('/');
+async function openWorkouts(page: Page): Promise<void> {
+	await page.goto('/workouts');
 	await expect(workouts(page).first()).toBeVisible();
 }
 
@@ -18,8 +18,10 @@ async function chooseFromMenu(page: Page, workout: string, action: string): Prom
 	await page.getByRole('button', { name: `${action} ${workout}`, exact: true }).click();
 }
 
-test('Home lists the starter workouts A to Z with mode, duration and size', async ({ page }) => {
-	await openHome(page);
+test('Workouts lists the starter workouts A to Z with mode, duration and size', async ({
+	page
+}) => {
+	await openWorkouts(page);
 
 	await expect(names(page)).toHaveText([
 		'20-minute AMRAP',
@@ -31,7 +33,7 @@ test('Home lists the starter workouts A to Z with mode, duration and size', asyn
 });
 
 test('duplicate a workout; the copy is still there after a reload', async ({ page }) => {
-	await openHome(page);
+	await openWorkouts(page);
 
 	await chooseFromMenu(page, 'Swing Tabata', 'Duplicate');
 	await expect(names(page)).toContainText(['Swing Tabata', 'Swing Tabata (copy)']);
@@ -47,7 +49,7 @@ test('duplicate a workout; the copy is still there after a reload', async ({ pag
 test('delete asks first; Cancel keeps the workout, Delete removes it for good', async ({
 	page
 }) => {
-	await openHome(page);
+	await openWorkouts(page);
 	const dialog = page.getByRole('dialog', { name: 'Delete Swing Tabata?' });
 
 	await chooseFromMenu(page, 'Swing Tabata', 'Delete');

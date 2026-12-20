@@ -19,6 +19,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import {
 		draftFromExercise,
 		draftMuscles,
@@ -132,7 +133,7 @@
 	<title>{original ? `Edit ${original.name}` : 'New exercise'}</title>
 </svelte:head>
 
-<main class="mx-auto max-w-2xl p-4">
+<PageLayout width="narrow">
 	<form onsubmit={save} class="space-y-6">
 		<h1 class="text-2xl font-bold">{original ? `Edit ${original.name}` : 'New exercise'}</h1>
 
@@ -207,7 +208,7 @@
 			<Button variant="danger" onclick={askToDelete}>Delete exercise</Button>
 		{/if}
 	</form>
-</main>
+</PageLayout>
 
 <Dialog bind:open={guard.asking} title="Discard your changes?">
 	{#snippet actions()}

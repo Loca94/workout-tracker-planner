@@ -10,6 +10,7 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
 
 	let { id }: { id: string } = $props();
 
@@ -30,7 +31,7 @@
 	<title>{exercise.current?.name ?? 'Exercise'}</title>
 </svelte:head>
 
-<main class="mx-auto max-w-2xl space-y-6 p-4">
+<PageLayout width="narrow">
 	<a href={resolve('/(app)/library/exercises')} class="hover:underline">← Exercises</a>
 
 	{#if exercise.error}
@@ -120,4 +121,4 @@
 			</List>
 		</section>
 	{/if}
-</main>
+</PageLayout>

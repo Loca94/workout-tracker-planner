@@ -5,7 +5,7 @@ test('a picked theme survives a reload, and Auto goes back to the device’s', a
 	const dialog = page.getByRole('dialog', { name: 'Theme' });
 	// The list comes from the database, so once it shows the page also reacts to clicks.
 	const loaded = page.getByRole('link', { name: 'Play Swing Tabata' });
-	await page.goto('/');
+	await page.goto('/workouts');
 	await expect(loaded).toBeVisible();
 
 	await page.getByRole('button', { name: 'Theme' }).click();

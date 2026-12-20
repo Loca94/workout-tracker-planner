@@ -1,16 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-test('home page lists the starter workouts', async ({ page }) => {
+test('home shows training for the week or month, and starts a workout', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 
 	const response = await page.goto('/');
 
 	expect(response?.ok()).toBe(true);
-	await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Play Swing, squat, halo EMOM' })).toHaveAttribute(
+	const training = page.getByRole('region', { name: 'Training' });
+	await expect(training).toContainText('this week.');
+	await page.getByRole('radio', { name: 'Month' }).check();
+	await expect(training).toContainText('this month.');
+
+	await expect(page.getByRole('link', { name: 'Play Swing Tabata' })).toHaveAttribute(
 		'href',
-		'/workout/sample-emom'
+		'/workout/sample-tabata'
 	);
 	expect(errors).toEqual([]);
 });

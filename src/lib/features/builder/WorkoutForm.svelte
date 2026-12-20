@@ -18,6 +18,7 @@
 	import SortableList from '#lib/ui/SortableList.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import AddExercisesSheet from './AddExercisesSheet.svelte';
 	import ExerciseRow from './ExerciseRow.svelte';
 	import TimelinePreview from './TimelinePreview.svelte';
@@ -74,12 +75,12 @@
 
 	const guard = new LeaveGuard(() => JSON.stringify(draft) !== initialDraft);
 
-	const homePath = resolve('/(app)');
+	const listPath = resolve('/(app)/workouts');
 
 	// Going back, rather than forward, keeps the history clean.
 	function goBack(): void {
-		if (cameFrom === homePath) history.back();
-		else void goto(homePath, { replace: true });
+		if (cameFrom === listPath) history.back();
+		else void goto(listPath, { replace: true });
 	}
 
 	const modeOptions = (['amrap', 'emom', 'intervals'] as const).map((mode) => ({
@@ -107,7 +108,7 @@
 	<title>{title}</title>
 </svelte:head>
 
-<main class="mx-auto max-w-2xl p-4">
+<PageLayout width="narrow">
 	<form onsubmit={save} class="space-y-6">
 		<h1 class="text-2xl font-bold">{title}</h1>
 
@@ -212,7 +213,7 @@
 			<Button variant="secondary" onclick={() => guard.leaveWith(goBack)}>Cancel</Button>
 		</div>
 	</form>
-</main>
+</PageLayout>
 
 {#if adding}
 	<AddExercisesSheet
