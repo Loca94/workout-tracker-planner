@@ -4,6 +4,7 @@ import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 import { workoutSchema, type Workout } from '#lib/model/workout.ts';
 import { db } from './db';
 import { byName } from './byName';
+import { askToKeepStorage } from './persistentStorage';
 import { OK, refused, schemaProblems, type WriteResult } from './writeResult';
 
 export async function listWorkouts(): Promise<Workout[]> {
@@ -22,7 +23,7 @@ export async function saveWorkout(workout: Workout): Promise<WriteResult> {
 	const saved = parsed.data;
 	const exerciseIds = [...new Set(saved.items.map((item) => item.exerciseId))];
 
-	return db.transaction('rw', db.exercises, db.workouts, async () => {
+	const result = await db.transaction('rw', db.exercises, db.workouts, async () => {
 		const found = await db.exercises.bulkGet(exerciseIds);
 		const exercises = found.filter((exercise): exercise is Exercise => exercise !== undefined);
 		const enriched = enrichWorkout(saved, exercises);
@@ -32,6 +33,9 @@ export async function saveWorkout(workout: Workout): Promise<WriteResult> {
 		await db.workouts.put(saved);
 		return OK;
 	});
+
+	if (result.ok) askToKeepStorage();
+	return result;
 }
 
 export async function duplicateWorkout(id: string): Promise<WriteResult> {

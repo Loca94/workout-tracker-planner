@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Exercise } from '#lib/model/exercise.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
 import { seedWorkouts } from '#lib/model/seed/workouts.ts';
@@ -33,6 +33,16 @@ describe('saveExercise', () => {
 	it('saves an exercise that can be read back', async () => {
 		expect(await saveExercise(clean)).toEqual({ ok: true });
 		expect(await getExercise('clean')).toEqual(clean);
+	});
+
+	it('asks the browser to keep the storage after a save', async () => {
+		const persist = vi.fn(async () => true);
+		vi.stubGlobal('navigator', { storage: { persist } });
+
+		await saveExercise(clean);
+		vi.unstubAllGlobals();
+
+		expect(persist).toHaveBeenCalledOnce();
 	});
 
 	it('stores the trimmed values', async () => {

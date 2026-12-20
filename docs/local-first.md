@@ -8,7 +8,7 @@ Your exercises, your workouts and the workout in progress are stored in the brow
 - **No waiting on a network.** A save is a local write, so there is no request that can be slow or fail halfway through a workout.
 - **Nothing to sign up for.** The app is ready on the first visit, with starter exercises and workouts.
 
-The other side of it: the data lives in one browser on one device. There is no backup and no sync, so clearing the site's data removes it. The browser can also remove it on its own, when the device runs short of space or, in Safari, when the site hasn't been visited for a while. The app's pages still come from the web server, so opening or reloading it needs a connection.
+The other side of it: the data lives in one browser on one device. There is no backup and no sync, so clearing the site's data removes it. The browser can also remove it on its own, when the device runs short of space or, in Safari, when the site hasn't been visited for a while. After your first save the app asks the browser to keep the storage (`navigator.storage.persist()`). The browser may say no, and Safari doesn't document that a yes covers the unvisited-site rule. The app's pages still come from the web server, so opening or reloading it needs a connection.
 
 ## Dexie
 

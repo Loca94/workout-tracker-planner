@@ -2,6 +2,7 @@ import { exerciseSchema, findVariation, type Exercise } from '#lib/model/exercis
 import type { WorkoutItem } from '#lib/model/workout.ts';
 import { db } from './db';
 import { byName } from './byName';
+import { askToKeepStorage } from './persistentStorage';
 import { OK, refused, schemaProblems, type WriteResult } from './writeResult';
 
 export async function listExercises(): Promise<Exercise[]> {
@@ -20,7 +21,7 @@ export async function saveExercise(exercise: Exercise): Promise<WriteResult> {
 	const saved = parsed.data;
 	const variationIds = new Set(saved.variations.map((variation) => variation.id));
 
-	return db.transaction('rw', db.exercises, db.workouts, async () => {
+	const result = await db.transaction('rw', db.exercises, db.workouts, async () => {
 		const stored = await db.exercises.get(saved.id);
 		const workouts = (await db.workouts.toArray()).sort(byName);
 		const problems: string[] = [];
@@ -41,6 +42,9 @@ export async function saveExercise(exercise: Exercise): Promise<WriteResult> {
 		await db.exercises.put(saved);
 		return OK;
 	});
+
+	if (result.ok) askToKeepStorage();
+	return result;
 }
 
 export async function deleteExercise(id: string): Promise<WriteResult> {
