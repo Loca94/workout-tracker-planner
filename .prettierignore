@@ -11,3 +11,6 @@ bun.lockb
 # Installed agent skills
 /.claude/skills/
 /skills-lock.json
+
+# Generated architecture map
+/docs/architecture/

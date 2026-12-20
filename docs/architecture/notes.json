@@ -1,0 +1,39 @@
+{
+ "areas": {
+  "routes": "One thin page per URL. It reads the URL, loads what it needs and renders a screen from features.",
+  "features": "Small state helpers shared by several screens.",
+  "features/builder": "The screen where you create and edit a workout.",
+  "features/home": "What the home page shows: quick start, resume card and training overview.",
+  "features/library": "The exercise and workout lists, and the exercise editor.",
+  "features/timeline": "The bar that draws a workout's timeline.",
+  "features/workout": "The screen you use while training: the timer, its state and its keyboard shortcuts.",
+  "engine": "How a workout is timed and played: builds the timeline, tracks the position and plays the alerts.",
+  "format": "Turns values into the text shown on screen, such as times and exercise labels.",
+  "model": "What things are (exercise, workout, session) and the rules they follow. Depends on nothing else.",
+  "storage": "Saves and reads data on this device (IndexedDB through Dexie).",
+  "ui": "Generic controls such as buttons and dialogs. They know nothing about workouts.",
+  "lib": "The entry point of the #lib import alias. It is empty.",
+  "root": "Declares the environment variables the app reads."
+ },
+ "files": {
+  "src/lib/engine/timeline.ts": "The shared shapes: a timeline is a list of segments (prep, work, rest) plus the alerts. Also finds the segment at a given time.",
+  "src/lib/engine/buildTimeline.ts": "Turns a workout into a timeline, using the builder that matches its mode (AMRAP, EMOM or intervals).",
+  "src/lib/engine/amrapSegments.ts": "AMRAP: one long work segment.",
+  "src/lib/engine/emomSegments.ts": "EMOM: one segment per interval, cycling through the exercises.",
+  "src/lib/engine/intervalSegments.ts": "Intervals: work and rest blocks, repeated for each round.",
+  "src/lib/engine/holdSegments.ts": "Segments for a timed hold, split into left and right when it is done per side.",
+  "src/lib/engine/playback.ts": "Start, pause, skip and finish as pure functions, and where you are at a given moment.",
+  "src/lib/engine/rounds.ts": "Records AMRAP round marks and computes round durations.",
+  "src/lib/engine/alerts.ts": "Decides which sounds happen at which moment of the timeline.",
+  "src/lib/engine/alertScheduler.ts": "Queues the next alerts on the audio clock while the workout runs.",
+  "src/lib/engine/alertSound.ts": "Makes the beeps with Web Audio, including the unlock iOS needs.",
+  "src/lib/features/workout/Timer.svelte": "The workout screen: digits, buttons, plan list and summary.",
+  "src/lib/features/workout/session.svelte.ts": "The state of a running workout. Ties playback, sounds, wake lock and saving together.",
+  "src/lib/features/workout/timerView.ts": "Computes what the screen shows right now: heading, clock, current and next exercise.",
+  "src/lib/features/workout/planRows.ts": "The list of exercises with their start times, and which row is current.",
+  "src/lib/features/workout/amrapSummary.ts": "The result shown after an AMRAP, with the fastest and slowest rounds.",
+  "src/lib/features/workout/shortcutAction.ts": "Maps a key press to an action, depending on the workout's status.",
+  "src/lib/features/workout/fullscreen.svelte.ts": "Turns full screen on and off.",
+  "src/lib/features/workout/screenWakeLock.svelte.ts": "Keeps the screen on during a workout."
+ }
+}
