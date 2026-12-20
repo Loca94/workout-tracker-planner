@@ -1,3 +1,4 @@
+import { completedIntervals } from '#lib/engine/completedIntervals.ts';
 import { activeMs, playbackPosition } from '#lib/engine/playback.ts';
 import { roundDurations } from '#lib/engine/rounds.ts';
 import { workStartMs, type Timeline } from '#lib/engine/timeline.ts';
@@ -33,11 +34,4 @@ export function finishedSession(id: string, finished: FinishedWorkout): Session 
 					}
 				: { kind: 'intervals', completedIntervals: completedIntervals(timeline, elapsedMs) }
 	};
-}
-
-// A hold on each side is one interval, done when its right side is. Skipped ones count.
-export function completedIntervals(timeline: Timeline, elapsedMs: number): number {
-	return timeline.segments.filter(
-		(segment) => segment.kind === 'work' && segment.side !== 'L' && segment.endMs <= elapsedMs
-	).length;
 }

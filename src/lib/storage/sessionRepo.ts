@@ -3,6 +3,10 @@ import { db } from './db';
 import { askToKeepStorage } from './persistentStorage';
 import { OK, schemaProblems, type WriteResult } from './writeResult';
 
+export function listSessions(): Promise<Session[]> {
+	return db.sessions.toArray();
+}
+
 export async function saveSession(session: Session): Promise<WriteResult> {
 	const parsed = sessionSchema.safeParse(session);
 

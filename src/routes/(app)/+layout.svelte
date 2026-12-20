@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import NavBar from '#lib/ui/NavBar.svelte';
 	import ThemeDialog from '#lib/ui/ThemeDialog.svelte';
-	import { BookOpen, Dumbbell, House, Palette } from '@lucide/svelte';
+	import { BookOpen, Dumbbell, History, House, Palette } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -11,7 +11,8 @@
 	const navItems = [
 		{ href: resolve('/(app)'), label: 'Home', icon: House },
 		{ href: resolve('/(app)/workouts'), label: 'Workouts', icon: Dumbbell },
-		{ href: resolve('/(app)/library/exercises'), label: 'Exercises', icon: BookOpen }
+		{ href: resolve('/(app)/library/exercises'), label: 'Exercises', icon: BookOpen },
+		{ href: resolve('/(app)/history'), label: 'History', icon: History }
 	];
 
 	let pickingTheme = $state(false);

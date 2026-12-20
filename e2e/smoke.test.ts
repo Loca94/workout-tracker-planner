@@ -35,6 +35,9 @@ test(
 		if (testInfo.project.name === 'mobile') {
 			expect(box.y + box.height).toBeCloseTo(viewport.height, 0);
 			expect(box.width).toBeCloseTo(viewport.width, 0);
+			// The narrowest common phone: the last item must not be pushed off the side.
+			await page.setViewportSize({ width: 320, height: viewport.height });
+			await expect(nav.getByRole('button', { name: 'Theme' })).toBeInViewport({ ratio: 1 });
 		} else {
 			expect(box.x).toBe(0);
 			expect(box.height).toBeCloseTo(viewport.height, 0);

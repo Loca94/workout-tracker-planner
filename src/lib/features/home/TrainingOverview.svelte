@@ -7,12 +7,11 @@
 	} from '#lib/format/dateLabel.ts';
 	import { minutesLabel } from '#lib/format/minutesLabel.ts';
 	import { sessionCountLabel } from '#lib/format/sessionCountLabel.ts';
+	import { dayKey, DAYS_PER_WEEK } from '#lib/model/calendar.ts';
 	import Heatmap, { type HeatmapCell } from '#lib/ui/Heatmap.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import { sampleSessions } from './sampleSessions';
 	import {
-		DAYS_PER_WEEK,
-		dayKey,
 		graphDates,
 		graphWeeks,
 		inRange,

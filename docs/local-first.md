@@ -95,6 +95,8 @@ The record is removed once a finished workout is in the history, when you discar
 
 A workout is saved to `sessions` as soon as it ends, so closing the app straight away doesn't lose it. It is `completed` when the timer ran to the end, and `abandoned` when you stopped it with End. Leaving the workout page saves nothing.
 
-The finished screen then edits that saved record: the extra reps of an AMRAP, how hard it felt (1 to 5), notes and the loads you actually used. Every change is written at once, so there is no Save button, and **Delete session** removes the record. A corrected load changes the history only, not the workout. No screen lists past sessions yet.
+The finished screen then edits that saved record: the extra reps of an AMRAP, how hard it felt (1 to 5), notes and the loads you actually used. Every change is written at once, so there is no Save button, and **Delete session** removes the record. A corrected load changes the history only, not the workout.
+
+**History** lists the sessions by week, newest first, with each week's number of sessions and minutes. A week starts on Monday, and a session belongs to the day it started.
 
 A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.

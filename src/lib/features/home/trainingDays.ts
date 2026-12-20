@@ -1,26 +1,10 @@
+import { addDays, dayKey, DAYS_PER_WEEK, weekStart } from '#lib/model/calendar.ts';
+
 export type DaySession = { date: Date; workoutName: string; minutes: number };
 
 export type Range = 'week' | 'month';
 
 export type Totals = { sessions: number; minutes: number };
-
-export const DAYS_PER_WEEK = 7;
-
-export function dayKey(date: Date): string {
-	const month = String(date.getMonth() + 1).padStart(2, '0');
-	const day = String(date.getDate()).padStart(2, '0');
-	return `${date.getFullYear()}-${month}-${day}`;
-}
-
-export function addDays(date: Date, days: number): Date {
-	return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-// Weeks start on Monday.
-export function weekStart(date: Date): Date {
-	const daysSinceMonday = (date.getDay() + 6) % DAYS_PER_WEEK;
-	return addDays(date, -daysSinceMonday);
-}
 
 // Every day of the last `weeks` weeks, from a Monday to the Sunday of the current week.
 export function graphDates(today: Date, weeks: number): Date[] {

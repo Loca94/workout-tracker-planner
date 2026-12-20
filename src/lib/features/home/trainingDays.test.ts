@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey, graphDates, rangeTotals, type DaySession } from './trainingDays';
+import { dayKey } from '#lib/model/calendar.ts';
+import { graphDates, rangeTotals, type DaySession } from './trainingDays';
 
 function session(month: number, day: number): DaySession {
 	return { date: new Date(2026, month - 1, day), workoutName: 'Swing Tabata', minutes: 10 };

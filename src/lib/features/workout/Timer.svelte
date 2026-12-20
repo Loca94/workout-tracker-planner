@@ -14,6 +14,7 @@
 		Volume2,
 		VolumeOff
 	} from '@lucide/svelte';
+	import { completedIntervals } from '#lib/engine/completedIntervals.ts';
 	import { activeMs } from '#lib/engine/playback.ts';
 	import { workStartMs, type SegmentKind, type Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
@@ -30,7 +31,6 @@
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import { amrapSummary } from './amrapSummary';
-	import { completedIntervals } from './finishedSession';
 	import FinishScreen from './FinishScreen.svelte';
 	import { Fullscreen } from './fullscreen.svelte';
 	import { planFocus, planRows } from './planRows';

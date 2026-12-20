@@ -1,4 +1,5 @@
-import { addDays, type DaySession } from './trainingDays';
+import { addDays } from '#lib/model/calendar.ts';
+import type { DaySession } from './trainingDays';
 
 // Made-up history for the prototype, until finished workouts are saved.
 const SAMPLE_WORKOUTS = [

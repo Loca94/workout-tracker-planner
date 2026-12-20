@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-/** Read straight from the database: no screen lists the sessions yet. */
+/** Read straight from the database: History doesn't show every saved field. */
 export function savedSessions(page: Page): Promise<unknown[]> {
 	return page.evaluate(
 		() =>

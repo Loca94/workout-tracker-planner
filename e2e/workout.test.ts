@@ -163,7 +163,9 @@ test('skip forward and back move between minutes', async ({ page }) => {
 		.toMatchObject([{ status: 'completed', result: { completedIntervals: 9 } }]);
 });
 
-test('ending asks for confirmation, then shows the total time', async ({ page }) => {
+test('ending asks for confirmation, shows the total time and adds it to History', async ({
+	page
+}) => {
 	await openWorkout(page, 'sample-emom');
 	await startWorkout(page);
 	await page.clock.runFor(20_000);
@@ -179,7 +181,16 @@ test('ending asks for confirmation, then shows the total time', async ({ page })
 
 	await expect(page.getByText('Done', { exact: true })).toBeVisible();
 	await expect(page.getByText('Total time 00:30')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
+
+	// Navigating waits on timers, which the frozen clock would hold back.
+	await page.clock.resume();
+	await page.getByRole('link', { name: 'Back to home' }).click();
+	await page.getByRole('link', { name: 'History' }).click();
+
+	const session = page.getByRole('region', { name: 'This week' }).getByRole('listitem');
+	await expect(session).toContainText('Swing, squat, halo EMOM');
+	await expect(session).toContainText('00:30 · 0 of 9 intervals');
+	await expect(session).toContainText('Ended early');
 });
 
 test('an AMRAP counts rounds with their durations, and undo removes the last one', async ({
