@@ -252,6 +252,8 @@ test(
 		await expect(rows(page).nth(2).getByRole('group', { name: '3. Swing' })).toBeVisible();
 		await expect(rows(page).nth(2).getByLabel('Variation')).toBeHidden();
 
+		// Centred, because scrollIntoViewIfNeeded leaves a handle hidden behind the navigation.
+		await handle(3).evaluate((button) => button.scrollIntoView({ block: 'center' }));
 		const rowHeight = (await rows(page).nth(1).boundingBox())!.height;
 		await drag(page, handle(3), -rowHeight, hasTouch);
 		await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();
@@ -297,8 +299,18 @@ test(
 		await expect(rows(page).nth(0).getByRole('group', { name: '1. Swing' })).toBeVisible();
 		await expect(rows(page).nth(1).getByRole('group', { name: '2. Halo' })).toBeVisible();
 		await expect(rows(page).nth(2).getByRole('group', { name: '3. Goblet squat' })).toBeVisible();
+		const preview = page.getByRole('region', { name: 'Timeline preview' });
+		await expect(preview).toContainText('Total 10:00');
+		const faded = preview.locator('[data-faded]');
+		await expect(faded).toHaveCount(0);
+
 		const swing = rows(page).first();
 		await openRow(swing);
+		// Swing has 4 of the 10 minutes, the other two exercises 3 each.
+		await expect(faded).toHaveCount(6);
+		await page.getByRole('button', { name: 'Increase Intervals' }).click();
+		await expect(preview).toContainText('Total 11:00');
+		await page.getByRole('button', { name: 'Decrease Intervals' }).click();
 		await expect(swing.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('10');
 		await expect(swing.getByRole('group', { name: 'Load (kg)' }).getByRole('status')).toHaveText(
 			'24'

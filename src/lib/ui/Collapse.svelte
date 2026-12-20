@@ -8,16 +8,18 @@
 		/** Opening one closes the others of the same group. */
 		group: string;
 		titleClass?: string;
+		ontoggle?: (open: boolean) => void;
 		children: Snippet;
 	};
 
-	let { title, summary, group, titleClass, children }: Props = $props();
+	let { title, summary, group, titleClass, ontoggle, children }: Props = $props();
 </script>
 
 <details
 	name={group}
 	aria-label={title}
 	class="collapse-arrow collapse border border-base-300 bg-base-100"
+	ontoggle={(event) => ontoggle?.(event.currentTarget.open)}
 >
 	<summary class={['collapse-title', titleClass]}>
 		<span class="block font-semibold">{title}</span>

@@ -19,6 +19,7 @@
 		onmove: (offset: -1 | 1) => void;
 		onduplicate: () => void;
 		onremove: () => void;
+		ontoggle: (open: boolean) => void;
 	};
 
 	let {
@@ -28,7 +29,8 @@
 		exercise,
 		onmove,
 		onduplicate,
-		onremove
+		onremove,
+		ontoggle
 	}: Props = $props();
 
 	const variationOptions = $derived(
@@ -59,7 +61,7 @@
 	}
 </script>
 
-<Collapse title="{rowNumber}. {name}" {summary} group="exercise-rows" titleClass="ps-14">
+<Collapse title="{rowNumber}. {name}" {summary} group="exercise-rows" titleClass="ps-14" {ontoggle}>
 	<Field label="Variation">
 		<Select
 			options={variationOptions}

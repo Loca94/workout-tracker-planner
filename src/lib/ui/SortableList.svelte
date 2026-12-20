@@ -15,8 +15,8 @@
 
 	let { items, label, handleLabel, onmove, row }: Props = $props();
 
-	// The bottom zone is taller because on a phone the navigation covers part of it.
-	const TOP_EDGE_PX = 80;
+	// Part of each zone can be covered: a pinned bar at the top, the phone's navigation at the bottom.
+	const TOP_EDGE_PX = 128;
 	const BOTTOM_EDGE_PX = 144;
 	const SCROLL_PX = 8;
 

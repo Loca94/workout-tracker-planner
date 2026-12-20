@@ -20,6 +20,7 @@
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import AddExercisesSheet from './AddExercisesSheet.svelte';
 	import ExerciseRow from './ExerciseRow.svelte';
+	import TimelinePreview from './TimelinePreview.svelte';
 	import { copyRow, countRowsByExercise, newRow } from './rowDraft';
 	import {
 		changeMode,
@@ -49,6 +50,12 @@
 	const exercisesById = $derived(new Map(exercises.map((exercise) => [exercise.id, exercise])));
 
 	let adding = $state(false);
+	let openRowKey: string | undefined = $state();
+
+	function trackOpenRow(key: string, open: boolean): void {
+		if (open) openRowKey = key;
+		else if (openRowKey === key) openRowKey = undefined;
+	}
 
 	function addRows(picked: Exercise[]): void {
 		draft.rows.push(...picked.map(newRow));
@@ -171,6 +178,8 @@
 			{/if}
 		</section>
 
+		<TimelinePreview {draft} {exercises} {openRowKey} />
+
 		<section class="space-y-2">
 			<h2 class="text-lg font-semibold">Exercises</h2>
 			<SortableList
@@ -188,6 +197,7 @@
 						onmove={(offset) => moveItem(draft.rows, index, index + offset)}
 						onduplicate={() => duplicate(index)}
 						onremove={() => remove(index)}
+						ontoggle={(open) => trackOpenRow(item.key, open)}
 					/>
 				{/snippet}
 			</SortableList>

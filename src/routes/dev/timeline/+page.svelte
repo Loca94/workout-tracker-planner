@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { buildTimeline } from '#lib/engine/buildTimeline.ts';
-	import type { Segment, SegmentKind, Timeline } from '#lib/engine/timeline.ts';
+	import type { Segment, Timeline } from '#lib/engine/timeline.ts';
+	import TimelineBar from '#lib/features/timeline/TimelineBar.svelte';
 	import { formatClock } from '#lib/format/clock.ts';
 	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { enrichWorkout, type EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
@@ -27,12 +28,6 @@
 			return { ok: false, message: problem instanceof Error ? problem.message : String(problem) };
 		}
 	}
-
-	const kindColour: Record<SegmentKind, string> = {
-		prep: 'bg-warning',
-		work: 'bg-success',
-		rest: 'bg-info'
-	};
 
 	function describe(segment: Segment, enriched: EnrichedWorkout): string {
 		if (segment.kind === 'prep') return 'Get ready';
@@ -75,17 +70,12 @@
 		</p>
 
 		<div class="relative">
-			<div class="flex h-12 overflow-hidden rounded-field border border-base-300">
-				{#each timeline.segments as segment, index (index)}
-					<div
-						class="{kindColour[segment.kind]} border-r border-base-100 last:border-r-0"
-						style:width={percent(segment.endMs - segment.startMs, timeline)}
-						title="{describe(segment, enriched)} ({formatClock(segment.startMs)}–{formatClock(
-							segment.endMs
-						)})"
-					></div>
-				{/each}
-			</div>
+			<TimelineBar
+				{timeline}
+				class="h-12"
+				blockTitle={(segment) =>
+					`${describe(segment, enriched)} (${formatClock(segment.startMs)}–${formatClock(segment.endMs)})`}
+			/>
 			{#each timeline.alerts as alert, index (index)}
 				<div
 					class="absolute top-0 h-12 w-0.5 bg-base-content"
