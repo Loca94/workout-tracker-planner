@@ -24,8 +24,7 @@ describe('finishedSession', () => {
 		const session = finishedSession('s', {
 			...seeded('sample-amrap'),
 			playback: finish(resumed, 210_000),
-			roundMarksMs: [70_000, 130_000],
-			extraReps: 0
+			roundMarksMs: [70_000, 130_000]
 		});
 
 		expect(sessionSchema.parse(session)).toMatchObject({
@@ -48,8 +47,7 @@ describe('finishedSession', () => {
 			finishedSession('s', {
 				...mobility,
 				playback: finish(running, ms),
-				roundMarksMs: [],
-				extraReps: 0
+				roundMarksMs: []
 			});
 
 		// 10 s prep, then 60 s per side and 45 s per side.

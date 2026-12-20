@@ -234,7 +234,7 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	await expect(page.getByText('Rounds 1')).toBeVisible();
 });
 
-test('the AMRAP summary shows rounds plus extra reps and every round duration', async ({
+test('the AMRAP summary shows the rounds, and your changes update the saved session', async ({
 	page
 }) => {
 	await openWorkout(page, 'sample-amrap');
@@ -262,6 +262,31 @@ test('the AMRAP summary shows rounds plus extra reps and every round duration', 
 		/Round 2\s*fastest\s*00:30/,
 		/Round 3\s*00:45/
 	]);
+
+	await page.getByRole('button', { name: '4', exact: true }).click();
+	await page.getByRole('textbox', { name: 'Notes' }).fill('Grip gave out');
+	await page.getByText('Change loads').click();
+	await page.getByRole('button', { name: 'Increase Goblet squat (kg)' }).click();
+	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await expect
+		.poll(() => savedSessions(page))
+		.toMatchObject([
+			{
+				rpe: 4,
+				notes: 'Grip gave out',
+				result: { extraReps: 2 },
+				played: {
+					items: expect.arrayContaining([
+						expect.objectContaining({ variationName: 'Goblet squat', loadKg: 18 })
+					])
+				}
+			}
+		]);
+
+	await page.getByRole('button', { name: 'Delete session' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+	await expect.poll(() => savedSessions(page)).toEqual([]);
+	await expect(page).toHaveURL('/');
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({

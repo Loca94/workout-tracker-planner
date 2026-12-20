@@ -10,11 +10,10 @@ export type FinishedWorkout = {
 	timeline: Timeline;
 	playback: PlaybackState;
 	roundMarksMs: number[];
-	extraReps: number;
 };
 
 export function finishedSession(id: string, finished: FinishedWorkout): Session {
-	const { enriched, timeline, playback, roundMarksMs, extraReps } = finished;
+	const { enriched, timeline, playback, roundMarksMs } = finished;
 	const endedAt = playback.finishedAt!;
 	const { elapsedMs } = playbackPosition(playback, timeline, endedAt);
 
@@ -30,14 +29,14 @@ export function finishedSession(id: string, finished: FinishedWorkout): Session 
 				? {
 						kind: 'rounds',
 						roundDurationsMs: roundDurations(roundMarksMs, workStartMs(timeline)),
-						extraReps
+						extraReps: 0
 					}
 				: { kind: 'intervals', completedIntervals: completedIntervals(timeline, elapsedMs) }
 	};
 }
 
 // A hold on each side is one interval, done when its right side is. Skipped ones count.
-function completedIntervals(timeline: Timeline, elapsedMs: number): number {
+export function completedIntervals(timeline: Timeline, elapsedMs: number): number {
 	return timeline.segments.filter(
 		(segment) => segment.kind === 'work' && segment.side !== 'L' && segment.endMs <= elapsedMs
 	).length;

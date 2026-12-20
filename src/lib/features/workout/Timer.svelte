@@ -29,8 +29,9 @@
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
-	import Stepper from '#lib/ui/Stepper.svelte';
 	import { amrapSummary } from './amrapSummary';
+	import { completedIntervals } from './finishedSession';
+	import FinishScreen from './FinishScreen.svelte';
 	import { Fullscreen } from './fullscreen.svelte';
 	import { planFocus, planRows } from './planRows';
 	import { Session } from './session.svelte';
@@ -62,9 +63,11 @@
 	// In an AMRAP, skipping inside the work would only end it early or break the round durations.
 	const canSkipBack = $derived(!amrap);
 	const canSkipForward = $derived(!amrap || view.kind === 'prep');
-	const summary = $derived(
-		amrapSummary(session.roundMarksMs, workStartMs(timeline), session.extraReps)
+	const extraReps = $derived(
+		session.record?.current.result.kind === 'rounds' ? session.record.current.result.extraReps : 0
 	);
+	const summary = $derived(amrapSummary(session.roundMarksMs, workStartMs(timeline), extraReps));
+	const totalIntervals = $derived(completedIntervals(timeline, timeline.totalMs));
 
 	const loadsNeeded = $derived(loadsLabel(enriched.items));
 	// Before Start the whole workout is listed, so you can set up for it.
@@ -207,30 +210,9 @@
 	</Dialog>
 
 	{#if status === 'finished'}
-		<div class="flex flex-1 flex-col items-center justify-center gap-6">
-			<p class="text-5xl font-bold">Done</p>
-			{#if amrap}
-				<p class="text-3xl font-bold">{summary.result}</p>
-				<Stepper bind:value={session.extraReps} label="Extra reps" />
-			{/if}
-			<p class="text-xl">Total time <span class="font-semibold tabular-nums">{totalTime}</span></p>
-			{#if amrap && summary.roundDurations.length > 0}
-				<List ordered class="w-full max-w-sm" aria-label="Round durations">
-					{#each summary.roundDurations as row (row.round)}
-						<ListRow class="px-0 py-2 text-lg">
-							<span>Round {row.round}</span>
-							<span class="text-right tabular-nums">
-								{#if row.note}
-									<span class="text-sm opacity-70">{row.note}</span>
-								{/if}
-								{row.time}
-							</span>
-						</ListRow>
-					{/each}
-				</List>
-			{/if}
-			<ButtonLink href={resolve('/(app)')}>Back to home</ButtonLink>
-		</div>
+		{#if session.record}
+			<FinishScreen record={session.record} {summary} {totalIntervals} {totalTime} />
+		{/if}
 	{:else}
 		<div class="flex flex-1 gap-8 lg:min-h-0">
 			<section aria-label="Timer" class="flex flex-1 flex-col gap-4">

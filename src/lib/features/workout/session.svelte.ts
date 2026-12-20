@@ -22,8 +22,8 @@ import type { ActiveSession } from '#lib/model/activeSession.ts';
 import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import type { PlaybackState, PlaybackStatus } from '#lib/model/playbackState.ts';
 import { clearActiveSession, saveActiveSession } from '#lib/storage/activeSessionRepo.ts';
-import { saveSession } from '#lib/storage/sessionRepo.ts';
 import { finishedSession } from './finishedSession';
+import { SavedSession } from './savedSession.svelte';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
@@ -36,7 +36,7 @@ export class Session {
 	now: number = $state(Date.now());
 	muted: boolean = $state(false);
 	roundMarksMs: number[] = $state.raw([]);
-	extraReps: number = $state(0);
+	record: SavedSession | undefined = $state.raw();
 	offeringResume: boolean = $state(false);
 	readonly status: PlaybackStatus;
 	readonly position: PlaybackPosition;
@@ -142,19 +142,16 @@ export class Session {
 
 	// The saved workout in progress goes only once the history has it.
 	private async moveToHistory(): Promise<void> {
-		const result = await saveSession(
+		this.record = new SavedSession(
 			finishedSession(crypto.randomUUID(), {
 				enriched: this.enriched,
 				timeline: this.timeline,
 				playback: this.playback,
-				roundMarksMs: this.roundMarksMs,
-				extraReps: this.extraReps
+				roundMarksMs: this.roundMarksMs
 			})
 		);
 
-		if (!result.ok) return console.error('Session not saved', result.problems);
-
-		await clearActiveSession();
+		if (await this.record.save()) await clearActiveSession();
 	}
 
 	private keepSaved(): (() => void) | undefined {

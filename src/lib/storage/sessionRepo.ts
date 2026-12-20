@@ -12,3 +12,7 @@ export async function saveSession(session: Session): Promise<WriteResult> {
 	askToKeepStorage();
 	return OK;
 }
+
+export async function deleteSession(id: string): Promise<void> {
+	await db.sessions.delete(id);
+}
