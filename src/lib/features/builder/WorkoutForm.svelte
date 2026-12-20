@@ -13,7 +13,9 @@
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Field from '#lib/ui/Field.svelte';
+	import { moveItem } from '#lib/ui/dragReorder.ts';
 	import Input from '#lib/ui/Input.svelte';
+	import SortableList from '#lib/ui/SortableList.svelte';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import AddExercisesSheet from './AddExercisesSheet.svelte';
@@ -50,11 +52,6 @@
 
 	function addRows(picked: Exercise[]): void {
 		draft.rows.push(...picked.map(newRow));
-	}
-
-	function move(index: number, offset: -1 | 1): void {
-		const [row] = draft.rows.splice(index, 1);
-		draft.rows.splice(index + offset, 0, row!);
 	}
 
 	function duplicate(index: number): void {
@@ -176,21 +173,24 @@
 
 		<section class="space-y-2">
 			<h2 class="text-lg font-semibold">Exercises</h2>
-			<ol aria-label="Exercises" class="space-y-2">
-				{#each draft.rows as row, index (row.key)}
-					<li>
-						<ExerciseRow
-							bind:row={draft.rows[index]!}
-							rowNumber={index + 1}
-							rowCount={draft.rows.length}
-							exercise={exercisesById.get(row.exerciseId)}
-							onmove={(offset) => move(index, offset)}
-							onduplicate={() => duplicate(index)}
-							onremove={() => remove(index)}
-						/>
-					</li>
-				{/each}
-			</ol>
+			<SortableList
+				items={draft.rows}
+				label="Exercises"
+				handleLabel={(index) => `Drag exercise ${index + 1}`}
+				onmove={(from, to) => moveItem(draft.rows, from, to)}
+			>
+				{#snippet row(item, index)}
+					<ExerciseRow
+						bind:row={draft.rows[index]!}
+						rowNumber={index + 1}
+						rowCount={draft.rows.length}
+						exercise={exercisesById.get(item.exerciseId)}
+						onmove={(offset) => moveItem(draft.rows, index, index + offset)}
+						onduplicate={() => duplicate(index)}
+						onremove={() => remove(index)}
+					/>
+				{/snippet}
+			</SortableList>
 			{#if draft.rows.length === 0}
 				<p class="text-base-content/70">No exercises yet.</p>
 			{/if}

@@ -59,7 +59,7 @@
 	}
 </script>
 
-<Collapse title="{rowNumber}. {name}" {summary} group="exercise-rows">
+<Collapse title="{rowNumber}. {name}" {summary} group="exercise-rows" titleClass="ps-14">
 	<Field label="Variation">
 		<Select
 			options={variationOptions}

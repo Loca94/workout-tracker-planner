@@ -20,6 +20,8 @@
 	import Radio from '#lib/ui/Radio.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
+	import SortableList from '#lib/ui/SortableList.svelte';
+	import { moveItem } from '#lib/ui/dragReorder.ts';
 	import Stepper from '#lib/ui/Stepper.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
 
@@ -30,6 +32,11 @@
 	let progress = $state(0.4);
 	let dialogOpen = $state(false);
 	let sheetOpen = $state(false);
+	let sortable = $state([
+		{ key: 'swing', name: 'Swing' },
+		{ key: 'halo', name: 'Halo' },
+		{ key: 'squat', name: 'Goblet squat' }
+	]);
 	let lastChoice = $state('none yet');
 	let name = $state('Halo');
 	let perSide = $state(false);
@@ -125,6 +132,22 @@
 		<Collapse title="2. Halo" summary="Halo ×5 / side · 12 kg" group="showcase">
 			<p>Only one is open at a time.</p>
 		</Collapse>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">SortableList</h2>
+		<SortableList
+			items={sortable}
+			label="Sortable exercises"
+			handleLabel={(index) => `Drag ${sortable[index]!.name}`}
+			onmove={(from, to) => moveItem(sortable, from, to)}
+		>
+			{#snippet row(item)}
+				<Collapse title={item.name} summary="Drag the grip" group="sortable" titleClass="ps-14">
+					<p>An open row closes when you pick it up.</p>
+				</Collapse>
+			{/snippet}
+		</SortableList>
 	</section>
 
 	<section class="space-y-3">

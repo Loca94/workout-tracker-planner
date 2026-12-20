@@ -211,6 +211,57 @@ test('move, duplicate and remove rows; a workout without any can’t be saved', 
 	await expect(page.getByRole('alert')).toContainText('A workout needs at least one exercise');
 });
 
+// A finger on the phone, because only touch shows that the page doesn't scroll instead.
+async function drag(page: Page, handle: Locator, distance: number, touch: boolean): Promise<void> {
+	const box = (await handle.boundingBox())!;
+	const x = box.x + box.width / 2;
+	const y = box.y + box.height / 2;
+	const steps = 10;
+
+	if (!touch) {
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x, y + distance, { steps });
+		await page.mouse.up();
+		return;
+	}
+
+	const session = await page.context().newCDPSession(page);
+	const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchY?: number) =>
+		session.send('Input.dispatchTouchEvent', {
+			type,
+			touchPoints: touchY === undefined ? [] : [{ x, y: touchY }]
+		});
+	await send('touchStart', y);
+	for (let step = 1; step <= steps; step++) await send('touchMove', y + (distance * step) / steps);
+	await send('touchEnd');
+	await session.detach();
+}
+
+test(
+	'drag a row by its handle; the new order is saved',
+	{ tag: '@mobile' },
+	async ({ page, hasTouch }) => {
+		await openBuilder(page, 'Swing, squat, halo EMOM');
+		const handle = (number: number) =>
+			page.getByRole('button', { name: `Drag exercise ${number}` });
+		await openRow(rows(page).first());
+		await handle(1).scrollIntoViewIfNeeded();
+
+		await drag(page, handle(1), 300, hasTouch);
+		await expect(rows(page).nth(2).getByRole('group', { name: '3. Swing' })).toBeVisible();
+		await expect(rows(page).nth(2).getByLabel('Variation')).toBeHidden();
+
+		const rowHeight = (await rows(page).nth(1).boundingBox())!.height;
+		await drag(page, handle(3), -rowHeight, hasTouch);
+		await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();
+
+		await page.getByRole('button', { name: 'Save' }).click();
+		await openEditor(page, 'Swing, squat, halo EMOM');
+		await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();
+	}
+);
+
 async function openNewWorkout(page: Page): Promise<void> {
 	await page.goto('/');
 	await expect(page.getByRole('link', { name: 'Play Swing Tabata' })).toBeVisible();

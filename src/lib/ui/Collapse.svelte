@@ -7,10 +7,11 @@
 		summary: string;
 		/** Opening one closes the others of the same group. */
 		group: string;
+		titleClass?: string;
 		children: Snippet;
 	};
 
-	let { title, summary, group, children }: Props = $props();
+	let { title, summary, group, titleClass, children }: Props = $props();
 </script>
 
 <details
@@ -18,7 +19,7 @@
 	aria-label={title}
 	class="collapse-arrow collapse border border-base-300 bg-base-100"
 >
-	<summary class="collapse-title">
+	<summary class={['collapse-title', titleClass]}>
 		<span class="block font-semibold">{title}</span>
 		<span class="block text-sm text-base-content/70">{summary}</span>
 	</summary>
