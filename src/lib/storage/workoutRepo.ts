@@ -48,8 +48,13 @@ export async function duplicateWorkout(id: string): Promise<WriteResult> {
 	return saveWorkout({
 		...original,
 		id: crypto.randomUUID(),
-		name: copyName(original.name, names)
+		name: copyName(original.name, names),
+		favourite: undefined
 	});
+}
+
+export async function setFavourite(id: string, favourite: boolean): Promise<void> {
+	await db.workouts.update(id, { favourite });
 }
 
 export async function deleteWorkout(id: string): Promise<void> {

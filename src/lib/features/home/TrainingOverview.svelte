@@ -8,10 +8,12 @@
 	import { minutesLabel } from '#lib/format/minutesLabel.ts';
 	import { sessionCountLabel } from '#lib/format/sessionCountLabel.ts';
 	import { dayKey, DAYS_PER_WEEK } from '#lib/model/calendar.ts';
+	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
+	import { listSessions } from '#lib/storage/sessionRepo.ts';
 	import Heatmap, { type HeatmapCell } from '#lib/ui/Heatmap.svelte';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
-	import { sampleSessions } from './sampleSessions';
 	import {
+		daySessions,
 		graphDates,
 		graphWeeks,
 		inRange,
@@ -23,8 +25,7 @@
 	} from './trainingDays';
 
 	const today = new Date();
-	const sessions = sampleSessions(today);
-	const sessionsByDay = Map.groupBy(sessions, (session) => dayKey(session.date));
+	const history = new LiveQuery(listSessions);
 	const rangeOptions: { value: Range; label: string }[] = [
 		{ value: 'week', label: 'Week' },
 		{ value: 'month', label: 'Month' }
@@ -34,6 +35,8 @@
 	let selectedId = $state(dayKey(today));
 	let width = $state(0);
 
+	const sessions = $derived(daySessions(history.current ?? []));
+	const sessionsByDay = $derived(Map.groupBy(sessions, (session) => dayKey(session.date)));
 	const totals = $derived(rangeTotals(sessions, range, today));
 	const dates = $derived(graphDates(today, graphWeeks(width)));
 	const cells = $derived(dates.map(toCell));
@@ -61,7 +64,7 @@
 
 	function details(date: Date): string {
 		const done = sessionsOn(date).map(
-			(session) => `${session.workoutName}, ${minutesLabel(session.minutes)}`
+			(session) => `${session.workoutName}, ${minutesLabel(Math.round(session.minutes))}`
 		);
 		return done.length === 0 ? 'No session.' : `${done.join('; ')}.`;
 	}
@@ -77,13 +80,16 @@
 
 <section aria-label="Training" class="card bg-card">
 	<div class="card-body gap-4 p-4 md:p-6">
-		<div class="flex flex-wrap items-center justify-between gap-2">
+		{#if history.error}
+			<p class="text-error">Your history couldn't be loaded.</p>
+		{:else if history.current === undefined}
+			<p class="text-base-content/70">Loading…</p>
+		{:else}
 			<p class="text-xl">
 				<strong>{sessionCountLabel(totals.sessions)}</strong> and
-				<strong>{minutesLabel(totals.minutes)}</strong> this {range}.
+				<strong>{minutesLabel(Math.round(totals.minutes))}</strong> this {range}.
 			</p>
-			<span class="badge badge-soft badge-warning">Sample data</span>
-		</div>
+		{/if}
 
 		<div class="flex flex-col gap-3" bind:clientWidth={width}>
 			{#if width > 0}

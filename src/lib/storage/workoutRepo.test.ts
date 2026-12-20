@@ -89,13 +89,13 @@ describe('live reads', () => {
 });
 
 describe('duplicateWorkout', () => {
-	it('saves a copy with a new id and a "(copy)" name', async () => {
-		await saveWorkout(emom);
+	it('saves a copy with a new id and a "(copy)" name, not a favourite', async () => {
+		await saveWorkout({ ...emom, favourite: true });
 
 		expect(await duplicateWorkout(emom.id)).toEqual({ ok: true });
 
 		const [original, copy] = await listWorkouts();
-		expect(original).toEqual(emom);
+		expect(original).toEqual({ ...emom, favourite: true });
 		expect(copy).toEqual({ ...emom, id: copy.id, name: 'Swing, squat, halo EMOM (copy)' });
 		expect(copy.id).not.toBe(emom.id);
 	});

@@ -46,6 +46,23 @@ test('duplicate a workout; the copy is still there after a reload', async ({ pag
 	).toContainText('Intervals · 03:50 · 1 exercise');
 });
 
+test('a favourite stays after a reload and leads the suggested workouts on Home', async ({
+	page
+}) => {
+	await openWorkouts(page);
+	const star = page.getByRole('button', { name: 'Favourite Swing, squat, halo EMOM' });
+
+	await star.click();
+	await expect(star).toHaveAttribute('aria-pressed', 'true');
+	await page.reload();
+	await expect(star).toHaveAttribute('aria-pressed', 'true');
+
+	await page.goto('/');
+	await expect(
+		page.getByRole('list', { name: 'Suggested workouts' }).getByRole('listitem').first()
+	).toContainText('Swing, squat, halo EMOM');
+});
+
 test('delete asks first; Cancel keeps the workout, Delete removes it for good', async ({
 	page
 }) => {

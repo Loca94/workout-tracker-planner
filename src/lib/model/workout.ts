@@ -68,6 +68,7 @@ const workoutBase = z.object({
 	id: idSchema,
 	name: nameSchema,
 	description: z.string().trim().max(500, 'Description must be 500 characters or fewer').optional(),
+	favourite: z.boolean().optional(),
 	items: z.array(workoutItemSchema).min(1, 'A workout needs at least one exercise')
 });
 

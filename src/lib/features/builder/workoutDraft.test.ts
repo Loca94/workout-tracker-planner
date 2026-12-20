@@ -29,14 +29,19 @@ describe('draftFromWorkout and workoutFromDraft', () => {
 		expect(workoutFromDraft(draft, seed('sample-amrap')).config).toEqual({ durationSec: 720 });
 	});
 
-	it('keeps the id and the description', () => {
-		const original = { ...seed('sample-emom'), description: 'Legs day' };
+	it('keeps what the form doesn’t edit: the id, the description and the favourite', () => {
+		const original = { ...seed('sample-emom'), description: 'Legs day', favourite: true };
 		const draft = draftFromWorkout(original);
 		draft.name = 'Renamed';
 
 		const saved = workoutFromDraft(draft, original);
 
-		expect(saved).toMatchObject({ id: original.id, description: 'Legs day', name: 'Renamed' });
+		expect(saved).toMatchObject({
+			id: original.id,
+			description: 'Legs day',
+			favourite: true,
+			name: 'Renamed'
+		});
 	});
 
 	it('saves the rows as they are on screen', () => {

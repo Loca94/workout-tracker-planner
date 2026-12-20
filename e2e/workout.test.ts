@@ -192,6 +192,19 @@ test('ending asks for confirmation, shows the total time and adds it to History'
 	await expect(session).toContainText('00:30 · 0 of 9 intervals');
 	await expect(session).toContainText('Ended early');
 
+	// Home counts it, and offers that workout first.
+	await page.getByRole('link', { name: 'Home' }).click();
+	await expect(page.getByRole('region', { name: 'Training' })).toContainText(
+		'1 session and 1 minute this week.'
+	);
+	const first = page
+		.getByRole('list', { name: 'Suggested workouts' })
+		.getByRole('listitem')
+		.first();
+	await expect(first).toContainText('Swing, squat, halo EMOM');
+	await expect(first).toContainText('Last: Mon 5 January · 0 of 9 intervals');
+
+	await page.getByRole('link', { name: 'History' }).click();
 	await session.getByRole('link').click();
 	await expect(page.getByRole('heading', { name: 'Swing, squat, halo EMOM' })).toBeVisible();
 	await expect(page.getByText('0 of 9 intervals')).toBeVisible();

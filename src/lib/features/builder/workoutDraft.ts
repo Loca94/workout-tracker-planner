@@ -79,12 +79,13 @@ export function changeMode(draft: WorkoutDraft, mode: WorkoutMode): void {
 
 export function workoutFromDraft(
 	draft: WorkoutDraft,
-	kept: Pick<Workout, 'id' | 'description'>
+	kept: Pick<Workout, 'id' | 'description' | 'favourite'>
 ): Workout {
 	const base = {
 		id: kept.id,
 		name: draft.name,
 		description: kept.description,
+		favourite: kept.favourite,
 		items: draft.rows.map(itemFromRow)
 	};
 

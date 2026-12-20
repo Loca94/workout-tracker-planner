@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { Star } from '@lucide/svelte';
 	import type { Workout } from '#lib/model/workout.ts';
 	import { listExercises } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
-	import { deleteWorkout, duplicateWorkout, listWorkouts } from '#lib/storage/workoutRepo.ts';
+	import {
+		deleteWorkout,
+		duplicateWorkout,
+		listWorkouts,
+		setFavourite
+	} from '#lib/storage/workoutRepo.ts';
 	import Alert from '#lib/ui/Alert.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
@@ -62,9 +68,21 @@
 			{#each library.current.workouts as workout (workout.id)}
 				<li>
 					<Card class="h-full">
-						<div>
-							<p class="font-semibold">{workout.name}</p>
-							<p class="text-sm text-base-content/70">{workoutSummary(workout, exercises)}</p>
+						<div class="flex items-start justify-between gap-2">
+							<div>
+								<p class="font-semibold">{workout.name}</p>
+								<p class="text-sm text-base-content/70">{workoutSummary(workout, exercises)}</p>
+							</div>
+							<Button
+								variant="secondary"
+								size="compact"
+								class="btn-ghost"
+								aria-label="Favourite {workout.name}"
+								aria-pressed={workout.favourite ?? false}
+								onclick={() => setFavourite(workout.id, !workout.favourite)}
+							>
+								<Star aria-hidden="true" fill={workout.favourite ? 'currentColor' : 'none'} />
+							</Button>
 						</div>
 						{#snippet actions()}
 							<ButtonLink

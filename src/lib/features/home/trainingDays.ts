@@ -1,10 +1,19 @@
 import { addDays, dayKey, DAYS_PER_WEEK, weekStart } from '#lib/model/calendar.ts';
+import type { Session } from '#lib/model/session.ts';
 
 export type DaySession = { date: Date; workoutName: string; minutes: number };
 
 export type Range = 'week' | 'month';
 
 export type Totals = { sessions: number; minutes: number };
+
+export function daySessions(sessions: Session[]): DaySession[] {
+	return sessions.map((session) => ({
+		date: new Date(session.startedAt),
+		workoutName: session.played.workout.name,
+		minutes: session.activeMs / 60_000
+	}));
+}
 
 // Every day of the last `weeks` weeks, from a Monday to the Sunday of the current week.
 export function graphDates(today: Date, weeks: number): Date[] {
