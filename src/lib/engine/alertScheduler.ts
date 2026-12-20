@@ -1,5 +1,6 @@
 import { playAlertSound, type ScheduledSound } from './alertSound';
-import { playbackPosition, type PlaybackState } from './playback';
+import type { PlaybackState } from '#lib/model/playbackState.ts';
+import { playbackPosition } from './playback';
 import type { Alert, Timeline } from './timeline';
 
 const SCHEDULE_AHEAD_MS = 2_000;

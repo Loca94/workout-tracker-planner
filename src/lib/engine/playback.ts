@@ -1,15 +1,5 @@
+import type { PlaybackState } from '#lib/model/playbackState.ts';
 import { segmentAt, type Timeline } from './timeline';
-
-export type PlaybackStatus = 'idle' | 'running' | 'paused' | 'finished';
-
-export type PlaybackState = {
-	status: PlaybackStatus;
-	startedAt?: number;
-	pausedAt?: number;
-	finishedAt?: number;
-	pausedTotalMs: number;
-	skipOffsetMs: number;
-};
 
 export type PlaybackPosition = {
 	elapsedMs: number;

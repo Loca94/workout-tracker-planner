@@ -9,9 +9,7 @@ import {
 	skipBack,
 	skipForward,
 	start,
-	type PlaybackPosition,
-	type PlaybackState,
-	type PlaybackStatus
+	type PlaybackPosition
 } from '#lib/engine/playback.ts';
 import {
 	addRoundMark,
@@ -20,9 +18,15 @@ import {
 	type RoundStats
 } from '#lib/engine/rounds.ts';
 import { workStartMs, type Timeline } from '#lib/engine/timeline.ts';
+import type { ActiveSession } from '#lib/model/activeSession.ts';
+import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
+import type { PlaybackState, PlaybackStatus } from '#lib/model/playbackState.ts';
+import { clearActiveSession, saveActiveSession } from '#lib/storage/activeSessionRepo.ts';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
+
+const SAVE_EVERY_MS = 5_000;
 
 export class Session {
 	readonly timeline: Timeline;
@@ -31,15 +35,25 @@ export class Session {
 	muted: boolean = $state(false);
 	roundMarksMs: number[] = $state.raw([]);
 	extraReps: number = $state(0);
+	offeringResume: boolean = $state(false);
 	readonly status: PlaybackStatus;
 	readonly position: PlaybackPosition;
 	readonly rounds: RoundStats;
 	readonly wakeLock: ScreenWakeLock;
 
 	private audio: AudioContext | undefined = $state.raw();
+	private abandoned: boolean = $state(false);
 
-	constructor(timeline: Timeline) {
+	constructor(enriched: EnrichedWorkout, timeline: Timeline, saved?: ActiveSession) {
 		this.timeline = timeline;
+
+		if (saved) {
+			// Paused at the last save, so the time the page was gone doesn't count.
+			this.playback = pause(saved.playback, saved.savedAt);
+			this.roundMarksMs = saved.roundMarksMs;
+			this.offeringResume = true;
+		}
+
 		this.status = $derived(this.playback.status);
 		this.position = $derived(playbackPosition(this.playback, this.timeline, this.now));
 		this.rounds = $derived(roundStats(this.roundMarksMs, workStartMs(this.timeline)));
@@ -58,6 +72,8 @@ export class Session {
 			const audio = this.audio;
 			if (audio) return () => void audio.close();
 		});
+
+		$effect(() => this.keepSaved(enriched));
 	}
 
 	start(): void {
@@ -72,6 +88,8 @@ export class Session {
 	}
 
 	resume(): void {
+		this.audio ??= createAudioContextDuringTap();
+		this.offeringResume = false;
 		this.apply(resume);
 	}
 
@@ -105,9 +123,33 @@ export class Session {
 		this.muted = !this.muted;
 	}
 
+	abandon(): void {
+		this.abandoned = true;
+		void clearActiveSession();
+	}
+
 	private apply(transition: Transition): void {
 		this.now = Date.now();
 		this.playback = transition(this.playback, this.now);
+	}
+
+	private keepSaved(enriched: EnrichedWorkout): (() => void) | undefined {
+		if (this.abandoned || this.offeringResume || this.status === 'idle') return;
+
+		if (this.status === 'finished') {
+			void clearActiveSession();
+			return;
+		}
+
+		const { playback, roundMarksMs } = this;
+		const save = () =>
+			void saveActiveSession({ enriched, playback, roundMarksMs, savedAt: Date.now() });
+
+		save();
+		if (playback.status !== 'running') return;
+
+		const interval = setInterval(save, SAVE_EVERY_MS);
+		return () => clearInterval(interval);
 	}
 
 	private runFrameLoop(): () => void {

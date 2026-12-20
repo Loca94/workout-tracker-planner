@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { PlaybackState } from '#lib/model/playbackState.ts';
 import {
 	activeMs,
 	finish,
@@ -8,8 +9,7 @@ import {
 	resume,
 	skipBack,
 	skipForward,
-	start,
-	type PlaybackState
+	start
 } from './playback';
 import type { Timeline } from './timeline';
 

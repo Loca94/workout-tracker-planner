@@ -19,6 +19,7 @@
 	import { formatClock } from '#lib/format/clock.ts';
 	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { loadsLabel } from '#lib/format/loadsLabel.ts';
+	import type { ActiveSession } from '#lib/model/activeSession.ts';
 	import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -36,13 +37,18 @@
 	import { shortcutAction, type ShortcutAction } from './shortcutAction';
 	import { timerView } from './timerView';
 
-	type Props = { enriched: EnrichedWorkout; timeline: Timeline };
+	type Props = {
+		enriched: EnrichedWorkout;
+		timeline: Timeline;
+		saved?: ActiveSession;
+		ondiscard: () => void;
+	};
 
-	let { enriched, timeline }: Props = $props();
+	let { enriched, timeline, saved, ondiscard }: Props = $props();
 
-	// The page wraps this component in {#key}, so a different workout gets a new Timer.
+	// The page wraps this component in {#key}, so new data gets a new Timer.
 	// svelte-ignore state_referenced_locally
-	const session = new Session(timeline);
+	const session = new Session(enriched, timeline, saved);
 	const fullscreen = new Fullscreen();
 
 	const view = $derived(timerView(enriched, timeline, session.position));
@@ -72,10 +78,14 @@
 	let showingShortcuts = $state(false);
 
 	beforeNavigate((navigation) => {
-		if (!inProgress) return;
+		// An offer you haven't answered is still there when you come back.
+		if (!inProgress || session.offeringResume) return;
 		// Closing the tab or leaving the site: cancelling makes the browser ask "Leave site?".
 		if (navigation.type === 'leave') return navigation.cancel();
-		if (!confirm('Leave the workout? It will stop and nothing is saved.')) navigation.cancel();
+		if (!confirm('Leave the workout? It will stop and nothing is saved.')) {
+			return navigation.cancel();
+		}
+		session.abandon();
 	});
 
 	function revealRow(row: HTMLElement): void {
@@ -100,6 +110,8 @@
 		showShortcuts: () => (showingShortcuts = true)
 	};
 
+	const allowedBeforeResume: ShortcutAction[] = ['resume', 'toggleFullscreen', 'showShortcuts'];
+
 	function onKeydown(event: KeyboardEvent): void {
 		if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 		if (confirmingEnd || showingShortcuts || isTyping(event.target)) return;
@@ -111,6 +123,8 @@
 			canSkipForward
 		});
 		if (!action) return;
+		// Until you resume, a key must not skip or undo anything in the saved workout.
+		if (session.offeringResume && !allowedBeforeResume.includes(action)) return;
 
 		// Also stops Space from scrolling, or from pressing a focused button a second time.
 		event.preventDefault();
@@ -291,7 +305,13 @@
 						<ProgressBar value={view.segmentProgress} label="Current segment" />
 					{/if}
 
-					{#if status === 'idle'}
+					{#if session.offeringResume}
+						<div class="flex flex-col items-center gap-3">
+							<Button size="xl" class="w-full" onclick={() => session.resume()}>Resume</Button>
+							<Button variant="secondary" onclick={ondiscard}>Discard</Button>
+							<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
+						</div>
+					{:else if status === 'idle'}
 						<div class="flex flex-col items-center gap-3">
 							<Button
 								size="xl"

@@ -1,4 +1,4 @@
-import type { PlaybackStatus } from '#lib/engine/playback.ts';
+import type { PlaybackStatus } from '#lib/model/playbackState.ts';
 
 export type ShortcutAction =
 	| 'start'
