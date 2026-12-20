@@ -282,9 +282,10 @@ async function tick(page: Page, ...names: string[]): Promise<void> {
 }
 
 test(
-	'a new workout takes the ticked exercises in order and is kept after a reload',
+	'build a workout from ticked exercises, then play it after a reload',
 	{ tag: '@mobile' },
 	async ({ page }) => {
+		await page.clock.install();
 		await openNewWorkout(page);
 		await expect(page.getByRole('radio', { name: 'EMOM' })).toBeChecked();
 		await page.getByLabel('Name', { exact: true }).fill('My complex');
@@ -317,10 +318,24 @@ test(
 			'24'
 		);
 
+		const halo = rows(page).nth(1);
+		await openRow(halo);
+		await halo.getByLabel('Variation').selectOption({ label: 'Squat halo' });
+
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/workouts');
 		await page.reload();
 		await expect(card(page, 'My complex')).toContainText('EMOM · 10:00 · 3 exercises');
+
+		await page.getByRole('link', { name: 'Play My complex' }).click();
+		await page.getByRole('button', { name: 'Start' }).click();
+		// Past the get-ready.
+		await page.clock.runFor(11_500);
+
+		const timer = page.getByRole('region', { name: 'Timer' });
+		await expect(page.getByText('Minute 1 / 10')).toBeVisible();
+		await expect(timer.getByText('Two-hand swing ×10 · 24 kg', { exact: true })).toBeVisible();
+		await expect(timer.getByText(/^Next: Squat halo ×10/)).toBeVisible();
 	}
 );
 
