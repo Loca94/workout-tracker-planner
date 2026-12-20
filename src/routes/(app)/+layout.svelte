@@ -9,6 +9,7 @@
 
 	const navItems = [
 		{ href: resolve('/(app)'), label: 'Home' },
+		{ href: resolve('/(app)/workouts'), label: 'Workouts' },
 		{ href: resolve('/(app)/library/exercises'), label: 'Exercises' }
 	];
 
@@ -28,7 +29,7 @@
 		action={{ label: 'Theme', onclick: () => (pickingTheme = true) }}
 	/>
 
-	<div class="flex-1 pb-18 md:pb-0">
+	<div class="min-w-0 flex-1 pb-18 md:pb-0">
 		{@render children()}
 	</div>
 </div>

@@ -1,9 +1,14 @@
 <script lang="ts">
-	import WorkoutLibrary from '#lib/features/library/WorkoutLibrary.svelte';
+	import QuickStart from '#lib/features/home/QuickStart.svelte';
+	import TrainingOverview from '#lib/features/home/TrainingOverview.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
 </script>
 
 <svelte:head>
-	<title>Workouts</title>
+	<title>Home</title>
 </svelte:head>
 
-<WorkoutLibrary />
+<PageLayout>
+	<TrainingOverview />
+	<QuickStart />
+</PageLayout>
