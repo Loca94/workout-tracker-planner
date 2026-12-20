@@ -14,8 +14,7 @@
 		Volume2,
 		VolumeOff
 	} from '@lucide/svelte';
-	import { completedIntervals } from '#lib/engine/completedIntervals.ts';
-	import { activeMs } from '#lib/engine/playback.ts';
+	import { roundDurations } from '#lib/engine/rounds.ts';
 	import { workStartMs, type SegmentKind, type Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
 	import { itemLabel } from '#lib/format/itemLabel.ts';
@@ -30,7 +29,7 @@
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
-	import { amrapSummary } from './amrapSummary';
+	import { roundDurationRows } from '#lib/features/session/roundDurationRows.ts';
 	import FinishScreen from './FinishScreen.svelte';
 	import { Fullscreen } from './fullscreen.svelte';
 	import { planFocus, planRows } from './planRows';
@@ -55,7 +54,6 @@
 	const view = $derived(timerView(enriched, timeline, session.position));
 	const status = $derived(session.status);
 	const inProgress = $derived(status === 'running' || status === 'paused');
-	const totalTime = $derived(formatClock(activeMs(session.playback, session.now)));
 
 	const amrap = $derived(enriched.workout.mode === 'amrap');
 	const countingRounds = $derived(amrap && view.kind === 'work');
@@ -63,11 +61,9 @@
 	// In an AMRAP, skipping inside the work would only end it early or break the round durations.
 	const canSkipBack = $derived(!amrap);
 	const canSkipForward = $derived(!amrap || view.kind === 'prep');
-	const extraReps = $derived(
-		session.record?.current.result.kind === 'rounds' ? session.record.current.result.extraReps : 0
+	const durationRows = $derived(
+		roundDurationRows(roundDurations(session.roundMarksMs, workStartMs(timeline)))
 	);
-	const summary = $derived(amrapSummary(session.roundMarksMs, workStartMs(timeline), extraReps));
-	const totalIntervals = $derived(completedIntervals(timeline, timeline.totalMs));
 
 	const loadsNeeded = $derived(loadsLabel(enriched.items));
 	// Before Start the whole workout is listed, so you can set up for it.
@@ -211,7 +207,7 @@
 
 	{#if status === 'finished'}
 		{#if session.record}
-			<FinishScreen record={session.record} {summary} {totalIntervals} {totalTime} />
+			<FinishScreen record={session.record} />
 		{/if}
 	{:else}
 		<div class="flex flex-1 gap-8 lg:min-h-0">
@@ -421,11 +417,11 @@
 							{/each}
 						</List>
 					</div>
-					{#if summary.roundDurations.length > 0}
+					{#if durationRows.length > 0}
 						<div>
 							<h2 class="mb-2 text-lg font-semibold">Round durations</h2>
 							<List ordered aria-label="Round durations">
-								{#each summary.roundDurations as row (row.round)}
+								{#each durationRows as row (row.round)}
 									<ListRow class="px-0 py-2 text-lg">
 										<span>Round {row.round}</span>
 										<span class="text-right tabular-nums">{row.time}</span>

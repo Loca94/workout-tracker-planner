@@ -99,4 +99,6 @@ The finished screen then edits that saved record: the extra reps of an AMRAP, ho
 
 **History** lists the sessions by week, newest first, with each week's number of sessions and minutes. A week starts on Monday, and a session belongs to the day it started.
 
+A row opens the session: its exercises, the round durations of an AMRAP, and the same fields as the finished screen, saved the same way. So you can correct a mistake, or delete the session, at any time.
+
 A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.

@@ -23,7 +23,7 @@ import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import type { PlaybackState, PlaybackStatus } from '#lib/model/playbackState.ts';
 import { clearActiveSession, saveActiveSession } from '#lib/storage/activeSessionRepo.ts';
 import { finishedSession } from './finishedSession';
-import { SavedSession } from './savedSession.svelte';
+import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;

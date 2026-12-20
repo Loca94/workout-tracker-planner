@@ -7,6 +7,10 @@ export function listSessions(): Promise<Session[]> {
 	return db.sessions.toArray();
 }
 
+export function getSession(id: string): Promise<Session | undefined> {
+	return db.sessions.get(id);
+}
+
 export async function saveSession(session: Session): Promise<WriteResult> {
 	const parsed = sessionSchema.safeParse(session);
 

@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { formatClock } from '#lib/format/clock.ts';
-	import { dayMonthLabel, weekdayShortLabel } from '#lib/format/dateLabel.ts';
+	import { sessionDayLabel } from '#lib/format/dateLabel.ts';
 	import { minutesLabel } from '#lib/format/minutesLabel.ts';
 	import { sessionCountLabel } from '#lib/format/sessionCountLabel.ts';
 	import { weekLabel } from '#lib/format/weekLabel.ts';
@@ -10,18 +11,13 @@
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import PageLayout from '#lib/ui/PageLayout.svelte';
-	import { sessionResult } from './sessionResult';
+	import { sessionResult } from '#lib/features/session/sessionResult.ts';
 	import { sessionWeeks } from './sessionWeeks';
 
 	const history = new LiveQuery(listSessions);
 	const today = new Date();
 
 	const weeks = $derived(history.current && sessionWeeks(history.current));
-
-	function when(startedAt: number): string {
-		const date = new Date(startedAt);
-		return `${weekdayShortLabel(date)} ${dayMonthLabel(date)}`;
-	}
 </script>
 
 <PageLayout title="History" width="narrow">
@@ -46,17 +42,22 @@
 
 				<List class="rounded-box border border-base-300 bg-base-100">
 					{#each week.sessions as session (session.id)}
-						<ListRow>
-							<div class="list-col-grow">
-								<p class="font-semibold">{session.played.workout.name}</p>
-								<p class="text-sm text-base-content/70 tabular-nums">
-									{when(session.startedAt)} · {formatClock(session.activeMs)} ·
-									{sessionResult(session)}
-								</p>
-							</div>
-							{#if session.status === 'abandoned'}
-								<span class="badge badge-soft">Ended early</span>
-							{/if}
+						<ListRow class="p-0">
+							<a
+								href={resolve('/(app)/history/[id]', { id: session.id })}
+								class="col-span-full flex items-center justify-between gap-4 p-4"
+							>
+								<div>
+									<p class="font-semibold">{session.played.workout.name}</p>
+									<p class="text-sm text-base-content/70 tabular-nums">
+										{sessionDayLabel(new Date(session.startedAt))} · {formatClock(session.activeMs)} ·
+										{sessionResult(session)}
+									</p>
+								</div>
+								{#if session.status === 'abandoned'}
+									<span class="badge badge-soft">Ended early</span>
+								{/if}
+							</a>
 						</ListRow>
 					{/each}
 				</List>

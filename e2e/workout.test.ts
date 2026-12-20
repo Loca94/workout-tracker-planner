@@ -191,6 +191,12 @@ test('ending asks for confirmation, shows the total time and adds it to History'
 	await expect(session).toContainText('Swing, squat, halo EMOM');
 	await expect(session).toContainText('00:30 · 0 of 9 intervals');
 	await expect(session).toContainText('Ended early');
+
+	await session.getByRole('link').click();
+	await expect(page.getByRole('heading', { name: 'Swing, squat, halo EMOM' })).toBeVisible();
+	await expect(page.getByText('0 of 9 intervals')).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Exercises' })).toContainText('kg');
+	await expect(page.getByRole('list', { name: 'Round durations' })).toBeHidden();
 });
 
 test('an AMRAP counts rounds with their durations, and undo removes the last one', async ({
@@ -294,10 +300,23 @@ test('the AMRAP summary shows the rounds, and your changes update the saved sess
 			}
 		]);
 
+	// The same session, opened again from History: still complete, and still editable.
+	await page.clock.resume();
+	await page.getByRole('link', { name: 'Back to home' }).click();
+	await page.getByRole('link', { name: 'History' }).click();
+	await page.getByRole('region', { name: 'This week' }).getByRole('link').click();
+
+	await expect(page.getByText('3 rounds + 2 reps')).toBeVisible();
+	await expect(durations).toHaveCount(3);
+	await expect(page.getByRole('textbox', { name: 'Notes' })).toHaveValue('Grip gave out');
+	await page.getByRole('button', { name: '2', exact: true }).click();
+	await expect.poll(() => savedSessions(page)).toMatchObject([{ rpe: 2 }]);
+
 	await page.getByRole('button', { name: 'Delete session' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-	await expect.poll(() => savedSessions(page)).toEqual([]);
-	await expect(page).toHaveURL('/');
+	await expect(page).toHaveURL('/history');
+	await expect(page.getByText('No sessions yet')).toBeVisible();
+	expect(await savedSessions(page)).toEqual([]);
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({
