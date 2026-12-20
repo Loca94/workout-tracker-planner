@@ -1,0 +1,91 @@
+# Local-first data
+
+Your exercises, your workouts and the workout in progress are stored in the browser, in IndexedDB. There is no server database and no account: every screen reads and writes on the device.
+
+## Why local-first
+
+- **The data is small and personal.** A few dozen exercises and some workouts for one person fit easily on the device.
+- **No waiting on a network.** A save is a local write, so there is no request that can be slow or fail halfway through a workout.
+- **Nothing to sign up for.** The app is ready on the first visit, with starter exercises and workouts.
+
+The other side of it: the data lives in one browser on one device. There is no backup and no sync, so clearing the site's data removes it. The browser can also remove it on its own, when the device runs short of space or, in Safari, when the site hasn't been visited for a while. The app's pages still come from the web server, so opening or reloading it needs a connection.
+
+## Dexie
+
+IndexedDB's own API is built on requests and events. [Dexie](https://dexie.org) wraps it in promises and adds two things the app relies on: transactions written as plain `async` functions, and **live queries**.
+
+The database is defined in `src/lib/storage/db.ts`:
+
+| Table           | Holds                                                                         |
+| --------------- | ----------------------------------------------------------------------------- |
+| `exercises`     | Exercises, each with its variations inside the same record                    |
+| `workouts`      | Workouts, which point to exercises and variations by id                       |
+| `seededIds`     | The ids of the starter data already added                                     |
+| `activeSession` | The workout in progress: one record at most (see [Resume](#resume-a-workout)) |
+
+Every table is keyed by `id` and has no other index. The lists are small, so they are sorted by name in JavaScript.
+
+Each change to the tables is a new `this.version(n)` next to the earlier ones, which lets Dexie upgrade a database that already exists without losing what's in it.
+
+The theme you pick is not in the database: it is one value in `localStorage`, so it can be applied before the page is drawn.
+
+## The repository layer
+
+Only `src/lib/storage/` talks to Dexie. The rest of the app calls plain functions such as `listWorkouts()` or `saveExercise()`, and never sees a table. The [layer rules](../eslint.config.js) keep `storage/` dependent on `model/` alone.
+
+### Writes are checked first
+
+A record is validated before it is stored, so the database can't hold something the app can't play:
+
+- `saveExercise` and `saveWorkout` parse the record with its Zod schema from `model/`.
+- `saveWorkout` also looks up every exercise and variation the workout names.
+- An exercise or a variation that a workout uses can't be removed. The message names the workouts.
+
+The check and the write happen in one transaction, so nothing can change in between.
+
+A refused write is an expected outcome, not an exception. It returns a result that the form shows as it is:
+
+```ts
+type WriteResult = { ok: true } | { ok: false; problems: string[] };
+```
+
+Only real failures, such as IndexedDB being unavailable, throw.
+
+### Screens update by themselves
+
+`LiveQuery` (`storage/liveQuery.svelte.ts`) turns a Dexie live query into Svelte state. A screen asks for the data once:
+
+```ts
+const exercises = new LiveQuery(listExercises);
+```
+
+`exercises.current` is `undefined` until the first result, then updates after every write that touches what the query read. Saving, duplicating or deleting needs no manual refresh.
+
+The workout page is the exception. It reads the workout once, when it opens, so a running timer never changes under you. It is also rendered only in the browser (`ssr = false`), because the server can't read the device's database.
+
+## Starter data
+
+On first use the app adds starter exercises and a few workouts (`src/lib/model/seed/`). The seed runs on every start, and `seededIds` remembers what it has already added:
+
+- a new starter exercise, variation or workout is added once;
+- your edits to a starter record are never overwritten;
+- what you delete doesn't come back.
+
+## Resume a workout
+
+A phone can reload a page at any moment: an accidental swipe, or the system reclaiming memory. So the workout in progress is saved on every action (start, pause, skip, round done) and every 5 seconds while it runs. The record holds:
+
+| Field          | Why                                                                       |
+| -------------- | ------------------------------------------------------------------------- |
+| `enriched`     | A copy of the workout with its exercise names, as it was when you started |
+| `playback`     | The [timestamps](timer-engine.md) the position is calculated from         |
+| `roundMarksMs` | The AMRAP rounds counted so far                                           |
+| `savedAt`      | When the record was last written                                          |
+
+Home then shows an "Unfinished workout" card, and the workout page offers **Resume** or **Discard**.
+
+- **Time away doesn't count.** The restored workout is paused at `savedAt`, so you pick up at most 5 seconds behind where you were.
+- **You resume what you started**, even if the workout was edited or deleted since. That is why the record holds a copy and not just the workout's id.
+- **Resume takes a tap on the workout page**, which also turns the sound back on: browsers only allow audio to start inside a tap.
+
+The record is removed when the workout finishes, when you discard it, or when you leave the workout page on purpose. There is only one, so starting another workout replaces it. A record older than 6 hours is ignored.
