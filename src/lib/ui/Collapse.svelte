@@ -18,7 +18,7 @@
 <details
 	name={group}
 	aria-label={title}
-	class="collapse-arrow collapse border border-base-300 bg-base-100"
+	class="collapse-arrow collapse bg-card"
 	ontoggle={(event) => ontoggle?.(event.currentTarget.open)}
 >
 	<summary class={['collapse-title', titleClass]}>

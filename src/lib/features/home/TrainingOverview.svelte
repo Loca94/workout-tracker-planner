@@ -75,7 +75,7 @@
 	<ToggleGroup label="Show" hideLabel options={rangeOptions} bind:value={range} />
 </div>
 
-<section aria-label="Training" class="card border-base-300 bg-base-100 card-border">
+<section aria-label="Training" class="card bg-card">
 	<div class="card-body gap-4 p-4 md:p-6">
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<p class="text-xl">

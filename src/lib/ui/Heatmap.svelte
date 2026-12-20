@@ -30,7 +30,7 @@
 		children
 	}: Props = $props();
 
-	const LEVEL_CLASSES = ['bg-base-300', 'bg-(--heat)/35', 'bg-(--heat)/65', 'bg-(--heat)'];
+	const LEVEL_CLASSES = ['bg-base-content/10', 'bg-(--heat)/35', 'bg-(--heat)/65', 'bg-(--heat)'];
 
 	// The theme's primary hue at a fixed strength: pastel's own primary is too pale to tell levels apart.
 	const heat = '[--heat:oklch(from_var(--color-primary)_0.6_0.18_h)]';

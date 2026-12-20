@@ -33,7 +33,7 @@
 					<a
 						href={resolve('/workout/[id]', { id: workout.id })}
 						aria-label="Play {workout.name}"
-						class="block h-full rounded-box bg-base-200 p-4 hover:bg-base-300"
+						class="block h-full rounded-box bg-card p-4 hover:bg-card-hover"
 					>
 						<p class="font-semibold">{workout.name}</p>
 						<p class="text-sm text-base-content/70">{workoutSummary(workout, exercises)}</p>

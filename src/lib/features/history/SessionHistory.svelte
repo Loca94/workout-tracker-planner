@@ -40,7 +40,7 @@
 					</p>
 				</div>
 
-				<List class="rounded-box border border-base-300 bg-base-100">
+				<List class="rounded-box bg-card">
 					{#each week.sessions as session (session.id)}
 						<ListRow class="p-0">
 							<a
@@ -55,7 +55,7 @@
 									</p>
 								</div>
 								{#if session.status === 'abandoned'}
-									<span class="badge badge-soft">Ended early</span>
+									<span class="badge badge-ghost">Ended early</span>
 								{/if}
 							</a>
 						</ListRow>

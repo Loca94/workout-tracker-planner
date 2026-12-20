@@ -7,3 +7,9 @@
 		forest --prefersdark,
 		aqua;
 }
+
+/* Mixed from the text colour, so cards are darker than the page in a light theme and lighter in a dark one. */
+@theme inline {
+	--color-card: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
+	--color-card-hover: color-mix(in oklab, var(--color-base-content) 12%, var(--color-base-100));
+}

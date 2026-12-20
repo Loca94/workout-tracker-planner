@@ -7,7 +7,7 @@
 	let { class: className, children, actions, ...rest }: Props = $props();
 </script>
 
-<div class={['card border-base-300 bg-base-100 shadow-sm card-border', className]} {...rest}>
+<div class={['card bg-card', className]} {...rest}>
 	<div class="card-body p-4 text-base">
 		{@render children?.()}
 		{#if actions}
