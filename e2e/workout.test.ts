@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { savedSessions } from './savedSessions';
 
 const T0 = new Date('2026-01-05T08:00:00');
 
@@ -150,6 +151,16 @@ test('skip forward and back move between minutes', async ({ page }) => {
 	await page.getByRole('button', { name: 'Skip back' }).click();
 	await expect(page.getByText('Minute 2 / 9')).toBeVisible();
 	await expect(page.getByLabel('Time left: 01:00')).toBeVisible();
+
+	// Skipping past the last minute completes the workout.
+	for (let minute = 2; minute <= 9; minute++) {
+		await page.getByRole('button', { name: 'Skip forward' }).click();
+	}
+	await page.clock.runFor(1_000);
+	await expect(page.getByText('Done', { exact: true })).toBeVisible();
+	await expect
+		.poll(() => savedSessions(page))
+		.toMatchObject([{ status: 'completed', result: { completedIntervals: 9 } }]);
 });
 
 test('ending asks for confirmation, then shows the total time', async ({ page }) => {

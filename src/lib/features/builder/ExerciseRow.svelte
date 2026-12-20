@@ -43,11 +43,7 @@
 	const name = $derived(exercise?.name ?? 'Unknown exercise');
 	const summary = $derived.by(() => {
 		const variation = exercise && findVariation(exercise, row.variationId);
-		return itemLabel({
-			...itemFromRow(row),
-			exerciseName: name,
-			variationName: variation?.name ?? name
-		});
+		return itemLabel({ ...itemFromRow(row), variationName: variation?.name ?? name });
 	});
 
 	const kindOptions = [

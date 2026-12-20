@@ -3,13 +3,14 @@ import type { EnrichedItem } from '#lib/model/enrichWorkout.ts';
 import { intervalSegments } from './intervalSegments';
 
 const names = { exerciseId: 'x', variationId: 'x', exerciseName: 'X', variationName: 'X' };
+const noMuscles = { primary: [], secondary: [] };
 
 function reps(): EnrichedItem {
-	return { ...names, kind: 'reps', reps: 10, perSide: false };
+	return { ...names, muscles: noMuscles, kind: 'reps', reps: 10, perSide: false };
 }
 
 function hold(holdSec: number, perSide = false): EnrichedItem {
-	return { ...names, kind: 'hold', holdSec, perSide };
+	return { ...names, muscles: noMuscles, kind: 'hold', holdSec, perSide };
 }
 
 function kinds(segments: ReturnType<typeof intervalSegments>) {

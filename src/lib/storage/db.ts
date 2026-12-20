@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable } from 'dexie';
 import type { ActiveSession } from '#lib/model/activeSession.ts';
 import type { Exercise } from '#lib/model/exercise.ts';
+import type { Session } from '#lib/model/session.ts';
 import type { Workout } from '#lib/model/workout.ts';
 
 export class WorkoutPlannerDb extends Dexie {
@@ -8,6 +9,7 @@ export class WorkoutPlannerDb extends Dexie {
 	workouts!: EntityTable<Workout, 'id'>;
 	seededIds!: EntityTable<{ id: string }, 'id'>;
 	activeSession!: EntityTable<ActiveSession & { id: string }, 'id'>;
+	sessions!: EntityTable<Session, 'id'>;
 
 	constructor() {
 		super('workout-planner');
@@ -18,6 +20,7 @@ export class WorkoutPlannerDb extends Dexie {
 		});
 		this.version(2).stores({ seededIds: 'id' });
 		this.version(3).stores({ activeSession: 'id' });
+		this.version(4).stores({ sessions: 'id' });
 	}
 }
 

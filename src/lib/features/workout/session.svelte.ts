@@ -22,6 +22,8 @@ import type { ActiveSession } from '#lib/model/activeSession.ts';
 import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import type { PlaybackState, PlaybackStatus } from '#lib/model/playbackState.ts';
 import { clearActiveSession, saveActiveSession } from '#lib/storage/activeSessionRepo.ts';
+import { saveSession } from '#lib/storage/sessionRepo.ts';
+import { finishedSession } from './finishedSession';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
@@ -41,10 +43,12 @@ export class Session {
 	readonly rounds: RoundStats;
 	readonly wakeLock: ScreenWakeLock;
 
+	private readonly enriched: EnrichedWorkout;
 	private audio: AudioContext | undefined = $state.raw();
 	private abandoned: boolean = $state(false);
 
 	constructor(enriched: EnrichedWorkout, timeline: Timeline, saved?: ActiveSession) {
+		this.enriched = enriched;
 		this.timeline = timeline;
 
 		if (saved) {
@@ -73,7 +77,7 @@ export class Session {
 			if (audio) return () => void audio.close();
 		});
 
-		$effect(() => this.keepSaved(enriched));
+		$effect(() => this.keepSaved());
 	}
 
 	start(): void {
@@ -94,7 +98,10 @@ export class Session {
 	}
 
 	finish(): void {
+		if (this.status !== 'running' && this.status !== 'paused') return;
+
 		this.apply(finish);
+		void this.moveToHistory();
 	}
 
 	skipForward(): void {
@@ -133,15 +140,28 @@ export class Session {
 		this.playback = transition(this.playback, this.now);
 	}
 
-	private keepSaved(enriched: EnrichedWorkout): (() => void) | undefined {
-		if (this.abandoned || this.offeringResume || this.status === 'idle') return;
+	// The saved workout in progress goes only once the history has it.
+	private async moveToHistory(): Promise<void> {
+		const result = await saveSession(
+			finishedSession(crypto.randomUUID(), {
+				enriched: this.enriched,
+				timeline: this.timeline,
+				playback: this.playback,
+				roundMarksMs: this.roundMarksMs,
+				extraReps: this.extraReps
+			})
+		);
 
-		if (this.status === 'finished') {
-			void clearActiveSession();
-			return;
-		}
+		if (!result.ok) return console.error('Session not saved', result.problems);
 
-		const { playback, roundMarksMs } = this;
+		await clearActiveSession();
+	}
+
+	private keepSaved(): (() => void) | undefined {
+		if (this.abandoned || this.offeringResume) return;
+		if (this.status === 'idle' || this.status === 'finished') return;
+
+		const { enriched, playback, roundMarksMs } = this;
 		const save = () =>
 			void saveActiveSession({ enriched, playback, roundMarksMs, savedAt: Date.now() });
 
@@ -157,10 +177,7 @@ export class Session {
 
 		const tick = () => {
 			this.now = Date.now();
-			if (this.position.finished) {
-				this.playback = finish(this.playback, this.now);
-				return;
-			}
+			if (this.position.finished) return this.finish();
 			frame = requestAnimationFrame(tick);
 		};
 

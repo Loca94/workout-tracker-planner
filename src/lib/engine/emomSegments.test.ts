@@ -9,6 +9,7 @@ function item(variationName: string): EnrichedItem {
 		variationId: 'x',
 		exerciseName: variationName,
 		variationName,
+		muscles: { primary: [], secondary: [] },
 		reps: 10,
 		perSide: false
 	};

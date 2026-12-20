@@ -1,6 +1,6 @@
 # Local-first data
 
-Your exercises, your workouts and the workout in progress are stored in the browser, in IndexedDB. There is no server database and no account: every screen reads and writes on the device.
+Your exercises, your workouts, the workout in progress and the ones you have finished are stored in the browser, in IndexedDB. There is no server database and no account: every screen reads and writes on the device.
 
 ## Why local-first
 
@@ -22,6 +22,7 @@ The database is defined in `src/lib/storage/db.ts`:
 | `workouts`      | Workouts, which point to exercises and variations by id                       |
 | `seededIds`     | The ids of the starter data already added                                     |
 | `activeSession` | The workout in progress: one record at most (see [Resume](#resume-a-workout)) |
+| `sessions`      | Finished workouts                                                             |
 
 Every table is keyed by `id` and has no other index. The lists are small, so they are sorted by name in JavaScript.
 
@@ -88,4 +89,10 @@ Home then shows an "Unfinished workout" card, and the workout page offers **Resu
 - **You resume what you started**, even if the workout was edited or deleted since. That is why the record holds a copy and not just the workout's id.
 - **Resume takes a tap on the workout page**, which also turns the sound back on: browsers only allow audio to start inside a tap.
 
-The record is removed when the workout finishes, when you discard it, or when you leave the workout page on purpose. There is only one, so starting another workout replaces it. A record older than 6 hours is ignored.
+The record is removed once a finished workout is in the history, when you discard it, or when you leave the workout page on purpose. There is only one, so starting another workout replaces it. A record older than 6 hours is ignored.
+
+## Finished workouts
+
+A workout is saved to `sessions` as soon as it ends, so closing the app straight away doesn't lose it. It is `completed` when the timer ran to the end, and `abandoned` when you stopped it with End. Leaving the workout page saves nothing. No screen lists the sessions yet.
+
+A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.

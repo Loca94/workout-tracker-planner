@@ -1,0 +1,14 @@
+import { sessionSchema, type Session } from '#lib/model/session.ts';
+import { db } from './db';
+import { askToKeepStorage } from './persistentStorage';
+import { OK, schemaProblems, type WriteResult } from './writeResult';
+
+export async function saveSession(session: Session): Promise<WriteResult> {
+	const parsed = sessionSchema.safeParse(session);
+
+	if (!parsed.success) return schemaProblems(parsed.error);
+
+	await db.sessions.put(parsed.data);
+	askToKeepStorage();
+	return OK;
+}

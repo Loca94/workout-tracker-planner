@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { savedSessions } from './savedSessions';
 
 const T0 = new Date('2026-01-05T08:00:00');
 
@@ -36,6 +37,9 @@ test('after a reload, Resume carries on from where the page closed', async ({ pa
 	await page.getByRole('button', { name: 'End workout' }).click();
 	// The pages' database reads need the clock to move.
 	await page.clock.resume();
+	await expect
+		.poll(() => savedSessions(page))
+		.toMatchObject([{ status: 'abandoned', result: { kind: 'rounds' } }]);
 	await page.getByRole('link', { name: 'Back to home' }).click();
 
 	await expect(page.getByRole('link', { name: 'Play 20-minute AMRAP' })).toBeVisible();

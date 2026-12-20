@@ -8,6 +8,7 @@ function hold(holdSec: number, perSide: boolean): EnrichedHold {
 		variationId: 'couch-stretch',
 		exerciseName: 'Couch stretch',
 		variationName: 'Couch stretch',
+		muscles: { primary: [], secondary: [] },
 		holdSec,
 		perSide
 	};

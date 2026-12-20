@@ -6,7 +6,8 @@ const names = {
 	exerciseId: 'halo',
 	variationId: 'halo',
 	exerciseName: 'Halo',
-	variationName: 'Halo'
+	variationName: 'Halo',
+	muscles: { primary: [], secondary: [] }
 };
 
 describe('itemLabel', () => {
