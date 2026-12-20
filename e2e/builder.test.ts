@@ -172,13 +172,29 @@ test(
 	}
 );
 
-test('duplicate and remove rows; a workout without any can’t be saved', async ({ page }) => {
+test('move, duplicate and remove rows; a workout without any can’t be saved', async ({ page }) => {
 	await openBuilder(page, 'Swing, squat, halo EMOM');
 	await expect(rows(page)).toHaveCount(3);
 
 	await openRow(rows(page).nth(1));
 	await openRow(rows(page).first());
 	await expect(rows(page).nth(1).getByLabel('Variation')).toBeHidden();
+
+	await expect(page.getByRole('button', { name: 'Move exercise 1 up' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Move exercise 1 down' }).click();
+	await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();
+	await expect(rows(page).nth(1).getByLabel('Variation')).toBeVisible();
+	await page.getByRole('button', { name: 'Move exercise 2 down' }).click();
+	await expect(page.getByRole('button', { name: 'Move exercise 3 down' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Save' }).click();
+
+	await openEditor(page, 'Swing, squat, halo EMOM');
+	await expect(rows(page).nth(2).getByRole('group', { name: '3. Swing' })).toBeVisible();
+	await openRow(rows(page).nth(2));
+	await page.getByRole('button', { name: 'Move exercise 3 up' }).click();
+	await page.getByRole('button', { name: 'Move exercise 2 up' }).click();
+
+	await expect(rows(page).first().getByRole('group', { name: '1. Swing' })).toBeVisible();
 	await page.getByRole('button', { name: 'Duplicate exercise 1' }).click();
 	await expect(rows(page)).toHaveCount(4);
 	await expect(rows(page).nth(1).getByRole('group', { name: '2. Swing' })).toBeVisible();

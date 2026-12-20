@@ -52,6 +52,11 @@
 		draft.rows.push(...picked.map(newRow));
 	}
 
+	function move(index: number, offset: -1 | 1): void {
+		const [row] = draft.rows.splice(index, 1);
+		draft.rows.splice(index + offset, 0, row!);
+	}
+
 	function duplicate(index: number): void {
 		draft.rows.splice(index + 1, 0, copyRow(draft.rows[index]!));
 	}
@@ -177,7 +182,9 @@
 						<ExerciseRow
 							bind:row={draft.rows[index]!}
 							rowNumber={index + 1}
+							rowCount={draft.rows.length}
 							exercise={exercisesById.get(row.exerciseId)}
+							onmove={(offset) => move(index, offset)}
 							onduplicate={() => duplicate(index)}
 							onremove={() => remove(index)}
 						/>

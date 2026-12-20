@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ArrowDown, ArrowUp } from '@lucide/svelte';
 	import { itemLabel } from '#lib/format/itemLabel.ts';
 	import { findVariation, type Exercise } from '#lib/model/exercise.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -13,12 +14,22 @@
 	type Props = {
 		row: DraftRow;
 		rowNumber: number;
+		rowCount: number;
 		exercise: Exercise | undefined;
+		onmove: (offset: -1 | 1) => void;
 		onduplicate: () => void;
 		onremove: () => void;
 	};
 
-	let { row = $bindable(), rowNumber, exercise, onduplicate, onremove }: Props = $props();
+	let {
+		row = $bindable(),
+		rowNumber,
+		rowCount,
+		exercise,
+		onmove,
+		onduplicate,
+		onremove
+	}: Props = $props();
 
 	const variationOptions = $derived(
 		(exercise?.variations ?? []).map((variation) => ({
@@ -71,6 +82,20 @@
 	<Checkbox label="Done on each side" bind:checked={row.perSide} />
 
 	<div class="flex flex-wrap gap-3">
+		<Button
+			variant="secondary"
+			size="compact"
+			aria-label="Move exercise {rowNumber} up"
+			disabled={rowNumber === 1}
+			onclick={() => onmove(-1)}><ArrowUp aria-hidden="true" /></Button
+		>
+		<Button
+			variant="secondary"
+			size="compact"
+			aria-label="Move exercise {rowNumber} down"
+			disabled={rowNumber === rowCount}
+			onclick={() => onmove(1)}><ArrowDown aria-hidden="true" /></Button
+		>
 		<Button
 			variant="secondary"
 			size="compact"
