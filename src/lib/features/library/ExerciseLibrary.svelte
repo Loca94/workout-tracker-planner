@@ -18,6 +18,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import { isFiltering, matchesFilter, NO_FILTER, type ExerciseFilter } from './exerciseFilter';
 	import { filterFromParams, filterToParams } from './filterParams';
 
@@ -48,18 +49,17 @@
 	}
 </script>
 
-<main class="mx-auto max-w-2xl space-y-4 p-4">
-	<div class="flex items-center justify-between gap-4">
-		<h1 class="text-2xl font-bold">Exercises</h1>
+<PageLayout title="Exercises">
+	{#snippet actions()}
 		<ButtonLink href={resolve('/(app)/library/exercises/new')}>New exercise</ButtonLink>
-	</div>
+	{/snippet}
 
 	<Input
 		type="search"
 		bind:value={filter.query}
 		placeholder="Search exercises"
 		aria-label="Search exercises"
-		class="w-full"
+		class="w-full max-w-xl"
 	/>
 
 	<div role="group" aria-label="Category" class="flex flex-wrap gap-2">
@@ -104,7 +104,7 @@
 	{:else if shown.length === 0}
 		<p class="text-base-content/70">No exercises match.</p>
 	{:else}
-		<List aria-label="Exercises">
+		<List aria-label="Exercises" class="grid gap-x-6 md:grid-cols-2 xl:grid-cols-3">
 			{#each shown as exercise (exercise.id)}
 				<ListRow class="p-0">
 					<a
@@ -118,4 +118,4 @@
 			{/each}
 		</List>
 	{/if}
-</main>
+</PageLayout>

@@ -10,6 +10,7 @@
 	import Card from '#lib/ui/Card.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Menu from '#lib/ui/Menu.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import { workoutSummary } from './workoutSummary';
 
 	// The exercises are read too: the duration needs each hold's length and side.
@@ -38,11 +39,10 @@
 	}
 </script>
 
-<main class="mx-auto max-w-2xl space-y-4 p-4">
-	<div class="flex items-center justify-between gap-4">
-		<h1 class="text-2xl font-bold">Workouts</h1>
+<PageLayout title="Workouts">
+	{#snippet actions()}
 		<ButtonLink href={resolve('/(app)/builder/new')}>New workout</ButtonLink>
-	</div>
+	{/snippet}
 
 	{#if problems.length > 0}
 		<Alert>
@@ -58,10 +58,10 @@
 		<p class="text-base-content/70">No workouts yet.</p>
 	{:else}
 		{@const exercises = library.current.exercises}
-		<ul aria-label="Workouts" class="space-y-3">
+		<ul aria-label="Workouts" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
 			{#each library.current.workouts as workout (workout.id)}
 				<li>
-					<Card>
+					<Card class="h-full">
 						<div>
 							<p class="font-semibold">{workout.name}</p>
 							<p class="text-sm text-base-content/70">{workoutSummary(workout, exercises)}</p>
@@ -100,7 +100,7 @@
 			{/each}
 		</ul>
 	{/if}
-</main>
+</PageLayout>
 
 <Dialog bind:open={confirmingDelete} title="Delete {deleting?.name}?">
 	This can't be undone.

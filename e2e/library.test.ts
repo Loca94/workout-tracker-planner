@@ -18,7 +18,7 @@ async function openLibrary(page: Page): Promise<void> {
 }
 
 test('the Exercises tab lists the starter exercises A to Z', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/workouts');
 	await page
 		.getByRole('navigation', { name: 'Main' })
 		.getByRole('link', { name: 'Exercises' })
