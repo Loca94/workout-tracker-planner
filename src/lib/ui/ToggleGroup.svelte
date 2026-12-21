@@ -1,8 +1,20 @@
 <script lang="ts" generics="T extends string">
 	type Option = { value: T; label: string };
-	type Props = { label: string; options: Option[]; value: T; hideLabel?: boolean };
+	type Props = {
+		label: string;
+		options: Option[];
+		value: T;
+		hideLabel?: boolean;
+		disabled?: boolean;
+	};
 
-	let { label, options, value = $bindable(), hideLabel = false }: Props = $props();
+	let {
+		label,
+		options,
+		value = $bindable(),
+		hideLabel = false,
+		disabled = false
+	}: Props = $props();
 
 	const id = $props.id();
 </script>
@@ -17,6 +29,7 @@
 				value={option.value}
 				bind:group={value}
 				aria-label={option.label}
+				{disabled}
 				class="btn join-item min-h-11"
 			/>
 		{/each}

@@ -32,7 +32,7 @@ So the position is right on every frame, however late the frame arrives, and a s
 
 ## Step 1: build the timeline
 
-`buildTimeline(enriched, { prepSec })` takes a workout whose exercises have been looked up (`enrichWorkout()` in `src/lib/model/`) and returns:
+`buildTimeline(enriched, { prepSec, disabledAlerts })` takes a workout whose exercises have been looked up (`enrichWorkout()` in `src/lib/model/`) and returns:
 
 ```ts
 type Timeline = {
@@ -50,7 +50,7 @@ type Segment = {
 };
 ```
 
-Every timeline starts with a **prep** segment ("get ready"), 10 seconds by default; `prepSec: 0` leaves it out. Then each mode adds its own segments:
+Every timeline starts with a **prep** segment ("get ready"), 10 seconds by default; `prepSec: 0` leaves it out. The workout page passes the Settings page's choices: a prep of 5, 10 or 15 s, and the alert types switched off. The prep length is locked while an unfinished workout is saved, because a resumed workout is replayed from its elapsed time and a different prep would move that position. Then each mode adds its own segments:
 
 | Mode          | Segments                                                                                                                                                                                                                           |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,6 +82,8 @@ type Alert = {
 | `switch`   | When a hold changes from the left side to the right; replaces the countdown and `go` |
 | `halfway`  | Halfway through a work segment of 40 s or more                                       |
 | `end`      | When the workout ends                                                                |
+
+An alert type that is switched off in Settings is left out of the list when the timeline is built, so the scheduler never sees it.
 
 A flat, sorted list keeps playback simple: to find what should sound in the next two seconds, filter by `atMs`. There's no tree to walk and nothing to recalculate after a pause or a skip.
 
@@ -177,7 +179,7 @@ The screen also has to stay on. That part isn't in the engine: it lives with the
 | File                                                         | Role                                                                           |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `timeline.ts`                                                | The `Timeline`, `Segment` and `Alert` types, `segmentAt()` and `workStartMs()` |
-| `buildTimeline.ts`                                           | Adds the prep and picks the mode's segment builder                             |
+| `buildTimeline.ts`                                           | Adds the prep, picks the mode's segment builder and drops the disabled alerts  |
 | `emomSegments.ts`, `amrapSegments.ts`, `intervalSegments.ts` | One builder per mode                                                           |
 | `holdSegments.ts`                                            | Times a hold, splitting it into left and right                                 |
 | `alerts.ts`                                                  | Builds the sorted alert list from the segments                                 |

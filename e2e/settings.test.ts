@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+
+test('a picked theme survives a reload, and Auto goes back to the device’s', async ({ page }) => {
+	const html = page.locator('html');
+	await page.goto('/settings');
+
+	await page.getByRole('radio', { name: 'Aqua' }).check();
+	await expect(html).toHaveAttribute('data-theme', 'aqua');
+
+	await page.reload();
+	await expect(html).toHaveAttribute('data-theme', 'aqua');
+	await expect(page.getByRole('radio', { name: 'Aqua' })).toBeChecked();
+
+	await page.getByRole('radio', { name: 'Auto' }).check();
+	await expect(html).not.toHaveAttribute('data-theme');
+});
+
+test('the get-ready length and the alert switches are kept, and the timer uses them', async ({
+	page
+}) => {
+	await page.goto('/settings');
+	await expect(page.getByRole('radio', { name: '10 s' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Halfway' })).toBeChecked();
+
+	await page.getByRole('radio', { name: '15 s' }).check();
+	await page.getByRole('checkbox', { name: 'Halfway' }).uncheck();
+
+	await page.reload();
+	await expect(page.getByRole('radio', { name: '15 s' })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Halfway' })).not.toBeChecked();
+	await expect(page.getByRole('checkbox', { name: 'Countdown ticks (3, 2, 1)' })).toBeChecked();
+
+	await page.goto('/workout/sample-emom');
+	await expect(page.getByLabel('Time left: 00:15')).toBeVisible();
+});
+
+test('the get-ready length is locked while a workout is unfinished, and the alert switches are not', async ({
+	page
+}) => {
+	page.on('dialog', (dialog) => dialog.accept());
+	await page.goto('/workout/sample-emom');
+	await page.getByRole('button', { name: 'Start' }).click();
+	await page.goto('/settings');
+
+	await expect(page.getByRole('radio', { name: '15 s' })).toBeDisabled();
+	await expect(page.getByRole('checkbox', { name: 'Halfway' })).toBeEnabled();
+
+	await page.getByRole('link', { name: /Resume or discard/ }).click();
+	await page.getByRole('button', { name: 'Discard' }).click();
+	await page.goto('/settings');
+	await expect(page.getByRole('radio', { name: '15 s' })).toBeEnabled();
+});

@@ -1,3 +1,5 @@
+import type { AlertType } from '#lib/model/alertType.ts';
+
 export type SegmentKind = 'prep' | 'work' | 'rest';
 
 export type Side = 'L' | 'R';
@@ -9,8 +11,6 @@ export type Segment = {
 	itemIndex?: number;
 	side?: Side;
 };
-
-export type AlertType = 'tick' | 'go' | 'switch' | 'halfway' | 'end' | 'announce';
 
 export type Alert = {
 	atMs: number;

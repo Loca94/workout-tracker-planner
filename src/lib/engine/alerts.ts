@@ -1,4 +1,5 @@
-import type { Alert, AlertType, Segment } from './timeline';
+import type { AlertType } from '#lib/model/alertType.ts';
+import type { Alert, Segment } from './timeline';
 
 const TICK_SECONDS = [3, 2, 1];
 const ANNOUNCE_BEFORE_MS = 5_000;

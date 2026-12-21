@@ -1,4 +1,4 @@
-import type { AlertType } from './timeline';
+import type { AlertType } from '#lib/model/alertType.ts';
 
 type Voice = { frequency: number; beepSec: number; beeps: number };
 

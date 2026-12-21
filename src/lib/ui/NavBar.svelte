@@ -2,11 +2,10 @@
 	import type { ResolvedPathname } from '$app/types';
 	import type { LucideIcon } from '@lucide/svelte';
 
-	type Entry = { label: string; icon: LucideIcon };
-	type Item = Entry & { href: ResolvedPathname; current: boolean };
-	type Props = { label: string; items: Item[]; action: Entry & { onclick: () => void } };
+	type Item = { label: string; icon: LucideIcon; href: ResolvedPathname; current: boolean };
+	type Props = { label: string; items: Item[] };
 
-	let { label, items, action }: Props = $props();
+	let { label, items }: Props = $props();
 
 	const itemClass = 'min-h-14 content-center items-center justify-center';
 </script>
@@ -31,16 +30,5 @@
 				</a>
 			</li>
 		{/each}
-		<li class="flex-1 md:flex-none">
-			<button
-				type="button"
-				class={itemClass}
-				aria-label={action.label}
-				title={action.label}
-				onclick={action.onclick}
-			>
-				<action.icon class="size-6" />
-			</button>
-		</li>
 	</ul>
 </nav>

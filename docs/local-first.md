@@ -23,12 +23,13 @@ The database is defined in `src/lib/storage/db.ts`:
 | `seededIds`     | The ids of the starter data already added                                     |
 | `activeSession` | The workout in progress: one record at most (see [Resume](#resume-a-workout)) |
 | `sessions`      | Finished workouts                                                             |
+| `settings`      | The Settings page's choices: one record, with the defaults when none is saved |
 
 Every table is keyed by `id` and has no other index. The lists are small, so they are sorted by name in JavaScript.
 
 Each change to the tables is a new `this.version(n)` next to the earlier ones, which lets Dexie upgrade a database that already exists without losing what's in it.
 
-The theme you pick is not in the database: it is one value in `localStorage`, so it can be applied before the page is drawn.
+The theme you pick is the exception, and not in the database: it is one value in `localStorage`, so it can be applied before the page is drawn.
 
 ## The repository layer
 

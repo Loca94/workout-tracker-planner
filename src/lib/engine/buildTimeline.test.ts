@@ -49,6 +49,16 @@ describe('buildTimeline', () => {
 		expect(timeline.totalMs).toBe(5_000 + 9 * 60_000);
 	});
 
+	it('leaves out the alerts that are switched off', () => {
+		const all = buildTimeline(emom).alerts;
+		const timeline = buildTimeline(emom, { disabledAlerts: ['halfway', 'tick'] });
+
+		expect(all.some((alert) => alert.type === 'tick')).toBe(true);
+		expect(timeline.alerts.length).toBeGreaterThan(0);
+		expect(timeline.alerts.map((alert) => alert.type)).not.toContain('tick');
+		expect(timeline.alerts.map((alert) => alert.type)).not.toContain('halfway');
+	});
+
 	it('leaves out the prep when it is 0', () => {
 		const timeline = buildTimeline(emom, { prepSec: 0 });
 
