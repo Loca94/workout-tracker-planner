@@ -9,6 +9,10 @@ export async function getSettings(): Promise<Settings> {
 	return parsed.success ? parsed.data : DEFAULT_SETTINGS;
 }
 
+export function settingsRecord(settings: Settings): Settings & { id: string } {
+	return { ...settingsSchema.parse(settings), id: ONLY_ID };
+}
+
 export async function saveSettings(settings: Settings): Promise<void> {
-	await db.settings.put({ ...settingsSchema.parse(settings), id: ONLY_ID });
+	await db.settings.put(settingsRecord(settings));
 }

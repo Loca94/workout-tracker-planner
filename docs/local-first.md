@@ -8,7 +8,9 @@ Your exercises, your workouts, the workout in progress and the ones you have fin
 - **No waiting on a network.** A save is a local write, so there is no request that can be slow or fail halfway through a workout.
 - **Nothing to sign up for.** The app is ready on the first visit, with starter exercises and workouts.
 
-The other side of it: the data lives in one browser on one device. There is no backup and no sync, so clearing the site's data removes it. The browser can also remove it on its own, when the device runs short of space or, in Safari, when the site hasn't been visited for a while. After your first save the app asks the browser to keep the storage (`navigator.storage.persist()`). The browser may say no, and Safari doesn't document that a yes covers the unvisited-site rule. The app's pages still come from the web server, so opening or reloading it needs a connection.
+The other side of it: the data lives in one browser on one device. There is no sync, so clearing the site's data removes it. The browser can also remove it on its own, when the device runs short of space or, in Safari, when the site hasn't been visited for a while. After your first save the app asks the browser to keep the storage (`navigator.storage.persist()`). The browser may say no, and Safari doesn't document that a yes covers the unvisited-site rule. The app's pages still come from the web server, so opening or reloading it needs a connection.
+
+The backup is a file you make yourself: Settings → Your data exports the exercises, workouts, sessions and settings as one JSON file, and imports one back. Import shows what the file holds, then either merges it (the file's copy wins where an id exists in both) or replaces what is on the device. A file with any invalid record is rejected whole, and so is one that would leave a workout without its exercise. Import is off while a workout is unfinished.
 
 ## Dexie
 

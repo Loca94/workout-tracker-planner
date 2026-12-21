@@ -5,12 +5,13 @@
 	import { PREP_SEC_CHOICES, type Settings } from '#lib/model/settings.ts';
 	import { getActiveSession } from '#lib/storage/activeSessionRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
-	import { saveSettings } from '#lib/storage/settingsRepo.ts';
+	import { getSettings, saveSettings } from '#lib/storage/settingsRepo.ts';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Fieldset from '#lib/ui/Fieldset.svelte';
 	import { applyTheme, savedTheme, THEME_CHOICES, type ThemeChoice } from '#lib/ui/theme.ts';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import { onMount } from 'svelte';
+	import DataBackup from './DataBackup.svelte';
 	import { withAlert } from './withAlert';
 
 	let { initial }: { initial: Settings } = $props();
@@ -37,6 +38,10 @@
 	function change(next: Settings): void {
 		settings = next;
 		void saveSettings(next);
+	}
+
+	async function reloadSettings(): Promise<void> {
+		settings = await getSettings();
 	}
 
 	function pickPrep(value: string): void {
@@ -87,3 +92,5 @@
 		/>
 	{/each}
 </Fieldset>
+
+<DataBackup unfinished={inProgress.current?.enriched.workout} onimported={reloadSettings} />

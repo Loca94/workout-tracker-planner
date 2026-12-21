@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('a picked theme survives a reload, and Auto goes back to the device’s', async ({ page }) => {
@@ -49,4 +50,40 @@ test('the get-ready length is locked while a workout is unfinished, and the aler
 	await page.getByRole('button', { name: 'Discard' }).click();
 	await page.goto('/settings');
 	await expect(page.getByRole('radio', { name: '15 s' })).toBeEnabled();
+});
+
+test('a backup can be exported, rejected when bad, and imported with Replace', async ({ page }) => {
+	await page.goto('/settings');
+
+	const download = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Export backup' }).click();
+	const file = await download;
+	expect(file.suggestedFilename()).toMatch(/^workout-planner-backup-\d{4}-\d{2}-\d{2}\.json$/);
+	const backup = JSON.parse(await readFile((await file.path()) ?? '', 'utf8'));
+
+	const input = page.getByLabel('Import a backup');
+	await input.setInputFiles({
+		name: 'notes.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from('{}')
+	});
+	await expect(page.getByRole('alert')).toContainText('app:');
+
+	const kept = { ...backup, workouts: backup.workouts.slice(0, 1) };
+	await input.setInputFiles({
+		name: 'backup.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify(kept))
+	});
+	const choice = page.getByRole('dialog', { name: 'Import this backup?' });
+	await expect(choice).toContainText('1 workout');
+	await choice.getByRole('button', { name: 'Replace' }).click();
+	await page
+		.getByRole('dialog', { name: 'Replace everything?' })
+		.getByRole('button', { name: 'Replace everything' })
+		.click();
+	await expect(page.getByRole('status')).toContainText('Imported');
+
+	await page.goto('/workouts');
+	await expect(page.getByRole('link', { name: /^Play / })).toHaveCount(1);
 });
