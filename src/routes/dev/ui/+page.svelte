@@ -15,7 +15,6 @@
 	import Kbd from '#lib/ui/Kbd.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
-	import Menu from '#lib/ui/Menu.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import Radio from '#lib/ui/Radio.svelte';
 	import Select from '#lib/ui/Select.svelte';
@@ -155,14 +154,6 @@
 		<Disclosure label="Muscles">
 			<p>Hidden until asked for.</p>
 		</Disclosure>
-	</section>
-
-	<section class="space-y-3">
-		<h2 class="text-lg font-semibold">Menu</h2>
-		<Menu
-			label="More actions"
-			items={[{ text: 'Duplicate', label: 'Duplicate', onclick: () => (lastChoice = 'duplicate') }]}
-		/>
 	</section>
 
 	<section class="space-y-3">

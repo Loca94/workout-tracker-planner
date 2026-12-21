@@ -52,8 +52,7 @@ test('Home offers the workout you started, even once it is deleted', async ({ pa
 	page.on('dialog', (dialog) => dialog.accept());
 	await page.clock.resume();
 	await page.goto('/workouts');
-	await page.getByRole('button', { name: 'More actions for 20-minute AMRAP' }).click();
-	await page.getByRole('button', { name: 'Delete' }).click();
+	await page.getByRole('button', { name: 'Delete 20-minute AMRAP' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 	await page.goto('/');
 

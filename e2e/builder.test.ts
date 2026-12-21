@@ -8,11 +8,10 @@ function card(page: Page, name: string): Locator {
 }
 
 async function openEditor(page: Page, name: string): Promise<void> {
-	await page.getByRole('button', { name: `More actions for ${name}` }).click();
 	await page.getByRole('link', { name: `Edit ${name}` }).click();
 }
 
-// The list comes from the database, so its menus only show once the page has hydrated.
+// The list comes from the database, so its links only show once the page has hydrated.
 async function openBuilder(page: Page, name: string): Promise<void> {
 	await page.goto('/workouts');
 	await openEditor(page, name);

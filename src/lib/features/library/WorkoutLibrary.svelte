@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Star } from '@lucide/svelte';
+	import { Copy, Pencil, Play, Star, Trash2 } from '@lucide/svelte';
 	import type { Workout } from '#lib/model/workout.ts';
 	import { listExercises } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
@@ -15,7 +15,6 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
-	import Menu from '#lib/ui/Menu.svelte';
 	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import { workoutSummary } from './workoutSummary';
 
@@ -89,29 +88,35 @@
 								href={resolve('/workout/[id]', { id: workout.id })}
 								aria-label="Play {workout.name}"
 							>
-								Play
+								<Play aria-hidden="true" />
 							</ButtonLink>
-							<Menu
-								label="More actions for {workout.name}"
-								class="ml-auto"
-								items={[
-									{
-										text: 'Edit',
-										label: `Edit ${workout.name}`,
-										href: resolve('/(app)/builder/[id]', { id: workout.id })
-									},
-									{
-										text: 'Duplicate',
-										label: `Duplicate ${workout.name}`,
-										onclick: () => duplicate(workout)
-									},
-									{
-										text: 'Delete',
-										label: `Delete ${workout.name}`,
-										onclick: () => askToDelete(workout)
-									}
-								]}
-							/>
+							<ButtonLink
+								href={resolve('/(app)/builder/[id]', { id: workout.id })}
+								variant="secondary"
+								size="compact"
+								class="ml-auto btn-ghost"
+								aria-label="Edit {workout.name}"
+							>
+								<Pencil aria-hidden="true" />
+							</ButtonLink>
+							<Button
+								variant="secondary"
+								size="compact"
+								class="btn-ghost"
+								aria-label="Duplicate {workout.name}"
+								onclick={() => duplicate(workout)}
+							>
+								<Copy aria-hidden="true" />
+							</Button>
+							<Button
+								variant="secondary"
+								size="compact"
+								class="btn-ghost"
+								aria-label="Delete {workout.name}"
+								onclick={() => askToDelete(workout)}
+							>
+								<Trash2 aria-hidden="true" />
+							</Button>
 						{/snippet}
 					</Card>
 				</li>

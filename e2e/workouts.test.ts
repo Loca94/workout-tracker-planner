@@ -13,11 +13,6 @@ async function openWorkouts(page: Page): Promise<void> {
 	await expect(workouts(page).first()).toBeVisible();
 }
 
-async function chooseFromMenu(page: Page, workout: string, action: string): Promise<void> {
-	await page.getByRole('button', { name: `More actions for ${workout}` }).click();
-	await page.getByRole('button', { name: `${action} ${workout}`, exact: true }).click();
-}
-
 test('Workouts lists the starter workouts A to Z with mode, duration and size', async ({
 	page
 }) => {
@@ -35,9 +30,8 @@ test('Workouts lists the starter workouts A to Z with mode, duration and size', 
 test('duplicate a workout; the copy is still there after a reload', async ({ page }) => {
 	await openWorkouts(page);
 
-	await chooseFromMenu(page, 'Swing Tabata', 'Duplicate');
+	await page.getByRole('button', { name: 'Duplicate Swing Tabata' }).click();
 	await expect(names(page)).toContainText(['Swing Tabata', 'Swing Tabata (copy)']);
-	await expect(page.getByRole('button', { name: 'Duplicate Swing Tabata' })).toBeHidden();
 
 	await page.reload();
 	await expect(workouts(page)).toHaveCount(5);
@@ -69,12 +63,12 @@ test('delete asks first; Cancel keeps the workout, Delete removes it for good', 
 	await openWorkouts(page);
 	const dialog = page.getByRole('dialog', { name: 'Delete Swing Tabata?' });
 
-	await chooseFromMenu(page, 'Swing Tabata', 'Delete');
+	await page.getByRole('button', { name: 'Delete Swing Tabata' }).click();
 	await dialog.getByRole('button', { name: 'Cancel' }).click();
 	await expect(dialog).toBeHidden();
 	await expect(workouts(page)).toHaveCount(4);
 
-	await chooseFromMenu(page, 'Swing Tabata', 'Delete');
+	await page.getByRole('button', { name: 'Delete Swing Tabata' }).click();
 	await dialog.getByRole('button', { name: 'Delete' }).click();
 	await expect(workouts(page)).toHaveCount(3);
 	await expect(names(page)).not.toContainText(['Swing Tabata']);
