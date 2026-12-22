@@ -1,7 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { onMount } from 'svelte';
-	import favicon from '#lib/assets/favicon.svg';
+	import { pwaInfo } from 'virtual:pwa-info';
 	import { applyStarterData } from '#lib/storage/starterData.ts';
 	import type { LayoutProps } from './$types';
 
@@ -13,7 +13,10 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	{#if pwaInfo}
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- a fixed tag the PWA plugin builds -->
+		{@html pwaInfo.webManifest.linkTag}
+	{/if}
 </svelte:head>
 
 {@render children()}
