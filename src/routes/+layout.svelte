@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { onMount } from 'svelte';
 	import { pwaInfo } from 'virtual:pwa-info';
+	import { registerSW } from 'virtual:pwa-register';
 	import { applyStarterData } from '#lib/storage/starterData.ts';
 	import type { LayoutProps } from './$types';
 
@@ -9,6 +10,7 @@
 
 	onMount(() => {
 		void applyStarterData();
+		registerSW({ immediate: true });
 	});
 </script>
 

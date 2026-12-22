@@ -8,8 +8,6 @@ import { applyStarterData } from '#lib/storage/starterData.ts';
 import { getWorkout } from '#lib/storage/workoutRepo.ts';
 import type { PageLoad } from './$types';
 
-export const ssr = false;
-
 export const load: PageLoad = async ({ params }) => {
 	const [saved, settings] = await Promise.all([getActiveSession(Date.now()), getSettings()]);
 

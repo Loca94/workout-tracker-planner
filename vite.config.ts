@@ -16,15 +16,13 @@ export default defineConfig({
 				compilerOptions: {
 					runes: forceRunesOutsideDependencies
 				},
-				adapter: adapter()
+				adapter: adapter(),
+				// The prerendered shell opens every route, so its asset links can't be relative to the page.
+				paths: { relative: false }
 			},
 			{
-				// The offline app shell turns these on: until then the worker is built but never registered,
-				// and there is no prerendered page for its default glob to find.
+				// Registered from the root layout instead.
 				injectRegister: false,
-				// SvelteKit's relative paths would make the manifest link break on nested pages.
-				base: '/',
-				generateSW: { globStrict: false },
 				manifest: {
 					name: 'Workout Planner',
 					short_name: 'Workouts',
