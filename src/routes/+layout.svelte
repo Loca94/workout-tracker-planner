@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { onMount } from 'svelte';
 	import { pwaInfo } from 'virtual:pwa-info';
+	import { appInstall } from '#lib/features/appInstall/appInstall.svelte.ts';
 	import { appUpdate } from '#lib/features/appUpdate/appUpdate.svelte.ts';
 	import { applyStarterData } from '#lib/storage/starterData.ts';
 	import type { LayoutProps } from './$types';
@@ -11,6 +12,7 @@
 	onMount(() => {
 		void applyStarterData();
 		appUpdate.start();
+		appInstall.start();
 	});
 </script>
 

@@ -87,3 +87,25 @@ test('a backup can be exported, rejected when bad, and imported with Replace', a
 	await page.goto('/workouts');
 	await expect(page.getByRole('link', { name: /^Play / })).toHaveCount(1);
 });
+
+test('Install app shows when the browser offers it, and opens the browser’s prompt', async ({
+	page
+}) => {
+	await page.goto('/settings');
+	const app = page.getByRole('group', { name: 'App' });
+	await expect(app).toContainText('use your browser’s menu');
+
+	// Headless Chromium never offers an install, so the test sends the event itself.
+	await page.evaluate(() => {
+		const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+			prompt: async () => {
+				document.body.dataset.installPrompted = 'yes';
+			}
+		});
+		window.dispatchEvent(offer);
+	});
+	await app.getByRole('button', { name: 'Install app' }).click();
+
+	await expect(page.locator('body')).toHaveAttribute('data-install-prompted', 'yes');
+	await expect(app.getByRole('button', { name: 'Install app' })).toBeHidden();
+});
