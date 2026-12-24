@@ -6,6 +6,8 @@
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
+	import BarChart from '#lib/ui/charts/BarChart.svelte';
+	import LineChart from '#lib/ui/charts/LineChart.svelte';
 	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Collapse from '#lib/ui/Collapse.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
@@ -25,6 +27,14 @@
 	import Textarea from '#lib/ui/Textarea.svelte';
 
 	const variants: ButtonVariant[] = ['primary', 'secondary', 'danger'];
+
+	const weeklyVolume = [1240, 980, 0, 1510, 1820, 1650, 2100, 1900, 0, 2380, 2250, 2610].map(
+		(value, index) => ({ label: `W${index + 1}`, value })
+	);
+	const roundsPerSession = [6, 7, 7, 8, 7, 9, 10, 10].map((value, index) => ({
+		label: `${index + 3} Dec`,
+		value
+	}));
 
 	let reps = $state(0);
 	let load = $state(16);
@@ -186,6 +196,23 @@
 			<p class="font-semibold">A card</p>
 			<p class="text-sm text-base-content/70">For lists and panels.</p>
 		</Card>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Charts</h2>
+		<BarChart
+			points={weeklyVolume}
+			formatValue={(value) => `${value.toLocaleString()} kg`}
+			labelHeading="Week"
+			valueHeading="Volume"
+		/>
+		<LineChart
+			points={roundsPerSession}
+			formatValue={(value) => `${value} rounds`}
+			labelHeading="Session"
+			valueHeading="Rounds"
+		/>
+		<BarChart points={[]} formatValue={String} labelHeading="Week" valueHeading="Volume" />
 	</section>
 
 	<section class="space-y-3">

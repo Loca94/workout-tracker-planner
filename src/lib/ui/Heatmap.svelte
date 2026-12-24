@@ -30,16 +30,13 @@
 		children
 	}: Props = $props();
 
-	const LEVEL_CLASSES = ['bg-base-content/10', 'bg-(--heat)/35', 'bg-(--heat)/65', 'bg-(--heat)'];
-
-	// The theme's primary hue at a fixed strength: pastel's own primary is too pale to tell levels apart.
-	const heat = '[--heat:oklch(from_var(--color-primary)_0.6_0.18_h)]';
+	const LEVEL_CLASSES = ['bg-base-content/10', 'bg-chart/35', 'bg-chart/65', 'bg-chart'];
 
 	const columns = $derived(`repeat(${columnLabels.length}, minmax(0, 1fr))`);
 	const rows = $derived(`repeat(${rowLabels.length}, auto)`);
 </script>
 
-<div class={[heat, 'grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-xs text-base-content/70']}>
+<div class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-xs text-base-content/70">
 	<span></span>
 	<div class="grid gap-1" style:grid-template-columns={columns}>
 		{#each columnLabels as label, index (index)}
@@ -77,7 +74,7 @@
 	</div>
 </div>
 
-<div class={[heat, 'flex flex-wrap items-center justify-between gap-3']}>
+<div class="flex flex-wrap items-center justify-between gap-3">
 	<div>{@render children?.()}</div>
 	<div class="flex items-center gap-1 text-xs text-base-content/70">
 		Less

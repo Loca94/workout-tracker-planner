@@ -12,4 +12,6 @@
 @theme inline {
 	--color-card: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
 	--color-card-hover: color-mix(in oklab, var(--color-base-content) 12%, var(--color-base-100));
+	/* The primary hue at a fixed strength for charts: pastel's own primary is too pale to read as data. */
+	--color-chart: oklch(from var(--color-primary) 0.6 0.18 h);
 }
