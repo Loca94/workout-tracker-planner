@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import UpdatePrompt from '#lib/features/appUpdate/UpdatePrompt.svelte';
 	import NavBar from '#lib/ui/NavBar.svelte';
 	import { BookOpen, Dumbbell, History, House, Settings } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
@@ -32,3 +33,6 @@
 		{@render children()}
 	</div>
 </div>
+
+<!-- Not on the workout page: an update never interrupts a set. -->
+<UpdatePrompt />
