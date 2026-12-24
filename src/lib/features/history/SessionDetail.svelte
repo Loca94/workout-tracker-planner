@@ -15,6 +15,7 @@
 	import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
 	import SessionFields from '#lib/features/session/SessionFields.svelte';
 	import { sessionResult } from '#lib/features/session/sessionResult.ts';
+	import WorkoutProgress from '#lib/features/session/WorkoutProgress.svelte';
 
 	let { id }: { id: string } = $props();
 
@@ -66,6 +67,8 @@
 					<RoundDurationList durationsMs={session.result.roundDurationsMs} />
 				</section>
 			{/if}
+
+			<WorkoutProgress {session} />
 
 			<SessionFields {record} />
 

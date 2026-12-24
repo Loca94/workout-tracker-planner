@@ -17,3 +17,7 @@ export function monthShortLabel(date: Date): string {
 export function sessionDayLabel(date: Date): string {
 	return `${weekdayShortLabel(date)} ${dayMonthLabel(date)}`;
 }
+
+export function dayMonthShortLabel(date: Date): string {
+	return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}

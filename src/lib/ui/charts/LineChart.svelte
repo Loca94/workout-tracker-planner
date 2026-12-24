@@ -7,9 +7,11 @@
 		formatValue: (value: number) => string;
 		labelHeading: string;
 		valueHeading: string;
+		/** The point selected until you pick another; the latest when left out. */
+		initialIndex?: number;
 	};
 
-	let { points, formatValue, labelHeading, valueHeading }: Props = $props();
+	let { points, formatValue, labelHeading, valueHeading, initialIndex }: Props = $props();
 
 	const HEIGHT = 180;
 	const MARGIN = { top: 8, right: 8, bottom: 24, left: 40 };
@@ -28,9 +30,10 @@
 		points.map((point, index) => `${bandCenter(index)},${y(point.value)}`).join(' ')
 	);
 	const maxLabels = $derived(Math.floor(plotWidth / MIN_LABEL_SPACING));
-	const selectedIndex = $derived(
-		pickedIndex !== undefined && pickedIndex < points.length ? pickedIndex : points.length - 1
-	);
+	const selectedIndex = $derived.by(() => {
+		const index = pickedIndex ?? initialIndex;
+		return index !== undefined && index < points.length ? index : points.length - 1;
+	});
 	const selected = $derived(points[selectedIndex]);
 
 	function y(value: number): number {

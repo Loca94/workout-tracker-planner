@@ -106,6 +106,8 @@ A row opens the session: its exercises, the round durations of an AMRAP, and the
 
 Both screens say **New personal record** when a completed session beats every earlier completed session of the same plan: the same workout, settings and exercises, with loads left out so going heavier stays comparable. It must have no exercise lighter than in those sessions, and either more rounds (then more extra reps) in an AMRAP, or at least one exercise heavier in an EMOM or Intervals workout. The first session of a plan sets the bar. Records aren't stored: they're worked out from the history each time, so correcting or deleting a session updates them.
 
+A session's page in History also charts **Progress** over the last 20 completed sessions of the same plan: rounds and average round time for an AMRAP, volume (kg × reps) for an EMOM or Intervals workout. Each chart has a **Show data** table with the exact values.
+
 A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.
 
 **Home** reads the same records: its contribution graph, the week or month totals, the streak of weeks in a row with a session (a week without one yet doesn't break it until it ends), and the last result on each suggested workout. Home suggests every favourite workout first (the star in Workouts), then the ones trained most recently, up to at least 3.
