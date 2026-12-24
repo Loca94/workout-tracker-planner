@@ -108,4 +108,4 @@ Both screens say **New personal record** when a completed session beats every ea
 
 A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.
 
-**Home** reads the same records: its contribution graph and the week or month totals, and the last result on each suggested workout. Home suggests every favourite workout first (the star in Workouts), then the ones trained most recently, up to at least 3.
+**Home** reads the same records: its contribution graph, the week or month totals, the streak of weeks in a row with a session (a week without one yet doesn't break it until it ends), and the last result on each suggested workout. Home suggests every favourite workout first (the star in Workouts), then the ones trained most recently, up to at least 3.

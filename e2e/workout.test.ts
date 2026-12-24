@@ -192,11 +192,11 @@ test('ending asks for confirmation, shows the total time and adds it to History'
 	await expect(session).toContainText('00:30 · 0 of 9 intervals');
 	await expect(session).toContainText('Ended early');
 
-	// Home counts it, and offers that workout first.
+	// Home counts it, starts a streak, and offers that workout first.
 	await page.getByRole('link', { name: 'Home' }).click();
-	await expect(page.getByRole('region', { name: 'Training' })).toContainText(
-		'1 session and 1 minute this week.'
-	);
+	const training = page.getByRole('region', { name: 'Training' });
+	await expect(training).toContainText('1 session and 1 minute this week.');
+	await expect(training).toContainText('1-week streak.');
 	const first = page
 		.getByRole('list', { name: 'Suggested workouts' })
 		.getByRole('listitem')
