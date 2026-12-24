@@ -1,16 +1,6 @@
-import { on } from 'svelte/events';
-import { createSubscriber } from 'svelte/reactivity';
+import { pageIsVisible } from './pageVisibility.svelte';
 
 export type WakeLockStatus = 'off' | 'on' | 'unsupported' | 'refused';
-
-const subscribeToVisibility = createSubscriber((update) =>
-	on(document, 'visibilitychange', update)
-);
-
-function pageIsVisible(): boolean {
-	subscribeToVisibility();
-	return document.visibilityState === 'visible';
-}
 
 export class ScreenWakeLock {
 	status: WakeLockStatus = $state('off');

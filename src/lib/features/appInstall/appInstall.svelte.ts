@@ -1,4 +1,4 @@
-import { isAppleMobile } from './appleMobile';
+import { isAppleMobile } from '#lib/features/appleMobile.ts';
 
 // Chromium only: not in TypeScript's DOM types.
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void> };

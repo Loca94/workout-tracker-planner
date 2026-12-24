@@ -17,13 +17,23 @@ const CLICK_FREE_FADE_SEC = 0.01;
 
 export type ScheduledSound = { startsAt: number; endsAt: number; cancel: () => void };
 
+// Safari's Audio Session API, not yet in TypeScript's DOM types.
+type NavigatorWithAudioSession = Navigator & { audioSession?: { type: string } };
+
 export function createAudioContextDuringTap(): AudioContext | undefined {
 	if (typeof AudioContext === 'undefined') return undefined;
 
+	mixWithOtherAudio();
 	const context = new AudioContext();
 	unlockIosAudio(context);
 
 	return context;
+}
+
+// Beeps play over the music you're listening to; on an iPhone, the silent switch mutes them.
+function mixWithOtherAudio(): void {
+	const audioSession = (navigator as NavigatorWithAudioSession).audioSession;
+	if (audioSession) audioSession.type = 'ambient';
 }
 
 function unlockIosAudio(context: AudioContext): void {

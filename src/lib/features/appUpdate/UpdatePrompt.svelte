@@ -4,7 +4,9 @@
 </script>
 
 {#if appUpdate.showPrompt}
-	<div class="toast toast-center z-20 mb-20 md:toast-end md:mb-0">
+	<div
+		class="toast toast-center z-20 mb-[calc(--spacing(20)+env(safe-area-inset-bottom))] md:toast-end md:mb-0"
+	>
 		<div role="status" class="alert flex-wrap justify-center bg-card">
 			<span>New version available</span>
 			<div class="flex gap-2">

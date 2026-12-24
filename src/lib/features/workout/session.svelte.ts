@@ -24,6 +24,7 @@ import type { PlaybackState, PlaybackStatus } from '#lib/model/playbackState.ts'
 import { clearActiveSession, saveActiveSession } from '#lib/storage/activeSessionRepo.ts';
 import { finishedSession } from './finishedSession';
 import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
+import { pageIsVisible } from './pageVisibility.svelte';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
@@ -75,6 +76,11 @@ export class Session {
 		$effect(() => {
 			const audio = this.audio;
 			if (audio) return () => void audio.close();
+		});
+
+		// iOS suspends the audio while the app is in the background, and doesn't resume it on return.
+		$effect(() => {
+			if (this.audio && pageIsVisible()) void this.audio.resume();
 		});
 
 		$effect(() => this.keepSaved());

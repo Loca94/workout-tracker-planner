@@ -23,13 +23,13 @@
 	}
 </script>
 
-<div class="min-h-dvh md:flex">
+<div class="min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:flex">
 	<NavBar
 		label="Main"
 		items={navItems.map((item) => ({ ...item, current: isCurrent(item.href) }))}
 	/>
 
-	<div class="min-w-0 flex-1 pb-18 md:pb-0">
+	<div class="min-w-0 flex-1 pb-[calc(--spacing(18)+env(safe-area-inset-bottom))] md:pb-0">
 		{@render children()}
 	</div>
 </div>
