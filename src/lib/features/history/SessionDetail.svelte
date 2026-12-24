@@ -10,6 +10,7 @@
 	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import DeleteSession from '#lib/features/session/DeleteSession.svelte';
 	import ExtraReps from '#lib/features/session/ExtraReps.svelte';
+	import PersonalRecordBadge from '#lib/features/session/PersonalRecordBadge.svelte';
 	import RoundDurationList from '#lib/features/session/RoundDurationList.svelte';
 	import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
 	import SessionFields from '#lib/features/session/SessionFields.svelte';
@@ -44,6 +45,7 @@
 
 			<div class="flex flex-col items-start gap-3">
 				<p class="text-2xl font-bold">{sessionResult(session)}</p>
+				<PersonalRecordBadge {session} />
 				<ExtraReps {record} />
 			</div>
 

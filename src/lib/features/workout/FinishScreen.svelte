@@ -5,6 +5,7 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import DeleteSession from '#lib/features/session/DeleteSession.svelte';
 	import ExtraReps from '#lib/features/session/ExtraReps.svelte';
+	import PersonalRecordBadge from '#lib/features/session/PersonalRecordBadge.svelte';
 	import RoundDurationList from '#lib/features/session/RoundDurationList.svelte';
 	import type { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
 	import SessionFields from '#lib/features/session/SessionFields.svelte';
@@ -24,6 +25,7 @@
 	</div>
 
 	<p class="text-3xl font-bold">{sessionResult(session)}</p>
+	<PersonalRecordBadge {session} />
 	<ExtraReps {record} />
 	<p class="text-xl">
 		Total time <span class="font-semibold tabular-nums">{formatClock(session.activeMs)}</span>

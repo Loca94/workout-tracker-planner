@@ -4,10 +4,10 @@ import { savedSessions } from './savedSessions';
 const T0 = new Date('2026-01-05T08:00:00');
 
 /** Opens a workout with the page clock frozen: time only moves on `page.clock.runFor`. */
-async function openWorkout(page: Page, id: string): Promise<void> {
-	await page.clock.install({ time: T0 });
+async function openWorkout(page: Page, id: string, time = T0): Promise<void> {
+	await page.clock.install({ time });
 	await page.goto(`/workout/${id}`);
-	await page.clock.pauseAt(new Date(T0.getTime() + 60_000));
+	await page.clock.pauseAt(new Date(time.getTime() + 60_000));
 }
 
 /** The timer column: from lg up, the workout plan beside it repeats the exercise names. */
@@ -330,6 +330,36 @@ test('the AMRAP summary shows the rounds, and your changes update the saved sess
 	await expect(page).toHaveURL('/history');
 	await expect(page.getByText('No sessions yet')).toBeVisible();
 	expect(await savedSessions(page)).toEqual([]);
+});
+
+test('a heavier EMOM than last time shows a new personal record, also in History', async ({
+	page
+}) => {
+	const record = page.getByText('New personal record');
+
+	for (const hoursLater of [0, 1]) {
+		await openWorkout(page, 'sample-emom', new Date(T0.getTime() + hoursLater * 3_600_000));
+		await startWorkout(page);
+		for (let minute = 0; minute <= 9; minute++) {
+			await page.getByRole('button', { name: 'Skip forward' }).click();
+		}
+		await page.clock.runFor(1_000);
+		await expect(page.getByText('Done', { exact: true })).toBeVisible();
+		await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+		// The first session sets the bar; the second matches it until a load goes up.
+		await expect(record).toBeHidden();
+	}
+
+	await page.getByText('Change loads').click();
+	await page.getByRole('button', { name: 'Increase Goblet squat (kg)' }).click();
+	await expect(record).toBeVisible();
+
+	await page.clock.resume();
+	await page.getByRole('link', { name: 'Back to home' }).click();
+	await page.getByRole('link', { name: 'History' }).click();
+	await page.getByRole('region', { name: 'This week' }).getByRole('link').first().click();
+	await expect(page.getByText('Change loads')).toBeVisible();
+	await expect(record).toBeVisible();
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({

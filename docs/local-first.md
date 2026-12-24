@@ -104,6 +104,8 @@ The finished screen then edits that saved record: the extra reps of an AMRAP, ho
 
 A row opens the session: its exercises, the round durations of an AMRAP, and the same fields as the finished screen, saved the same way. So you can correct a mistake, or delete the session, at any time.
 
+Both screens say **New personal record** when a completed session beats every earlier completed session of the same plan: the same workout, settings and exercises, with loads left out so going heavier stays comparable. It must have no exercise lighter than in those sessions, and either more rounds (then more extra reps) in an AMRAP, or at least one exercise heavier in an EMOM or Intervals workout. The first session of a plan sets the bar. Records aren't stored: they're worked out from the history each time, so correcting or deleting a session updates them.
+
 A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.
 
 **Home** reads the same records: its contribution graph and the week or month totals, and the last result on each suggested workout. Home suggests every favourite workout first (the star in Workouts), then the ones trained most recently, up to at least 3.
