@@ -172,6 +172,14 @@
 		background
 	]}
 >
+	{#if session.cues.flashing}
+		<div
+			data-alert-flash
+			aria-hidden="true"
+			class="pointer-events-none fixed inset-0 z-50 bg-base-content/80"
+		></div>
+	{/if}
+
 	<ProgressBar value={view.workoutProgress} label="Workout progress" size="thin" />
 
 	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">

@@ -48,7 +48,7 @@ The icons are placeholders, generated once from `static/icon.svg` with [`@vite-p
 
 Home-screen apps on iOS behave differently from the browser tab in a few ways the app works around:
 
-- **The silent switch mutes the beeps.** The app sets Safari's audio session to `ambient`, so beeps mix with music or a podcast you're playing instead of pausing it. The cost is that the silent switch silences them, so on iPhone and iPad the Timer shows "No beeps? Check the silent switch." while sound is on.
+- **The silent switch mutes the beeps.** The app sets Safari's audio session to `ambient`, so beeps mix with music or a podcast you're playing instead of pausing it. The cost is that the silent switch silences them, so on iPhone and iPad the Timer shows "No beeps? Check the silent switch." while sound is on. The screen still flashes on each new exercise; iPhones can't vibrate from the web.
 - **Audio after the background.** iOS suspends Web Audio when the app goes to the background and leaves it suspended. The workout session resumes it when the page becomes visible again. The timer itself never stopped: it is worked out from timestamps (see [Timer engine](timer-engine.md)).
 - **The notch and the home indicator.** The page extends under them (`viewport-fit=cover`), and the bottom tabs, the page edges, the update toast and the workout page are padded by `env(safe-area-inset-*)`.
 - **Keeping the screen on** uses the Screen Wake Lock API. When the browser has none, or refuses, the Timer asks you to keep the screen on yourself.

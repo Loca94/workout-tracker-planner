@@ -174,6 +174,13 @@ The marks are kept apart from the playback state: a round tap changes nothing ab
 
 `alertSound.ts` gives each alert type its own voice: a few short oscillator beeps, with no audio files. Browsers only allow audio to start inside a tap, so the `AudioContext` is created on the Start tap and unlocked by playing one silent sample, which iOS needs. Without Web Audio the workout runs silently.
 
+The screen and the phone signal the main changes too, which matters when the beeps are muted (or silenced by an iPhone's silent switch). On every frame the workout page asks `alertsPassed(alerts, previous, current)` which alerts the clock passed since the previous frame. After a start, resume or skip the previous frame is reset to the new position, so the alert there still fires and none before it. A gap of more than a second between frames means the page was hidden, so those alerts are dropped: nobody saw them. The page then (`features/workout/alertCues.svelte.ts`):
+
+- flashes the whole screen for 300 ms on `go` and `switch`, and on `end` too when muted;
+- vibrates on `go` (200 ms), `switch` (two short pulses) and `end` (three pulses), muted or not. Only Android browsers vibrate; iPhones can't from the web.
+
+An alert type switched off in Settings is not in the timeline, so it doesn't flash or vibrate either.
+
 The screen also has to stay on. That part isn't in the engine: it lives with the workout page (`features/workout/screenWakeLock.svelte.ts`), because it is pure browser lifecycle. A Svelte `$effect` holds a screen wake lock while the workout is running or paused and the page is visible, and releases it otherwise; page visibility is made reactive with `createSubscriber`. Browsers drop the lock whenever the page is hidden, so the effect requests it again on return. Where the API is missing or the request is refused, the Timer shows a "Keep your screen on" hint.
 
 ## Files
@@ -190,3 +197,4 @@ The screen also has to stay on. That part isn't in the engine: it lives with the
 | `rounds.ts`                                                  | AMRAP round marks, undo, round durations and the fastest / slowest round       |
 | `alertScheduler.ts`                                          | Plays the alerts on the audio clock (`playAlerts()`); `alertsInWindow()`       |
 | `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                               |
+| `alertsPassed.ts`                                            | The alerts the clock passed between two frames, for the flash and vibration    |

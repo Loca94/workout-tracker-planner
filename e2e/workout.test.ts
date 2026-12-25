@@ -434,6 +434,30 @@ test('the fullscreen button and F toggle fullscreen', async ({ page }) => {
 	expect(await isFullscreen()).toBe(false);
 });
 
+test('"go" flashes the screen for a moment and vibrates the phone', async ({ page }) => {
+	await page.addInitScript(() => {
+		const patterns: number[][] = [];
+		Object.assign(window, { vibrations: patterns });
+		Object.defineProperty(navigator, 'vibrate', {
+			value: (pattern: number[]) => patterns.push(pattern)
+		});
+	});
+	const vibrations = () => page.evaluate(() => (window as { vibrations?: number[][] }).vibrations);
+	const flash = page.locator('[data-alert-flash]');
+
+	await openWorkout(page, 'sample-emom');
+	await startWorkout(page);
+	await page.clock.runFor(9_900);
+	await expect(flash).toBeHidden();
+
+	await page.clock.runFor(200);
+	await expect(flash).toBeVisible();
+	await expect.poll(vibrations).toEqual([[200]]);
+
+	await page.clock.runFor(400);
+	await expect(flash).toBeHidden();
+});
+
 test('the screen is kept awake from Start until the workout ends', async ({ page }) => {
 	await page.addInitScript(() => {
 		const calls: string[] = [];
