@@ -1,5 +1,5 @@
-import { completedIntervals } from '#lib/engine/completedIntervals.ts';
 import { activeMs, playbackPosition } from '#lib/engine/playback.ts';
+import { playedIntervals } from '#lib/engine/playedIntervals.ts';
 import { roundDurations } from '#lib/engine/rounds.ts';
 import { workStartMs, type Timeline } from '#lib/engine/timeline.ts';
 import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
@@ -32,6 +32,20 @@ export function finishedSession(id: string, finished: FinishedWorkout): Session 
 						roundDurationsMs: roundDurations(roundMarksMs, workStartMs(timeline)),
 						extraReps: 0
 					}
-				: { kind: 'intervals', completedIntervals: completedIntervals(timeline, elapsedMs) }
+				: intervalsResult(timeline, elapsedMs, playback.skippedSegments)
+	};
+}
+
+function intervalsResult(
+	timeline: Timeline,
+	elapsedMs: number,
+	skippedSegments?: number[]
+): Session['result'] {
+	const { completed, skipped } = playedIntervals(timeline, elapsedMs, skippedSegments);
+
+	return {
+		kind: 'intervals',
+		completedIntervals: completed,
+		...(skipped.length > 0 && { skippedIntervals: skipped })
 	};
 }

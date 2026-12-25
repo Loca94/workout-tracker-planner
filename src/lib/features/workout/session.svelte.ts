@@ -106,7 +106,7 @@ export class Session {
 	finish(): void {
 		if (this.status !== 'running' && this.status !== 'paused') return;
 
-		this.apply(finish);
+		this.apply((state, now) => finish(state, this.timeline, now));
 		void this.moveToHistory();
 	}
 

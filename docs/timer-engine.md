@@ -19,13 +19,13 @@ The engine never counts. Playback stores a few wall-clock timestamps (`Date.now(
 | `startedAt`     | When the workout started                           |
 | `pausedAt`      | When the current pause started, if paused          |
 | `pausedTotalMs` | Time spent in earlier pauses                       |
-| `offsetMs`      | How far skips have moved the position              |
+| `skipOffsetMs`  | How far skips have moved the position              |
 | `finishedAt`    | When the workout ended, which freezes the position |
 
 The elapsed time is always calculated from them:
 
 ```
-elapsed = (finishedAt ?? pausedAt ?? now) − startedAt − pausedTotalMs + offsetMs
+elapsed = (finishedAt ?? pausedAt ?? now) − startedAt − pausedTotalMs + skipOffsetMs
 ```
 
 So the position is right on every frame, however late the frame arrives, and a saved state still makes sense after a reload.
@@ -140,14 +140,16 @@ type PlaybackPosition = {
 };
 ```
 
-Skipping changes only `offsetMs`:
+Skipping changes `skipOffsetMs`:
 
 - **Skip forward** jumps to the start of the next segment.
 - **Skip back** jumps to the start of the current segment, or to the previous one if you're less than 2 seconds in.
 
 Both work while paused, and the state stays paused.
 
-`activeMs(state, now)` is the time actually trained: from the start to now (or to the finish), minus the pauses. Skipped time doesn't count. The finished screen shows it as the total time.
+Leaving a work segment with Skip forward also adds it to `skippedSegments`; skipping back to it takes it out again. `playedIntervals()` uses that list, so a skipped interval isn't counted as completed. A hold on each side counts as skipped if either side was.
+
+`activeMs(state, now)` is the time actually trained: from the start to now (or to the finish), minus the pauses. Skipped time doesn't count, and neither does time after the end: `finish` dates the end to when the timeline ran out, even if a locked phone notices it much later. The finished screen shows it as the total time.
 
 ### AMRAP rounds
 
@@ -184,6 +186,7 @@ The screen also has to stay on. That part isn't in the engine: it lives with the
 | `holdSegments.ts`                                            | Times a hold, splitting it into left and right                                 |
 | `alerts.ts`                                                  | Builds the sorted alert list from the segments                                 |
 | `playback.ts`                                                | The playback state machine and `playbackPosition()`                            |
+| `playedIntervals.ts`                                         | Counts the completed intervals and lists the skipped ones                      |
 | `rounds.ts`                                                  | AMRAP round marks, undo, round durations and the fastest / slowest round       |
 | `alertScheduler.ts`                                          | Plays the alerts on the audio clock (`playAlerts()`); `alertsInWindow()`       |
 | `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                               |

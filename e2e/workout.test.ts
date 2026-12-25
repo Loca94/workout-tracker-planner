@@ -160,7 +160,8 @@ test('skip forward and back move between minutes', async ({ page }) => {
 	await expect(page.getByText('Done', { exact: true })).toBeVisible();
 	await expect
 		.poll(() => savedSessions(page))
-		.toMatchObject([{ status: 'completed', result: { completedIntervals: 9 } }]);
+		.toMatchObject([{ status: 'completed', result: { completedIntervals: 0 } }]);
+	await expect(page.getByText('0 of 9 intervals')).toBeVisible();
 });
 
 test('ending asks for confirmation, shows the total time and adds it to History', async ({

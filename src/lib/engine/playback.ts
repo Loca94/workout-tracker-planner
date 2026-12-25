@@ -32,16 +32,23 @@ export function resume(state: PlaybackState, now: number): PlaybackState {
 	};
 }
 
-export function finish(state: PlaybackState, now: number): PlaybackState {
+export function finish(state: PlaybackState, timeline: Timeline, now: number): PlaybackState {
 	if (state.status !== 'running' && state.status !== 'paused') return state;
-	return { ...resume(state, now), status: 'finished', finishedAt: now };
+
+	// A locked phone notices the end only when it wakes up: the workout finished back then, not now.
+	const overrunMs = Math.max(0, unclampedElapsedMs(state, now) - timeline.totalMs);
+	return { ...resume(state, now), status: 'finished', finishedAt: now - overrunMs };
 }
 
 export function skipForward(state: PlaybackState, timeline: Timeline, now: number): PlaybackState {
 	if (!canSkip(state)) return state;
 
-	const { segmentIndex } = playbackPosition(state, timeline, now);
-	return jumpTo(state, now, timeline.segments[segmentIndex].endMs);
+	const { segmentIndex, finished } = playbackPosition(state, timeline, now);
+	const segment = timeline.segments[segmentIndex];
+	const jumped = jumpTo(state, now, segment.endMs);
+	if (finished || segment.kind !== 'work') return jumped;
+
+	return { ...jumped, skippedSegments: [...(state.skippedSegments ?? []), segmentIndex] };
 }
 
 export function skipBack(state: PlaybackState, timeline: Timeline, now: number): PlaybackState {
@@ -53,7 +60,10 @@ export function skipBack(state: PlaybackState, timeline: Timeline, now: number):
 			? segmentIndex - 1
 			: segmentIndex;
 
-	return jumpTo(state, now, timeline.segments[targetIndex].startMs);
+	return {
+		...jumpTo(state, now, timeline.segments[targetIndex].startMs),
+		skippedSegments: state.skippedSegments?.filter((index) => index !== targetIndex)
+	};
 }
 
 export function activeMs(state: PlaybackState, now: number): number {

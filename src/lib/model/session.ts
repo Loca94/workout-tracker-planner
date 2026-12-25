@@ -27,7 +27,9 @@ const resultSchema = z.discriminatedUnion('kind', [
 	}),
 	z.object({
 		kind: z.literal('intervals'),
-		completedIntervals: z.number().int().min(0)
+		completedIntervals: z.number().int().min(0),
+		/** Positions in the workout, from 0. They aren't part of `completedIntervals`. */
+		skippedIntervals: z.array(z.number().int().min(0)).optional()
 	})
 ]);
 

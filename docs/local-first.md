@@ -104,6 +104,6 @@ The finished screen then edits that saved record: the extra reps of an AMRAP, ho
 
 A row opens the session: its exercises, the round durations of an AMRAP, and the same fields as the finished screen, saved the same way. So you can correct a mistake, or delete the session, at any time.
 
-A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.
+A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed and which ones were skipped. An interval you leave with Skip forward doesn't count as completed. When the phone was locked at the end, the session still ends when the timer ran out, not when you unlock.
 
 **Home** reads the same records: its contribution graph and the week or month totals, and the last result on each suggested workout. Home suggests every favourite workout first (the star in Workouts), then the ones trained most recently, up to at least 3.

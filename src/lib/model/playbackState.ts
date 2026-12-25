@@ -7,4 +7,6 @@ export type PlaybackState = {
 	finishedAt?: number;
 	pausedTotalMs: number;
 	skipOffsetMs: number;
+	/** Work segments left with Skip forward, by index in the timeline. */
+	skippedSegments?: number[];
 };
