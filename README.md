@@ -2,7 +2,7 @@
 
 A local-first, installable PWA for home training.
 
-> 🚧 **Work in progress.** Early stage of development: the app is not usable yet.
+> 🚧 **Work in progress.** Plan workouts, run them with an interval timer and keep a history, all on your device. It installs to the home screen and works offline ([how](docs/pwa.md)).
 
 ## Tech stack
 
