@@ -332,7 +332,7 @@ test('the AMRAP summary shows the rounds, and your changes update the saved sess
 	expect(await savedSessions(page)).toEqual([]);
 });
 
-test('a heavier EMOM than last time shows a new personal record, also in History, with its progress', async ({
+test('a heavier EMOM than last time shows a new personal record, also in History, with its progress and stats', async ({
 	page
 }) => {
 	const record = page.getByText('New personal record');
@@ -365,6 +365,13 @@ test('a heavier EMOM than last time shows a new personal record, also in History
 	await volume.getByText('Show data').click();
 	await expect(volume.getByRole('row')).toHaveCount(3);
 	await expect(volume.getByRole('row').last()).toContainText('kg');
+
+	await page.getByRole('link', { name: 'Stats' }).click();
+	const weekly = page.getByRole('group', { name: 'Volume per week, in kg' });
+	await weekly.getByText('Show data').click();
+	await expect(weekly.getByRole('row')).toHaveCount(13);
+	await expect(weekly.getByRole('row').last()).toHaveText(/^5 Jan\s*[1-9][\d,]* kg$/);
+	await expect(page.getByRole('list', { name: 'Top exercises' })).toContainText('Goblet squat');
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({

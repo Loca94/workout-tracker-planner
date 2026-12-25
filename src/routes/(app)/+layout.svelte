@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import NavBar from '#lib/ui/NavBar.svelte';
-	import { BookOpen, Dumbbell, History, House, Settings } from '@lucide/svelte';
+	import { BookOpen, ChartColumn, Dumbbell, History, House, Settings } from '@lucide/svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -12,6 +12,7 @@
 		{ href: resolve('/(app)/workouts'), label: 'Workouts', icon: Dumbbell },
 		{ href: resolve('/(app)/library/exercises'), label: 'Exercises', icon: BookOpen },
 		{ href: resolve('/(app)/history'), label: 'History', icon: History },
+		{ href: resolve('/(app)/stats'), label: 'Stats', icon: ChartColumn },
 		{ href: resolve('/(app)/settings'), label: 'Settings', icon: Settings }
 	];
 

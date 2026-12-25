@@ -7,7 +7,7 @@
 
 	let { label, items }: Props = $props();
 
-	const itemClass = 'min-h-14 content-center items-center justify-center';
+	const itemClass = 'min-h-14 content-center items-center justify-center px-0 md:px-3';
 </script>
 
 <nav

@@ -108,6 +108,8 @@ Both screens say **New personal record** when a completed session beats every ea
 
 A session's page in History also charts **Progress** over the last 20 completed sessions of the same plan: rounds and average round time for an AMRAP, volume (kg × reps) for an EMOM or Intervals workout. Each chart has a **Show data** table with the exact values.
 
+**Stats** adds up the same sessions, including the ones you ended early: your current and longest streak of weeks, the volume and minutes of each of the last 12 weeks, and the 10 exercises with the most volume in those weeks (bodyweight exercises have none, so they follow, ranked by reps). An exercise's variations count together.
+
 A session holds a copy of what you did: the workout, with each exercise's name, variation, load and muscles as they were when you started. Editing or deleting an exercise later doesn't rewrite your history. It also holds the start and end times, the time trained without pauses, and the result: the round durations of an AMRAP, or the number of intervals completed.
 
 **Home** reads the same records: its contribution graph, the week or month totals, the streak of weeks in a row with a session (a week without one yet doesn't break it until it ends), and the last result on each suggested workout. Home suggests every favourite workout first (the star in Workouts), then the ones trained most recently, up to at least 3.

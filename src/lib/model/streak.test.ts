@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { weekStreak } from './streak';
+import { longestWeekStreak, weekStreak } from './streak';
 
 const wednesday = new Date(2026, 11, 23);
 
@@ -28,5 +28,15 @@ describe('weekStreak', () => {
 		{ case: 'a session after today', dates: [day(12, 26)], weeks: 0, includesThisWeek: false }
 	])('$case: $weeks weeks', ({ dates, weeks, includesThisWeek }) => {
 		expect(weekStreak(dates, wednesday)).toEqual({ weeks, includesThisWeek });
+	});
+});
+
+describe('longestWeekStreak', () => {
+	it('finds the longest run of weeks, even when it is over', () => {
+		const threeWeeks = [day(11, 2), day(11, 10), day(11, 22)];
+		const current = [day(12, 15), day(12, 22)];
+
+		expect(longestWeekStreak([...current, ...threeWeeks], wednesday)).toBe(3);
+		expect(longestWeekStreak([], wednesday)).toBe(0);
 	});
 });
