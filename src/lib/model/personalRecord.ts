@@ -2,23 +2,29 @@ import { samePlan } from './samePlan';
 import type { Session } from './session';
 
 /**
- * A completed session is a record when it beats every earlier completed session of the same plan,
- * with no item lighter than in that session. AMRAP needs more rounds (then extra reps); EMOM and
- * Intervals, whose work is fixed, need at least one item heavier. The first session sets the bar.
+ * A full session (completed, no interval skipped) is a record when it beats every earlier full
+ * session of the same plan, with no item lighter than in that session. AMRAP needs more rounds
+ * (then extra reps); EMOM and Intervals, whose work is fixed, need at least one item heavier. The
+ * first session sets the bar.
  */
 export function isPersonalRecord(session: Session, history: Session[]): boolean {
-	if (session.status !== 'completed') return false;
+	if (!isFullSession(session)) return false;
 
 	const earlier = history.filter(
 		(other) =>
 			other.id !== session.id &&
 			other.startedAt < session.startedAt &&
-			other.status === 'completed' &&
+			isFullSession(other) &&
 			samePlan(other, session)
 	);
 	if (earlier.length === 0) return false;
 
 	return earlier.every((other) => beats(session, other));
+}
+
+function isFullSession({ status, result }: Session): boolean {
+	const skippedCount = result.kind === 'intervals' ? (result.skippedIntervals?.length ?? 0) : 0;
+	return status === 'completed' && skippedCount === 0;
 }
 
 function beats(session: Session, other: Session): boolean {

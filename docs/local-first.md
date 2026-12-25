@@ -104,7 +104,7 @@ The finished screen then edits that saved record: the extra reps of an AMRAP, ho
 
 A row opens the session: its exercises, the round durations of an AMRAP, and the same fields as the finished screen, saved the same way. So you can correct a mistake, or delete the session, at any time.
 
-Both screens say **New personal record** when a completed session beats every earlier completed session of the same plan: the same workout, settings and exercises, with loads left out so going heavier stays comparable. It must have no exercise lighter than in those sessions, and either more rounds (then more extra reps) in an AMRAP, or at least one exercise heavier in an EMOM or Intervals workout. The first session of a plan sets the bar. Records aren't stored: they're worked out from the history each time, so correcting or deleting a session updates them.
+Both screens say **New personal record** when a full session (completed, with no interval skipped) beats every earlier full session of the same plan: the same workout, settings and exercises, with loads left out so going heavier stays comparable. It must have no exercise lighter than in those sessions, and either more rounds (then more extra reps) in an AMRAP, or at least one exercise heavier in an EMOM or Intervals workout. The first session of a plan sets the bar. Records aren't stored: they're worked out from the history each time, so correcting or deleting a session updates them.
 
 A session's page in History also charts **Progress** over the last 20 completed sessions of the same plan: rounds and average round time for an AMRAP, volume (kg × reps) for an EMOM or Intervals workout. Each chart has a **Show data** table with the exact values.
 

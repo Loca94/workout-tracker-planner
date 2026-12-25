@@ -341,9 +341,9 @@ test('a heavier EMOM than last time shows a new personal record, also in History
 	for (const hoursLater of [0, 1]) {
 		await openWorkout(page, 'sample-emom', new Date(T0.getTime() + hoursLater * 3_600_000));
 		await startWorkout(page);
-		for (let minute = 0; minute <= 9; minute++) {
-			await page.getByRole('button', { name: 'Skip forward' }).click();
-		}
+		await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+		// The 10 s prep and 9 minutes, without a skip: skipped minutes can't make a record.
+		await page.clock.fastForward(550_000);
 		await page.clock.runFor(1_000);
 		await expect(page.getByText('Done', { exact: true })).toBeVisible();
 		await expect(page.getByText('Saved', { exact: true })).toBeVisible();

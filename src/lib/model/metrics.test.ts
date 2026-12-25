@@ -94,4 +94,20 @@ describe('sessionMetrics', () => {
 		]);
 		expect(metrics.averageRoundMs).toBeUndefined();
 	});
+
+	it('leaves out the skipped intervals, whichever item they were', () => {
+		const metrics = sessionMetrics(
+			session([reps('swing', 'two-hand', 10, { loadKg: 16 }), reps('squat', 'goblet', 5)], {
+				kind: 'intervals',
+				completedIntervals: 4,
+				skippedIntervals: [0, 2]
+			})
+		);
+
+		expect(metrics.exercises.map(({ exerciseId, reps }) => [exerciseId, reps])).toEqual([
+			['swing', 10],
+			['squat', 15]
+		]);
+		expect(metrics.volumeKg).toBe(160);
+	});
 });

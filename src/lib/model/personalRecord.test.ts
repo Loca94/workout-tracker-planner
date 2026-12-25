@@ -29,6 +29,7 @@ type Played = {
 	rounds?: number;
 	extraReps?: number;
 	status?: Session['status'];
+	skippedIntervals?: number[];
 };
 
 let nextStart = 0;
@@ -38,7 +39,8 @@ function played({
 	loads,
 	rounds = 0,
 	extraReps = 0,
-	status = 'completed'
+	status = 'completed',
+	skippedIntervals = []
 }: Played) {
 	nextStart += 1;
 	const items = workout.items.map((item, index) => ({
@@ -51,7 +53,11 @@ function played({
 	const result: Session['result'] =
 		workout.mode === 'amrap'
 			? { kind: 'rounds', roundDurationsMs: Array(rounds).fill(60_000), extraReps }
-			: { kind: 'intervals', completedIntervals: 10 };
+			: {
+					kind: 'intervals',
+					completedIntervals: 10 - skippedIntervals.length,
+					skippedIntervals
+				};
 
 	return {
 		id: `s${nextStart}`,
@@ -97,5 +103,15 @@ describe('isPersonalRecord', () => {
 
 		expect(isPersonalRecord(session, [otherPlan, abandoned, session])).toBe(false);
 		expect(isPersonalRecord(otherPlan, [otherPlan, session])).toBe(false);
+	});
+
+	it('ignores sessions with skipped intervals, as a record and as one to beat', () => {
+		const first = played({ workout: emom, loads: [16, 12] });
+		const heavyWithSkips = played({ workout: emom, loads: [24, 12], skippedIntervals: [4] });
+		const session = played({ workout: emom, loads: [20, 12] });
+		const history = [first, heavyWithSkips, session];
+
+		expect(isPersonalRecord(heavyWithSkips, history)).toBe(false);
+		expect(isPersonalRecord(session, history)).toBe(true);
 	});
 });

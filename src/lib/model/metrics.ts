@@ -2,6 +2,8 @@ import type { Session } from './session';
 
 type PlayedItem = Session['played']['items'][number];
 
+type IntervalsResult = Extract<Session['result'], { kind: 'intervals' }>;
+
 export type ExerciseMetrics = {
 	exerciseId: string;
 	exerciseName: string;
@@ -26,7 +28,7 @@ export function sessionMetrics({ played, result }: Session): SessionMetrics {
 	const doneCounts =
 		result.kind === 'rounds'
 			? played.items.map(() => result.roundDurationsMs.length)
-			: intervalCounts(played.items.length, result.completedIntervals);
+			: intervalCounts(played.items.length, result);
 
 	const exercises = exerciseMetrics(played.items, doneCounts);
 	const metrics: SessionMetrics = {
@@ -44,12 +46,13 @@ export function sessionMetrics({ played, result }: Session): SessionMetrics {
 }
 
 // EMOM and Intervals both go through the items in order, one per interval.
-function intervalCounts(itemCount: number, completedIntervals: number): number[] {
-	const fullPasses = Math.floor(completedIntervals / itemCount);
-	const counts: number[] = [];
-	for (let index = 0; index < itemCount; index++) {
-		const inLastPass = index < completedIntervals % itemCount ? 1 : 0;
-		counts.push(fullPasses + inLastPass);
+function intervalCounts(itemCount: number, result: IntervalsResult): number[] {
+	const { completedIntervals, skippedIntervals = [] } = result;
+	const playedCount = completedIntervals + skippedIntervals.length;
+
+	const counts: number[] = Array(itemCount).fill(0);
+	for (let position = 0; position < playedCount; position++) {
+		if (!skippedIntervals.includes(position)) counts[position % itemCount] += 1;
 	}
 	return counts;
 }
