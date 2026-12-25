@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildTimeline } from '#lib/engine/buildTimeline.ts';
-import { finish, idlePlayback, pause, resume, start } from '#lib/engine/playback.ts';
+import { finish, idlePlayback, pause, resume, skipForward, start } from '#lib/engine/playback.ts';
 import { enrichWorkout } from '#lib/model/enrichWorkout.ts';
 import { seedExercises } from '#lib/model/seed/index.ts';
 import { seedWorkouts } from '#lib/model/seed/workouts.ts';
@@ -21,9 +21,11 @@ describe('finishedSession', () => {
 	it('records an AMRAP ended early, with its rounds and without the pauses', () => {
 		const resumed = resume(pause(running, 100_000), 160_000);
 
+		const amrap = seeded('sample-amrap');
+
 		const session = finishedSession('s', {
-			...seeded('sample-amrap'),
-			playback: finish(resumed, 210_000),
+			...amrap,
+			playback: finish(resumed, amrap.timeline, 210_000),
 			roundMarksMs: [70_000, 130_000]
 		});
 
@@ -46,7 +48,7 @@ describe('finishedSession', () => {
 		const endedAt = (ms: number) =>
 			finishedSession('s', {
 				...mobility,
-				playback: finish(running, ms),
+				playback: finish(running, mobility.timeline, ms),
 				roundMarksMs: []
 			});
 
@@ -56,6 +58,24 @@ describe('finishedSession', () => {
 		expect(endedAt(220_000)).toMatchObject({
 			status: 'completed',
 			result: { completedIntervals: 2 }
+		});
+	});
+
+	it('leaves out a hold when either of its sides was skipped', () => {
+		const mobility = seeded('sample-mobility');
+		const { timeline } = mobility;
+		const leftSkipped = skipForward(running, timeline, 20_000);
+
+		const session = finishedSession('s', {
+			...mobility,
+			playback: finish(leftSkipped, timeline, 600_000),
+			roundMarksMs: []
+		});
+
+		expect(sessionSchema.parse(session)).toMatchObject({
+			status: 'completed',
+			activeMs: 170_000,
+			result: { completedIntervals: 1, skippedIntervals: [0] }
 		});
 	});
 });

@@ -12,7 +12,7 @@
 
 <nav
 	aria-label={label}
-	class="fixed inset-x-0 bottom-0 z-10 bg-card md:sticky md:top-0 md:h-dvh md:w-20 md:shrink-0"
+	class="fixed inset-x-0 bottom-0 z-10 bg-card pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-dvh md:w-20 md:shrink-0"
 >
 	<ul class="menu menu-horizontal w-full flex-nowrap gap-1 md:menu-vertical">
 		{#each items as item (item.href)}

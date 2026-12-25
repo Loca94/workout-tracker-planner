@@ -2,13 +2,26 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="text-scale" content="scale" />
+		<meta name="description" content="Interval timer and workout planner for home training." />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#1b1717" media="(prefers-color-scheme: dark)" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Workouts" />
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
 		<script>
-			// Runs before the first paint. The key is the one in src/lib/ui/theme.ts.
+			// Runs before the first paint. The key and colours are the ones in src/lib/ui/theme.ts.
 			try {
 				const theme = localStorage.getItem('theme');
-				if (theme) document.documentElement.dataset.theme = theme;
+				const statusBarColours = { pastel: '#ffffff', forest: '#1b1717', aqua: '#1a368b' };
+				if (theme) {
+					document.documentElement.dataset.theme = theme;
+					for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+						meta.content = statusBarColours[theme];
+					}
+				}
 			} catch {}
 		</script>
 		%sveltekit.head%

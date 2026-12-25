@@ -22,8 +22,10 @@ import type { ActiveSession } from '#lib/model/activeSession.ts';
 import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 import type { PlaybackState, PlaybackStatus } from '#lib/model/playbackState.ts';
 import { clearActiveSession, saveActiveSession } from '#lib/storage/activeSessionRepo.ts';
+import { AlertCues } from './alertCues.svelte';
 import { finishedSession } from './finishedSession';
 import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
+import { pageIsVisible } from './pageVisibility.svelte';
 import { ScreenWakeLock } from './screenWakeLock.svelte';
 
 type Transition = (state: PlaybackState, now: number) => PlaybackState;
@@ -42,6 +44,7 @@ export class Session {
 	readonly position: PlaybackPosition;
 	readonly rounds: RoundStats;
 	readonly wakeLock: ScreenWakeLock;
+	readonly cues: AlertCues;
 
 	private readonly enriched: EnrichedWorkout;
 	private audio: AudioContext | undefined = $state.raw();
@@ -50,6 +53,7 @@ export class Session {
 	constructor(enriched: EnrichedWorkout, timeline: Timeline, saved?: ActiveSession) {
 		this.enriched = enriched;
 		this.timeline = timeline;
+		this.cues = new AlertCues(timeline.alerts);
 
 		if (saved) {
 			// Paused at the last save, so the time the page was gone doesn't count.
@@ -72,9 +76,16 @@ export class Session {
 			return playAlerts(this.timeline, this.audio, this.playback);
 		});
 
+		$effect(() => () => this.cues.stop());
+
 		$effect(() => {
 			const audio = this.audio;
 			if (audio) return () => void audio.close();
+		});
+
+		// iOS suspends the audio while the app is in the background, and doesn't resume it on return.
+		$effect(() => {
+			if (this.audio && pageIsVisible()) void this.audio.resume();
 		});
 
 		$effect(() => this.keepSaved());
@@ -100,7 +111,7 @@ export class Session {
 	finish(): void {
 		if (this.status !== 'running' && this.status !== 'paused') return;
 
-		this.apply(finish);
+		this.apply((state, now) => finish(state, this.timeline, now));
 		void this.moveToHistory();
 	}
 
@@ -138,6 +149,7 @@ export class Session {
 	private apply(transition: Transition): void {
 		this.now = Date.now();
 		this.playback = transition(this.playback, this.now);
+		this.cues.startFrom(this.position, this.now);
 	}
 
 	// The saved workout in progress goes only once the history has it.
@@ -174,6 +186,7 @@ export class Session {
 
 		const tick = () => {
 			this.now = Date.now();
+			this.cues.onFrame(this.position, this.now, this.muted);
 			if (this.position.finished) return this.finish();
 			frame = requestAnimationFrame(tick);
 		};

@@ -29,6 +29,7 @@
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
 	import ProgressBar from '#lib/ui/ProgressBar.svelte';
+	import { isAppleMobile } from '#lib/features/appleMobile.ts';
 	import { roundDurationRows } from '#lib/features/session/roundDurationRows.ts';
 	import FinishScreen from './FinishScreen.svelte';
 	import { Fullscreen } from './fullscreen.svelte';
@@ -49,6 +50,7 @@
 	// The page wraps this component in {#key}, so new data gets a new Timer.
 	// svelte-ignore state_referenced_locally
 	const session = new Session(enriched, timeline, saved);
+	const appleMobile = isAppleMobile(navigator.userAgent, navigator.maxTouchPoints);
 	const fullscreen = new Fullscreen();
 
 	const view = $derived(timerView(enriched, timeline, session.position));
@@ -163,7 +165,21 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<main class={['flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh', background]}>
+<main
+	class={[
+		'flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh',
+		'pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]',
+		background
+	]}
+>
+	{#if session.cues.flashing}
+		<div
+			data-alert-flash
+			aria-hidden="true"
+			class="pointer-events-none fixed inset-0 z-50 bg-base-content/80"
+		></div>
+	{/if}
+
 	<ProgressBar value={view.workoutProgress} label="Workout progress" size="thin" />
 
 	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -389,6 +405,9 @@
 							<p class="text-sm opacity-70">
 								Keep your screen on: this browser can't keep it awake.
 							</p>
+						{/if}
+						{#if appleMobile && !session.muted}
+							<p class="text-sm opacity-70">No beeps? Check the silent switch.</p>
 						{/if}
 
 						<Dialog bind:open={confirmingEnd} title="End the workout?">

@@ -19,13 +19,13 @@ The engine never counts. Playback stores a few wall-clock timestamps (`Date.now(
 | `startedAt`     | When the workout started                           |
 | `pausedAt`      | When the current pause started, if paused          |
 | `pausedTotalMs` | Time spent in earlier pauses                       |
-| `offsetMs`      | How far skips have moved the position              |
+| `skipOffsetMs`  | How far skips have moved the position              |
 | `finishedAt`    | When the workout ended, which freezes the position |
 
 The elapsed time is always calculated from them:
 
 ```
-elapsed = (finishedAt ?? pausedAt ?? now) − startedAt − pausedTotalMs + offsetMs
+elapsed = (finishedAt ?? pausedAt ?? now) − startedAt − pausedTotalMs + skipOffsetMs
 ```
 
 So the position is right on every frame, however late the frame arrives, and a saved state still makes sense after a reload.
@@ -140,14 +140,16 @@ type PlaybackPosition = {
 };
 ```
 
-Skipping changes only `offsetMs`:
+Skipping changes `skipOffsetMs`:
 
 - **Skip forward** jumps to the start of the next segment.
 - **Skip back** jumps to the start of the current segment, or to the previous one if you're less than 2 seconds in.
 
 Both work while paused, and the state stays paused.
 
-`activeMs(state, now)` is the time actually trained: from the start to now (or to the finish), minus the pauses. Skipped time doesn't count. The finished screen shows it as the total time.
+Leaving a work segment with Skip forward also adds it to `skippedSegments`; skipping back to it takes it out again. `playedIntervals()` uses that list, so a skipped interval isn't counted as completed. A hold on each side counts as skipped if either side was.
+
+`activeMs(state, now)` is the time actually trained: from the start to now (or to the finish), minus the pauses. Skipped time doesn't count, and neither does time after the end: `finish` dates the end to when the timeline ran out, even if a locked phone notices it much later. The finished screen shows it as the total time.
 
 ### AMRAP rounds
 
@@ -172,6 +174,13 @@ The marks are kept apart from the playback state: a round tap changes nothing ab
 
 `alertSound.ts` gives each alert type its own voice: a few short oscillator beeps, with no audio files. Browsers only allow audio to start inside a tap, so the `AudioContext` is created on the Start tap and unlocked by playing one silent sample, which iOS needs. Without Web Audio the workout runs silently.
 
+The screen and the phone signal the main changes too, which matters when the beeps are muted (or silenced by an iPhone's silent switch). On every frame the workout page asks `alertsPassed(alerts, previous, current)` which alerts the clock passed since the previous frame. After a start, resume or skip the previous frame is reset to the new position, so the alert there still fires and none before it. A gap of more than a second between frames means the page was hidden, so those alerts are dropped: nobody saw them. The page then (`features/workout/alertCues.svelte.ts`):
+
+- flashes the whole screen for 300 ms on `go` and `switch`, and on `end` too when muted;
+- vibrates on `go` (200 ms), `switch` (two short pulses) and `end` (three pulses), muted or not. Only Android browsers vibrate; iPhones can't from the web.
+
+An alert type switched off in Settings is not in the timeline, so it doesn't flash or vibrate either.
+
 The screen also has to stay on. That part isn't in the engine: it lives with the workout page (`features/workout/screenWakeLock.svelte.ts`), because it is pure browser lifecycle. A Svelte `$effect` holds a screen wake lock while the workout is running or paused and the page is visible, and releases it otherwise; page visibility is made reactive with `createSubscriber`. Browsers drop the lock whenever the page is hidden, so the effect requests it again on return. Where the API is missing or the request is refused, the Timer shows a "Keep your screen on" hint.
 
 ## Files
@@ -184,6 +193,8 @@ The screen also has to stay on. That part isn't in the engine: it lives with the
 | `holdSegments.ts`                                            | Times a hold, splitting it into left and right                                 |
 | `alerts.ts`                                                  | Builds the sorted alert list from the segments                                 |
 | `playback.ts`                                                | The playback state machine and `playbackPosition()`                            |
+| `playedIntervals.ts`                                         | Counts the completed intervals and lists the skipped ones                      |
 | `rounds.ts`                                                  | AMRAP round marks, undo, round durations and the fastest / slowest round       |
 | `alertScheduler.ts`                                          | Plays the alerts on the audio clock (`playAlerts()`); `alertsInWindow()`       |
 | `alertSound.ts`                                              | The alert voices and the unlocked `AudioContext`                               |
+| `alertsPassed.ts`                                            | The alerts the clock passed between two frames, for the flash and vibration    |

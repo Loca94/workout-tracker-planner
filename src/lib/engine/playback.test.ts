@@ -124,7 +124,7 @@ describe('playback', () => {
 	});
 
 	it('freezes the position when finished', () => {
-		const finished = finish(start(idlePlayback, T0), T0 + 40_000);
+		const finished = finish(start(idlePlayback, T0), timeline, T0 + 40_000);
 
 		expect(finished.status).toBe('finished');
 		expect(playbackPosition(finished, timeline, T0 + 90_000)).toMatchObject({
@@ -135,14 +135,14 @@ describe('playback', () => {
 
 	it('finishing while paused keeps the paused position', () => {
 		const paused = pause(start(idlePlayback, T0), T0 + 30_000);
-		const finished = finish(paused, T0 + 60_000);
+		const finished = finish(paused, timeline, T0 + 60_000);
 
 		expect(elapsed(finished, T0 + 90_000)).toBe(30_000);
 	});
 
 	it('counts active time without pauses', () => {
 		const resumed = resume(pause(start(idlePlayback, T0), T0 + 20_000), T0 + 50_000);
-		const finished = finish(resumed, T0 + 60_000);
+		const finished = finish(resumed, timeline, T0 + 60_000);
 
 		expect(activeMs(idlePlayback, T0)).toBe(0);
 		expect(activeMs(resumed, T0 + 55_000)).toBe(25_000);
@@ -151,19 +151,38 @@ describe('playback', () => {
 
 	it('does not count skipped time as active time', () => {
 		const { state, now } = startedAt(20_000);
-		const finished = finish(skipForward(state, timeline, now), now);
+		const finished = finish(skipForward(state, timeline, now), timeline, now);
 
 		expect(activeMs(finished, now)).toBe(20_000);
 	});
 
+	it('finishes when the time ran out, however late it is noticed', () => {
+		const resumed = resume(pause(start(idlePlayback, T0), T0 + 20_000), T0 + 50_000);
+		const finished = finish(resumed, timeline, T0 + 7_200_000);
+
+		expect(finished.finishedAt).toBe(T0 + 160_000);
+		expect(activeMs(finished, T0 + 7_200_000)).toBe(130_000);
+	});
+
+	it('remembers skipped work, not the prep, until you skip back to it', () => {
+		const { state, now } = startedAt(1_000);
+		const inFirst = skipForward(state, timeline, now);
+		const inSecond = skipForward(inFirst, timeline, now);
+
+		expect(inFirst.skippedSegments ?? []).toEqual([]);
+		expect(inSecond.skippedSegments).toEqual([1]);
+		expect(skipBack(inSecond, timeline, now + 5_000).skippedSegments).toEqual([1]);
+		expect(skipBack(inSecond, timeline, now).skippedSegments).toEqual([]);
+	});
+
 	it('ignores actions that do not fit the current status', () => {
 		const running = start(idlePlayback, T0);
-		const finished = finish(running, T0 + 1_000);
+		const finished = finish(running, timeline, T0 + 1_000);
 
 		expect(pause(idlePlayback, T0)).toBe(idlePlayback);
 		expect(resume(running, T0)).toBe(running);
 		expect(start(running, T0)).toBe(running);
-		expect(finish(idlePlayback, T0)).toBe(idlePlayback);
+		expect(finish(idlePlayback, timeline, T0)).toBe(idlePlayback);
 		expect(skipForward(idlePlayback, timeline, T0)).toBe(idlePlayback);
 		expect(skipBack(finished, timeline, T0)).toBe(finished);
 		expect(pause(finished, T0)).toBe(finished);

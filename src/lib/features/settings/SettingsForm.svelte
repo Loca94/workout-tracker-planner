@@ -12,6 +12,7 @@
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import { onMount } from 'svelte';
 	import DataBackup from './DataBackup.svelte';
+	import InstallApp from './InstallApp.svelte';
 	import { withAlert } from './withAlert';
 
 	let { initial }: { initial: Settings } = $props();
@@ -92,5 +93,7 @@
 		/>
 	{/each}
 </Fieldset>
+
+<InstallApp />
 
 <DataBackup unfinished={inProgress.current?.enriched.workout} onimported={reloadSettings} />
