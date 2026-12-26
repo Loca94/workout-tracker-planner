@@ -7,7 +7,9 @@
 	} from '#lib/format/dateLabel.ts';
 	import { minutesLabel } from '#lib/format/minutesLabel.ts';
 	import { sessionCountLabel } from '#lib/format/sessionCountLabel.ts';
+	import { streakLabel } from '#lib/format/streakLabel.ts';
 	import { dayKey, DAYS_PER_WEEK } from '#lib/model/calendar.ts';
+	import { weekStreak } from '#lib/model/streak.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
 	import { listSessions } from '#lib/storage/sessionRepo.ts';
 	import Heatmap, { type HeatmapCell } from '#lib/ui/Heatmap.svelte';
@@ -38,6 +40,12 @@
 	const sessions = $derived(daySessions(history.current ?? []));
 	const sessionsByDay = $derived(Map.groupBy(sessions, (session) => dayKey(session.date)));
 	const totals = $derived(rangeTotals(sessions, range, today));
+	const streak = $derived(
+		weekStreak(
+			sessions.map((session) => session.date),
+			today
+		)
+	);
 	const dates = $derived(graphDates(today, graphWeeks(width)));
 	const cells = $derived(dates.map(toCell));
 	const columnLabels = $derived(
@@ -78,10 +86,15 @@
 			<p class="text-base-content/70">Loading…</p>
 		{:else}
 			<div class="flex flex-wrap items-center justify-between gap-4">
-				<p class="text-2xl">
-					<strong>{sessionCountLabel(totals.sessions)}</strong> and
-					<strong>{minutesLabel(Math.round(totals.minutes))}</strong> this {range}.
-				</p>
+				<div class="space-y-1">
+					<p class="text-2xl">
+						<strong>{sessionCountLabel(totals.sessions)}</strong> and
+						<strong>{minutesLabel(Math.round(totals.minutes))}</strong> this {range}.
+					</p>
+					{#if streak.weeks > 0}
+						<p>{streakLabel(streak)}</p>
+					{/if}
+				</div>
 				<ToggleGroup label="Show" hideLabel options={rangeOptions} bind:value={range} />
 			</div>
 		{/if}

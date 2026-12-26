@@ -4,10 +4,10 @@ import { savedSessions } from './savedSessions';
 const T0 = new Date('2026-01-05T08:00:00');
 
 /** Opens a workout with the page clock frozen: time only moves on `page.clock.runFor`. */
-async function openWorkout(page: Page, id: string): Promise<void> {
-	await page.clock.install({ time: T0 });
+async function openWorkout(page: Page, id: string, time = T0): Promise<void> {
+	await page.clock.install({ time });
 	await page.goto(`/workout/${id}`);
-	await page.clock.pauseAt(new Date(T0.getTime() + 60_000));
+	await page.clock.pauseAt(new Date(time.getTime() + 60_000));
 }
 
 /**
@@ -190,11 +190,11 @@ test('ending asks for confirmation, shows the total time and adds it to History'
 	await expect(session).toContainText('00:30');
 	await expect(session).toContainText('Ended early');
 
-	// Home counts it, and offers that workout first.
+	// Home counts it, starts a streak, and offers that workout first.
 	await page.getByRole('link', { name: 'Home' }).click();
-	await expect(page.getByRole('region', { name: 'Training' })).toContainText(
-		'1 session and 1 minute this week.'
-	);
+	const training = page.getByRole('region', { name: 'Training' });
+	await expect(training).toContainText('1 session and 1 minute this week.');
+	await expect(training).toContainText('1-week streak.');
 	const first = page
 		.getByRole('list', { name: 'Suggested workouts' })
 		.getByRole('listitem')
@@ -330,6 +330,57 @@ test('the AMRAP summary shows the rounds, and your changes update the saved sess
 	await expect(page).toHaveURL('/history');
 	await expect(page.getByText('No sessions yet')).toBeVisible();
 	expect(await savedSessions(page)).toEqual([]);
+});
+
+test('a heavier EMOM than last time shows a new personal record, also in History, with its progress and stats', async ({
+	page
+}) => {
+	const record = page.getByText('New personal record');
+
+	for (const hoursLater of [0, 1]) {
+		await openWorkout(page, 'sample-emom', new Date(T0.getTime() + hoursLater * 3_600_000));
+		await startWorkout(page);
+		await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+		// The 10 s prep and 9 minutes, without a skip: skipped minutes can't make a record.
+		await page.clock.fastForward(550_000);
+		await page.clock.runFor(1_000);
+		await expect(page.getByText('Done', { exact: true })).toBeVisible();
+		await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+		// The first session sets the bar; the second matches it until a load goes up.
+		await expect(record).toBeHidden();
+	}
+
+	await page.getByText('Change loads').click();
+	await page.getByRole('button', { name: 'Increase Goblet squat (kg)' }).click();
+	await expect(record).toBeVisible();
+
+	await page.clock.resume();
+	await page.getByRole('link', { name: 'Back to home' }).click();
+	await page.getByRole('link', { name: 'History' }).click();
+	await page.getByRole('region', { name: 'This week' }).getByRole('link').first().click();
+	await expect(page.getByText('Change loads')).toBeVisible();
+	await expect(record).toBeVisible();
+
+	const volume = page.getByRole('group', { name: 'Volume, in kg' });
+	await volume.getByText('Show data').click();
+	await expect(volume.getByRole('row')).toHaveCount(3);
+	await expect(volume.getByRole('row').last()).toContainText('kg');
+
+	await page.getByRole('link', { name: 'Stats' }).click();
+	const weekly = page.getByRole('group', { name: 'Volume per week, in kg' });
+	await weekly.getByText('Show data').click();
+	await expect(weekly.getByRole('row')).toHaveCount(13);
+	await expect(weekly.getByRole('row').last()).toHaveText(/^5 Jan\s*[1-9][\d,]* kg$/);
+	await expect(page.getByRole('list', { name: 'Top exercises' })).toContainText('Goblet squat');
+
+	// Two EMOMs of 9 minutes over 3 exercises: 6 sets of squats and 6 of swings.
+	const muscles = page.getByRole('region', { name: 'Muscle groups' });
+	await expect(muscles.getByRole('listitem').filter({ hasText: 'Glutes' })).toContainText(
+		'12 sets'
+	);
+	await muscles.getByRole('button', { name: 'Previous week' }).click();
+	await expect(muscles.getByText('Last week')).toBeVisible();
+	await expect(muscles.getByText('No sets in this week.')).toBeVisible();
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({

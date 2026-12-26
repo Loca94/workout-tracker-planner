@@ -4,6 +4,7 @@
 	import TimelineBar from '#lib/features/timeline/TimelineBar.svelte';
 	import { formatClock } from '#lib/format/clock.ts';
 	import type { Session } from '#lib/model/session.ts';
+	import PersonalRecordBadge from './PersonalRecordBadge.svelte';
 	import { sessionResult } from './sessionResult';
 	import { undoneSegments } from './undoneSegments';
 
@@ -15,6 +16,7 @@
 
 <div class="@container space-y-4 lg:space-y-6">
 	<p class="text-2xl font-bold lg:text-4xl">{sessionResult(session)}</p>
+	<PersonalRecordBadge {session} />
 	<div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
 		<p>
 			<span class="block text-sm opacity-80">Total time</span>

@@ -10,6 +10,7 @@
 	import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
 	import SessionFields from '#lib/features/session/SessionFields.svelte';
 	import SessionOutline from '#lib/features/session/SessionOutline.svelte';
+	import WorkoutProgress from '#lib/features/session/WorkoutProgress.svelte';
 	import { sessionDayLabel } from '#lib/format/dateLabel.ts';
 	import { getSession } from '#lib/storage/sessionRepo.ts';
 	import MissingPage from '#lib/ui/MissingPage.svelte';
@@ -69,6 +70,8 @@
 					<RoundDurationList durationsMs={session.result.roundDurationsMs} />
 				</section>
 			{/if}
+
+			<WorkoutProgress {session} />
 
 			<SessionFields {record} />
 
