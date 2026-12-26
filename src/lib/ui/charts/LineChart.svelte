@@ -7,7 +7,7 @@
 		formatValue: (value: number) => string;
 		labelHeading: string;
 		valueHeading: string;
-		/** The point selected until you pick another; the latest when left out. */
+		/** The point selected until you pick another; the latest when there's no point at this index. */
 		initialIndex?: number;
 	};
 
@@ -31,8 +31,8 @@
 	);
 	const maxLabels = $derived(Math.floor(plotWidth / MIN_LABEL_SPACING));
 	const selectedIndex = $derived.by(() => {
-		const index = pickedIndex ?? initialIndex;
-		return index !== undefined && index < points.length ? index : points.length - 1;
+		const index = pickedIndex ?? initialIndex ?? -1;
+		return index >= 0 && index < points.length ? index : points.length - 1;
 	});
 	const selected = $derived(points[selectedIndex]);
 

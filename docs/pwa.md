@@ -15,7 +15,7 @@ Two settings keep this working:
 
 ## What is cached
 
-On install, the service worker precaches the shell, the built JavaScript and CSS, the font, the icons and the manifest: about 115 files, around 750 KB. Each deploy produces a new list with new file hashes; when the new worker takes over, Workbox swaps in the changed files and removes the stale ones.
+On install, the service worker precaches the shell, the built JavaScript and CSS, the font, the icons and the manifest: about 125 files, around 780 KB. Each deploy produces a new list with new file hashes; when the new worker takes over, Workbox swaps in the changed files and removes the stale ones.
 
 Nothing is fetched from anywhere else: the alert beeps are synthesised with Web Audio, the font (Archivo, `static/fonts/`) is part of the app, and there are no remote images. The offline e2e (`e2e/offline.test.ts`) loads the app once, goes offline, then opens a page and starts a workout.
 

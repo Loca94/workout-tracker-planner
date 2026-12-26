@@ -381,6 +381,20 @@ test('a heavier EMOM than last time shows a new personal record, also in History
 	await muscles.getByRole('button', { name: 'Previous week' }).click();
 	await expect(muscles.getByText('Last week')).toBeVisible();
 	await expect(muscles.getByText('No sets in this week.')).toBeVisible();
+
+	// A session ended early isn't on the chart, but its page still shows the others.
+	await openWorkout(page, 'sample-emom', new Date(T0.getTime() + 2 * 3_600_000));
+	await startWorkout(page);
+	await page.clock.runFor(20_000);
+	await page.getByRole('button', { name: 'End', exact: true }).click();
+	await page.getByRole('button', { name: 'End workout' }).click();
+	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await page.clock.resume();
+	await page.getByRole('link', { name: 'Back to home' }).click();
+	await page.getByRole('link', { name: 'History' }).click();
+	await page.getByRole('region', { name: 'This week' }).getByRole('link').first().click();
+	await expect(page.getByText('Ended early')).toBeVisible();
+	await expect(volume).toBeVisible();
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({
