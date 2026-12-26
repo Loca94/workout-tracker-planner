@@ -5,7 +5,7 @@ function exercises(page: Page): Locator {
 }
 
 function names(page: Page): Locator {
-	return exercises(page).locator('p.font-semibold');
+	return exercises(page).locator('.font-semibold');
 }
 
 function muscles(page: Page): Locator {
@@ -28,7 +28,7 @@ test('the Exercises tab lists the starter exercises A to Z', async ({ page }) =>
 	await expect(names(page).first()).toHaveText('90/90');
 	await expect(
 		exercises(page).filter({ has: page.getByText('Halo', { exact: true }) })
-	).toContainText('Kettlebell · 4 variations · Shoulders');
+	).toContainText('Kettlebell Shoulders 4 variations');
 });
 
 test('searching "halo" lists Halo and every combo with a halo', async ({ page }) => {
@@ -62,7 +62,7 @@ test('chips filter the list, and the URL keeps them across a reload', async ({ p
 	await page.reload();
 
 	await expect(names(page)).toHaveText(['Deep squat', 'Forward fold']);
-	await expect(muscles(page)).toHaveText('Muscles · 1');
+	await expect(muscles(page)).toHaveText('Muscles 1');
 	await muscles(page).click();
 	await expect(page.getByRole('button', { name: 'Calves' })).toHaveAttribute(
 		'aria-pressed',

@@ -28,24 +28,22 @@ test(
 		await page.getByLabel('How to').fill('Crawl on hands and feet, knees just off the floor.');
 		await page.getByRole('button', { name: 'Add tip' }).click();
 		await page.getByLabel('Tip 1', { exact: true }).fill('Keep the knees low');
-		await muscle(page, 'Quads').getByRole('radio', { name: 'Primary' }).check();
+		await page.locator('[data-muscle=quads]').first().click();
+		await expect(muscle(page, 'Quads').getByRole('radio', { name: 'Primary' })).toBeChecked();
 		await muscle(page, 'Core').getByRole('radio', { name: 'Secondary' }).check();
 		await page.getByRole('button', { name: 'Save' }).click();
 
 		await expect(page.getByRole('heading', { level: 1, name: 'Bear crawl' })).toBeVisible();
 		await expect(page).toHaveURL(/\/library\/exercises\/[0-9a-f-]{36}$/);
-		await expect(page.getByRole('link', { name: 'Exercises', exact: true })).toHaveAttribute(
-			'aria-current',
-			'page'
-		);
+		await expect(
+			page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Exercises' })
+		).toHaveAttribute('aria-current', 'page');
 		await page.reload();
 
-		await expect(page.getByText('Primary: Quads')).toBeVisible();
-		await expect(page.getByText('Secondary: Core')).toBeVisible();
+		await expect(page.getByText('Primary Quads')).toBeVisible();
+		await expect(page.getByText('Secondary Core')).toBeVisible();
+		await expect(page.getByText('Done on each side')).toBeVisible();
 		await expect(page.getByText('Keep the knees low')).toBeVisible();
-		await expect(page.getByRole('list', { name: 'Variations' })).toHaveText(
-			/Bear crawl\s*· default\s*· each side/
-		);
 	}
 );
 
@@ -57,9 +55,7 @@ test('renaming an exercise renames its default variation, and Save goes back', a
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page.getByRole('heading', { level: 1, name: 'Bell halo' })).toBeVisible();
-	await expect(
-		page.getByRole('list', { name: 'Variations' }).getByRole('listitem').first()
-	).toContainText('Bell halo');
+	await expect(page.getByRole('radio', { name: 'Bell halo' })).toBeChecked();
 	await page.goBack();
 	await expect(page).toHaveURL(/\/library\/exercises$/);
 });
@@ -121,6 +117,7 @@ test("an exercise or variation a workout uses can't be removed", async ({ page }
 	await deleteDialog.getByRole('button', { name: 'OK' }).click();
 
 	const squat = page.getByRole('group', { name: 'Squat halo' });
+	await squat.locator('summary').click();
 	await squat.getByRole('button', { name: 'Remove variation' }).click();
 	const removeDialog = page.getByRole('dialog', { name: "Can't remove Squat halo" });
 	await expect(removeDialog).toContainText("It's used by: 20-minute AMRAP.");
@@ -145,21 +142,25 @@ test('add a variation, make it the default, and remove another', async ({ page }
 		.getByRole('radiogroup', { name: 'Core' })
 		.getByRole('radio', { name: 'Primary' })
 		.check();
-	await expect(added).toContainText('Trains: Shoulders, Core · Grip (secondary)');
+	await expect(added).toContainText('Trains shoulders and core, plus grip');
 
 	const kneeling = page.getByRole('group', { name: 'Kneeling halo', exact: true });
+	await kneeling.locator('summary').click();
 	await kneeling.getByRole('button', { name: 'Remove variation' }).click();
 	await expect(kneeling).toHaveCount(0);
 	await page.getByRole('button', { name: 'Save' }).click();
 
-	const variations = page.getByRole('list', { name: 'Variations' });
-	await expect(variations.getByRole('listitem')).toHaveCount(4);
+	const variations = page.getByRole('radiogroup', { name: 'Variation' });
+	await expect(variations.getByRole('radio')).toHaveCount(4);
 	await expect(variations).not.toContainText('Kneeling halo');
-	await expect(variations.getByRole('listitem').last()).toContainText(
-		/Halo with pause\s*· default\s*· each side/
-	);
-	await expect(variations).toContainText('Trains: Shoulders, Core · Grip (secondary)');
-	await expect(variations).toContainText('Tip: Pause behind the head');
+	await expect(variations.getByRole('radio', { name: 'Halo with pause' })).toBeChecked();
+	await expect(page.getByText('Done on each side')).toBeVisible();
+	await expect(page.getByText('Primary Shoulders, Core')).toBeVisible();
+	await expect(page.getByText('Pause behind the head')).toBeVisible();
+
+	await variations.getByRole('radio', { name: 'Halo', exact: true }).check();
+	await expect(page.getByText('Primary Shoulders', { exact: true })).toBeVisible();
+	await expect(page.getByText('Pause behind the head')).toBeHidden();
 });
 
 test('the default variation has no Remove button', async ({ page }) => {
@@ -167,11 +168,14 @@ test('the default variation has no Remove button', async ({ page }) => {
 	await page.getByRole('link', { name: 'Edit' }).click();
 
 	const standard = page.getByRole('group', { name: 'Halo', exact: true });
+	await standard.locator('summary').click();
 	await expect(standard.getByLabel('Default')).toBeChecked();
 	await expect(standard.getByRole('button', { name: 'Remove variation' })).toHaveCount(0);
 
 	const squat = page.getByRole('group', { name: 'Squat halo' });
+	await squat.locator('summary').click();
 	await squat.getByLabel('Default').check();
-	await expect(standard.getByRole('button', { name: 'Remove variation' })).toBeVisible();
 	await expect(squat.getByRole('button', { name: 'Remove variation' })).toHaveCount(0);
+	await standard.locator('summary').click();
+	await expect(standard.getByRole('button', { name: 'Remove variation' })).toBeVisible();
 });

@@ -1,33 +1,38 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { Plus } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { LeaveGuard } from '#lib/features/leaveGuard.svelte.ts';
-	import { categoryLabel } from '#lib/format/categoryLabel.ts';
-	import { EXERCISE_CATEGORIES, type Exercise } from '#lib/model/exercise.ts';
+	import type { Exercise } from '#lib/model/exercise.ts';
+	import type { MuscleGroup } from '#lib/model/muscles.ts';
 	import {
 		deleteExercise,
 		saveExercise,
 		workoutsUsingExercise,
 		workoutsUsingVariation
 	} from '#lib/storage/exerciseRepo.ts';
-	import Alert from '#lib/ui/Alert.svelte';
 	import Button from '#lib/ui/Button.svelte';
-	import Checkbox from '#lib/ui/Checkbox.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
+	import EditorLayout from '#lib/ui/EditorLayout.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import Input from '#lib/ui/Input.svelte';
+	import PosterTitle from '#lib/ui/PosterTitle.svelte';
+	import Switch from '#lib/ui/Switch.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
-	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
-	import PageLayout from '#lib/ui/PageLayout.svelte';
+	import { categoryPanel } from './categoryColour';
+	import CategoryPicker from './CategoryPicker.svelte';
 	import {
 		draftFromExercise,
 		draftMuscles,
 		emptyDraft,
 		emptyVariationDraft,
 		exerciseFromDraft,
+		rolesToMuscles,
+		type MuscleRole,
 		type VariationDraft
 	} from './exerciseDraft';
+	import ExercisePoster from './ExercisePoster.svelte';
 	import LinesInput from './LinesInput.svelte';
 	import MuscleRoles from './MuscleRoles.svelte';
 	import VariationFields from './VariationFields.svelte';
@@ -43,6 +48,7 @@
 
 	// The form edits a copy taken when it opens; later changes to the stored exercise don't reach it.
 	const original = untrack(() => $state.snapshot(exercise));
+	const title = original ? `Edit ${original.name}` : 'New exercise';
 	let draft = $state(original ? draftFromExercise(original) : emptyDraft());
 	const initialDraft = JSON.stringify(draft);
 
@@ -68,10 +74,15 @@
 		else void goto(backPath, { replace: true });
 	}
 
-	const categoryOptions = EXERCISE_CATEGORIES.map((category) => ({
-		value: category,
-		label: categoryLabel(category)
-	}));
+	const roleAfterTap: Record<MuscleRole, MuscleRole> = {
+		none: 'primary',
+		primary: 'secondary',
+		secondary: 'none'
+	};
+
+	function changeRole(group: MuscleGroup): void {
+		draft.muscles[group] = roleAfterTap[draft.muscles[group]];
+	}
 
 	async function save(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
@@ -130,30 +141,37 @@
 </script>
 
 <svelte:head>
-	<title>{original ? `Edit ${original.name}` : 'New exercise'}</title>
+	<title>{title}</title>
 </svelte:head>
 
-<PageLayout width="narrow">
-	<form onsubmit={save} class="space-y-6">
-		<h1 class="text-2xl font-bold">{original ? `Edit ${original.name}` : 'New exercise'}</h1>
+<EditorLayout
+	{title}
+	problemsTitle="The exercise couldn't be saved:"
+	{problems}
+	{saving}
+	onsubmit={save}
+	oncancel={() => guard.leaveWith(goBack)}
+	panelClass={[
+		'flex flex-col gap-5 rounded-b-4xl p-5 transition-colors lg:rounded-none',
+		categoryPanel(draft.category)
+	]}
+>
+	{#snippet panel()}
+		<div class="max-lg:hidden"><PosterTitle tag="p" text={draft.name || 'New exercise'} /></div>
+		<ExercisePoster
+			loadKg={draft.defaultLoadKg}
+			muscles={rolesToMuscles(draft.muscles)}
+			onpick={changeRole}
+		>
+			<p class="text-sm">Tap a muscle once for primary, twice for secondary.</p>
+		</ExercisePoster>
+	{/snippet}
 
-		{#if problems.length > 0}
-			<Alert>
-				<p class="font-semibold">The exercise couldn't be saved:</p>
-				<ul class="list-disc pl-5">
-					{#each problems as problem, index (index)}
-						<li>{problem}</li>
-					{/each}
-				</ul>
-			</Alert>
-		{/if}
-
+	<div class="space-y-6">
 		<Field label="Name">
 			<Input bind:value={draft.name} required maxlength={60} class="w-full" />
 		</Field>
-
-		<ToggleGroup label="Category" options={categoryOptions} bind:value={draft.category} />
-
+		<CategoryPicker bind:category={draft.category} />
 		<Field label="Default load (kg)">
 			<Input
 				type="number"
@@ -165,50 +183,58 @@
 				class="w-32"
 			/>
 		</Field>
-
 		{#if !original}
-			<Checkbox label="Done on each side" bind:checked={draft.perSide} />
+			<Switch label="Done on each side" bind:checked={draft.perSide} />
 		{/if}
+	</div>
 
+	<section class="space-y-3">
+		<h2 class="text-lg font-bold">Muscles</h2>
+		<MuscleRoles bind:roles={draft.muscles} />
+	</section>
+
+	<div class="space-y-6">
 		<Field label="How to">
-			<Textarea bind:value={draft.howTo} maxlength={500} rows={3} />
+			<Textarea bind:value={draft.howTo} maxlength={500} rows={4} />
 		</Field>
+		<LinesInput label="Tips" itemLabel="Tip" kind="tip" maxLength={120} bind:lines={draft.tips} />
+		<LinesInput
+			label="Avoid"
+			itemLabel="Line"
+			kind="avoid"
+			maxLength={120}
+			bind:lines={draft.avoid}
+		/>
+	</div>
 
-		<LinesInput label="Tips" itemLabel="Tip" maxLength={120} bind:lines={draft.tips} />
-		<LinesInput label="Avoid" itemLabel="Line" maxLength={120} bind:lines={draft.avoid} />
-
+	{#if original}
 		<section class="space-y-3">
-			<h2 class="text-lg font-semibold">Muscles</h2>
-			<MuscleRoles bind:roles={draft.muscles} />
+			<h2 class="text-lg font-bold">Variations</h2>
+			{#each draft.variations as variation, index (variation.id)}
+				<VariationFields
+					bind:variation={draft.variations[index]!}
+					bind:defaultId={draft.defaultVariationId}
+					{defaultGroupName}
+					category={draft.category}
+					trains={draftMuscles(draft, variation)}
+					isNew={variation.id === addedVariationId}
+					onremove={() => removeVariation(variation)}
+				/>
+			{/each}
+			<Button variant="dashed" class="btn-block" onclick={addVariation}>
+				<Plus aria-hidden="true" class="size-5" /> Add variation
+			</Button>
 		</section>
 
-		{#if original}
-			<section class="space-y-4">
-				<h2 class="text-lg font-semibold">Variations</h2>
-				{#each draft.variations as variation, index (variation.id)}
-					<VariationFields
-						bind:variation={draft.variations[index]}
-						bind:defaultId={draft.defaultVariationId}
-						{defaultGroupName}
-						trains={draftMuscles(draft, variation)}
-						focusName={variation.id === addedVariationId}
-						onremove={() => removeVariation(variation)}
-					/>
-				{/each}
-				<Button variant="secondary" size="compact" onclick={addVariation}>Add variation</Button>
-			</section>
-		{/if}
-
-		<div class="flex flex-wrap gap-3">
-			<Button type="submit" disabled={saving}>Save</Button>
-			<Button variant="secondary" onclick={() => guard.leaveWith(goBack)}>Cancel</Button>
-		</div>
-
-		{#if original}
-			<Button variant="danger" onclick={askToDelete}>Delete exercise</Button>
-		{/if}
-	</form>
-</PageLayout>
+		<button
+			type="button"
+			class="btn min-h-11 self-start btn-ghost text-error-ink"
+			onclick={askToDelete}
+		>
+			Delete exercise
+		</button>
+	{/if}
+</EditorLayout>
 
 <Dialog bind:open={guard.asking} title="Discard your changes?">
 	{#snippet actions()}

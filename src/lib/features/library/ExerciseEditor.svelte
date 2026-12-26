@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { getExercise } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
+	import MissingPage from '#lib/ui/MissingPage.svelte';
 	import ExerciseForm from './ExerciseForm.svelte';
 
 	/** Without an id, the form creates a new exercise. */
@@ -20,9 +22,13 @@
 {#if !id}
 	<ExerciseForm {cameFrom} />
 {:else if exercise.error}
-	<p class="p-4 text-error">The exercise couldn't be loaded.</p>
+	<p class="p-4 text-error-ink">The exercise couldn't be loaded.</p>
 {:else if exercise.current === null}
-	<p class="p-4">This exercise doesn't exist.</p>
+	<MissingPage
+		title="This exercise doesn't exist."
+		href={resolve('/(app)/library/exercises')}
+		linkLabel="All exercises"
+	/>
 {:else if exercise.current}
 	<ExerciseForm exercise={exercise.current} {cameFrom} />
 {/if}

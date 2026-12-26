@@ -166,7 +166,7 @@ function musclesToRoles(muscles: Muscles): Record<MuscleGroup, MuscleRole> {
 	return roles;
 }
 
-function rolesToMuscles(roles: Record<MuscleGroup, MuscleRole>): Muscles {
+export function rolesToMuscles(roles: Record<MuscleGroup, MuscleRole>): Muscles {
 	return {
 		primary: MUSCLE_GROUPS.filter((group) => roles[group] === 'primary'),
 		secondary: MUSCLE_GROUPS.filter((group) => roles[group] === 'secondary')

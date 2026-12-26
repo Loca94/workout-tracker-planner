@@ -1,29 +1,30 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { categoryLabel } from '#lib/format/categoryLabel.ts';
-	import { muscleLabel } from '#lib/format/muscleLabel.ts';
-	import { musclesLabel } from '#lib/format/musclesLabel.ts';
-	import { effectiveMuscles, type Exercise } from '#lib/model/exercise.ts';
-	import type { MuscleGroup } from '#lib/model/muscles.ts';
+	import { ChevronLeft } from '@lucide/svelte';
+	import { effectiveMuscles, findVariation, type Exercise } from '#lib/model/exercise.ts';
+	import { exerciseGuide } from '#lib/model/exerciseGuide.ts';
 	import { getExercise } from '#lib/storage/exerciseRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
-	import ButtonLink from '#lib/ui/ButtonLink.svelte';
-	import List from '#lib/ui/List.svelte';
-	import ListRow from '#lib/ui/ListRow.svelte';
+	import MissingPage from '#lib/ui/MissingPage.svelte';
 	import PageLayout from '#lib/ui/PageLayout.svelte';
+	import PosterTitle from '#lib/ui/PosterTitle.svelte';
+	import SplitLayout from '#lib/ui/SplitLayout.svelte';
+	import { categoryPanel } from './categoryColour';
+	import ExercisePoster from './ExercisePoster.svelte';
+	import GuideMark from './GuideMark.svelte';
+	import VariationPicker from './VariationPicker.svelte';
 
 	let { id }: { id: string } = $props();
 
 	// null once the read is done and found nothing; undefined while it's running.
 	const exercise = new LiveQuery(async () => (await getExercise(id)) ?? null);
 
-	function details(exercise: Exercise): string {
-		const load = exercise.defaultLoadKg === undefined ? [] : [`${exercise.defaultLoadKg} kg`];
-		return [categoryLabel(exercise.category), ...load].join(' · ');
-	}
+	let pickedId: string | undefined = $state();
 
-	function muscleList(groups: MuscleGroup[]): string {
-		return groups.map(muscleLabel).join(', ');
+	function shownVariation(exercise: Exercise) {
+		return (
+			findVariation(exercise, pickedId ?? exercise.defaultVariationId) ?? exercise.variations[0]!
+		);
 	}
 </script>
 
@@ -31,94 +32,75 @@
 	<title>{exercise.current?.name ?? 'Exercise'}</title>
 </svelte:head>
 
-<PageLayout width="narrow">
-	<a href={resolve('/(app)/library/exercises')} class="hover:underline">← Exercises</a>
-
-	{#if exercise.error}
-		<p class="text-error">The exercise couldn't be loaded.</p>
-	{:else if exercise.current === null}
-		<p>This exercise doesn't exist.</p>
-	{:else if exercise.current}
-		{@const current = exercise.current}
-		<div class="flex items-start justify-between gap-4">
-			<div>
-				<h1 class="text-2xl font-bold">{current.name}</h1>
-				<p class="text-base-content/70">{details(current)}</p>
-			</div>
-			<ButtonLink
-				variant="secondary"
-				href={resolve('/(app)/library/exercises/[id]/edit', { id: current.id })}
-			>
-				Edit
-			</ButtonLink>
-		</div>
-
+{#snippet lines(title: string, items: string[], kind: 'tip' | 'avoid')}
+	{#if items.length > 0}
 		<section>
-			<h2 class="text-lg font-semibold">Muscles</h2>
-			{#if current.muscles.primary.length > 0}
-				<p>Primary: {muscleList(current.muscles.primary)}</p>
-			{/if}
-			{#if current.muscles.secondary.length > 0}
-				<p>Secondary: {muscleList(current.muscles.secondary)}</p>
-			{/if}
-		</section>
-
-		{#if current.howTo}
-			<section>
-				<h2 class="text-lg font-semibold">How to</h2>
-				<p>{current.howTo}</p>
-			</section>
-		{/if}
-
-		{#if current.tips?.length}
-			<section>
-				<h2 class="text-lg font-semibold">Tips</h2>
-				<ul class="list-disc pl-5">
-					{#each current.tips as tip, index (index)}<li>{tip}</li>{/each}
-				</ul>
-			</section>
-		{/if}
-
-		{#if current.avoid?.length}
-			<section>
-				<h2 class="text-lg font-semibold">Avoid</h2>
-				<ul class="list-disc pl-5">
-					{#each current.avoid as line, index (index)}<li>{line}</li>{/each}
-				</ul>
-			</section>
-		{/if}
-
-		<section>
-			<h2 class="text-lg font-semibold">Variations</h2>
-			<List aria-label="Variations">
-				{#each current.variations as variation (variation.id)}
-					<ListRow class="px-0">
-						<div class="col-span-full">
-							<p class="font-semibold">
-								{variation.name}
-								{#if variation.id === current.defaultVariationId}
-									<span class="text-sm font-normal text-base-content/70">· default</span>
-								{/if}
-								{#if variation.perSide}
-									<span class="text-sm font-normal text-base-content/70">· each side</span>
-								{/if}
-							</p>
-							{#if variation.addsMuscles}
-								<p class="text-sm">
-									Trains: {musclesLabel(effectiveMuscles(current, variation.id))}
-								</p>
-							{/if}
-							{#if variation.howTo}<p class="text-sm">{variation.howTo}</p>{/if}
-							{#each variation.tips ?? [] as tip, index (index)}
-								<p class="text-sm text-base-content/70">Tip: {tip}</p>
-							{/each}
-							{#each variation.avoid ?? [] as line, index (index)}
-								<p class="text-sm text-base-content/70">Avoid: {line}</p>
-							{/each}
-						</div>
-					</ListRow>
+			<h2 class="text-lg font-bold">{title}</h2>
+			<ul class="mt-3 space-y-3">
+				{#each items as item (item)}
+					<li class="flex gap-3"><GuideMark {kind} />{item}</li>
 				{/each}
-			</List>
+			</ul>
 		</section>
 	{/if}
-</PageLayout>
+{/snippet}
+
+{#if exercise.current}
+	{@const current = exercise.current}
+	{@const variation = shownVariation(current)}
+	{@const guide = exerciseGuide(current, variation)}
+	<SplitLayout panelClass={categoryPanel(current.category)}>
+		{#snippet panel()}
+			<div class="-mx-3 -mt-2 flex justify-between">
+				<a href={resolve('/(app)/library/exercises')} class="btn min-h-11 btn-ghost">
+					<ChevronLeft aria-hidden="true" class="-ml-1 size-5" /> Exercises
+				</a>
+				<a
+					href={resolve('/(app)/library/exercises/[id]/edit', { id: current.id })}
+					class="btn min-h-11 btn-ghost"
+				>
+					Edit
+				</a>
+			</div>
+			<PosterTitle text={current.name} />
+			<ExercisePoster
+				loadKg={current.defaultLoadKg}
+				muscles={effectiveMuscles(current, variation.id)}
+			>
+				{#if variation.perSide}
+					<p class="text-sm font-medium">Done on each side</p>
+				{/if}
+			</ExercisePoster>
+			{#if current.variations.length > 1}
+				<VariationPicker
+					variations={current.variations}
+					bind:value={() => variation.id, (picked) => (pickedId = picked)}
+				/>
+			{/if}
+		{/snippet}
+
+		{#if guide.howTo.length > 0}
+			<section>
+				<h2 class="text-lg font-bold">How to</h2>
+				<div class="mt-3 space-y-4 text-xl/relaxed lg:text-2xl/relaxed">
+					{#each guide.howTo as text (text)}<p>{text}</p>{/each}
+				</div>
+			</section>
+		{/if}
+
+		<div class="grid gap-10 sm:grid-cols-2">
+			{@render lines('Tips', guide.tips, 'tip')}
+			{@render lines('Avoid', guide.avoid, 'avoid')}
+		</div>
+	</SplitLayout>
+{:else if exercise.error}
+	<PageLayout>
+		<p class="text-error-ink">The exercise couldn't be loaded.</p>
+	</PageLayout>
+{:else if exercise.current === null}
+	<MissingPage
+		title="This exercise doesn't exist."
+		href={resolve('/(app)/library/exercises')}
+		linkLabel="All exercises"
+	/>
+{/if}

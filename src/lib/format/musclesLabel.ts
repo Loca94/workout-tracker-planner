@@ -1,13 +1,16 @@
-import type { Muscles } from '#lib/model/muscles.ts';
+import type { MuscleGroup, Muscles } from '#lib/model/muscles.ts';
 import { muscleLabel } from './muscleLabel';
 
-export function musclesLabel(muscles: Muscles): string {
-	const parts: string[] = [];
+const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
-	if (muscles.primary.length > 0) parts.push(muscles.primary.map(muscleLabel).join(', '));
-	if (muscles.secondary.length > 0) {
-		parts.push(`${muscles.secondary.map(muscleLabel).join(', ')} (secondary)`);
-	}
+/** The secondary groups come after "plus". */
+export function musclesLabel({ primary, secondary }: Muscles): string {
+	if (primary.length === 0 && secondary.length === 0) return 'No muscles set';
+	if (primary.length === 0) return `Trains ${names(secondary)} as secondary`;
+	if (secondary.length === 0) return `Trains ${names(primary)}`;
+	return `Trains ${names(primary)}, plus ${names(secondary)}`;
+}
 
-	return parts.length > 0 ? parts.join(' · ') : 'No muscles set';
+function names(groups: MuscleGroup[]): string {
+	return list.format(groups.map((group) => muscleLabel(group).toLowerCase()));
 }
