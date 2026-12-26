@@ -48,6 +48,6 @@ test(
 test('an unknown workout id shows Not found', async ({ page }) => {
 	await page.goto('/workout/no-such-workout');
 
-	await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
-	await expect(page.getByText('Workout not found')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Workout not found' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
 });

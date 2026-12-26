@@ -70,25 +70,20 @@
 	}
 </script>
 
-<div class="flex flex-wrap items-start justify-between gap-4">
-	<div>
-		<h1 class="text-5xl font-extrabold tracking-tight md:text-7xl">{weekdayLabel(today)}</h1>
-		<p class="text-lg text-base-content/70">{dayMonthLabel(today)}</p>
-	</div>
-	<ToggleGroup label="Show" hideLabel options={rangeOptions} bind:value={range} />
-</div>
-
 <section aria-label="Training" class="card bg-card">
-	<div class="card-body gap-4 p-4 md:p-6">
+	<div class="card-body gap-6 p-5 md:p-8">
 		{#if history.error}
-			<p class="text-error">Your history couldn't be loaded.</p>
+			<p class="text-error-ink">Your history couldn't be loaded.</p>
 		{:else if history.current === undefined}
 			<p class="text-base-content/70">Loading…</p>
 		{:else}
-			<p class="text-xl">
-				<strong>{sessionCountLabel(totals.sessions)}</strong> and
-				<strong>{minutesLabel(Math.round(totals.minutes))}</strong> this {range}.
-			</p>
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<p class="text-2xl">
+					<strong>{sessionCountLabel(totals.sessions)}</strong> and
+					<strong>{minutesLabel(Math.round(totals.minutes))}</strong> this {range}.
+				</p>
+				<ToggleGroup label="Show" hideLabel options={rangeOptions} bind:value={range} />
+			</div>
 		{/if}
 
 		<div class="flex flex-col gap-3" bind:clientWidth={width}>

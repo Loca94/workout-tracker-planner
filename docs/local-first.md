@@ -69,7 +69,7 @@ The workout page is the exception. It reads the workout once, when it opens, so 
 
 ## Starter data
 
-On first use the app adds starter exercises and a few workouts (`src/lib/model/seed/`). The seed runs on every start, and `seededIds` remembers what it has already added:
+On first use the app adds starter exercises and a few workouts (`src/lib/model/seed/`). The seed runs on every start, before the first page shows, and `seededIds` remembers what it has already added:
 
 - a new starter exercise, variation or workout is added once;
 - your edits to a starter record are never overwritten;

@@ -5,7 +5,7 @@ function workouts(page: Page): Locator {
 }
 
 function names(page: Page): Locator {
-	return workouts(page).locator('p.font-semibold');
+	return workouts(page).getByRole('heading');
 }
 
 async function openWorkouts(page: Page): Promise<void> {
@@ -24,7 +24,7 @@ test('Workouts lists the starter workouts A to Z with mode, duration and size', 
 		'Swing Tabata',
 		'Swing, squat, halo EMOM'
 	]);
-	await expect(workouts(page).nth(2)).toContainText('Intervals · 03:50 · 1 exercise');
+	await expect(workouts(page).nth(2)).toContainText('Intervals with 1 exercise 03:50');
 });
 
 test('duplicate a workout; the copy is still there after a reload', async ({ page }) => {
@@ -37,7 +37,7 @@ test('duplicate a workout; the copy is still there after a reload', async ({ pag
 	await expect(workouts(page)).toHaveCount(5);
 	await expect(
 		workouts(page).filter({ has: page.getByText('Swing Tabata (copy)', { exact: true }) })
-	).toContainText('Intervals · 03:50 · 1 exercise');
+	).toContainText('Intervals with 1 exercise 03:50');
 });
 
 test('a favourite stays after a reload and leads the suggested workouts on Home', async ({
