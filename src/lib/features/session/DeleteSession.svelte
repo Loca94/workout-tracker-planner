@@ -15,7 +15,13 @@
 	}
 </script>
 
-<Button variant="secondary" onclick={() => (confirming = true)}>Delete session</Button>
+<button
+	type="button"
+	class="btn min-h-11 btn-ghost text-error-ink"
+	onclick={() => (confirming = true)}
+>
+	Delete session
+</button>
 
 <Dialog bind:open={confirming} title="Delete this session?">
 	It is removed from your history for good.

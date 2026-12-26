@@ -1,19 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { formatClock } from '#lib/format/clock.ts';
-	import { sessionDayLabel } from '#lib/format/dateLabel.ts';
-	import { itemLabel } from '#lib/format/itemLabel.ts';
-	import { getSession } from '#lib/storage/sessionRepo.ts';
-	import List from '#lib/ui/List.svelte';
-	import ListRow from '#lib/ui/ListRow.svelte';
-	import PageLayout from '#lib/ui/PageLayout.svelte';
+	import { ChevronLeft } from '@lucide/svelte';
+	import ItemLine from '#lib/features/bell/ItemLine.svelte';
 	import DeleteSession from '#lib/features/session/DeleteSession.svelte';
 	import ExtraReps from '#lib/features/session/ExtraReps.svelte';
 	import RoundDurationList from '#lib/features/session/RoundDurationList.svelte';
+	import SaveStatus from '#lib/features/session/SaveStatus.svelte';
 	import { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
 	import SessionFields from '#lib/features/session/SessionFields.svelte';
-	import { sessionResult } from '#lib/features/session/sessionResult.ts';
+	import SessionOutline from '#lib/features/session/SessionOutline.svelte';
+	import { sessionDayLabel } from '#lib/format/dateLabel.ts';
+	import { getSession } from '#lib/storage/sessionRepo.ts';
+	import MissingPage from '#lib/ui/MissingPage.svelte';
+	import PageLayout from '#lib/ui/PageLayout.svelte';
+	import PosterTitle from '#lib/ui/PosterTitle.svelte';
+	import SplitLayout from '#lib/ui/SplitLayout.svelte';
 
 	let { id }: { id: string } = $props();
 
@@ -22,64 +24,60 @@
 	const loading = getSession(id).then((session) => session && new SavedSession(session));
 </script>
 
-<PageLayout width="narrow">
-	<a href={resolve('/(app)/history')} class="hover:underline">← History</a>
+{#await loading}
+	<PageLayout><p class="text-base-content/70">Loading…</p></PageLayout>
+{:then record}
+	{#if !record}
+		<MissingPage
+			title="This session doesn't exist."
+			href={resolve('/(app)/history')}
+			linkLabel="All sessions"
+		/>
+	{:else}
+		{@const session = record.current}
+		<SplitLayout panelClass="bg-card">
+			{#snippet panel()}
+				<a href={resolve('/(app)/history')} class="btn -mx-3 -mt-2 min-h-11 self-start btn-ghost">
+					<ChevronLeft aria-hidden="true" class="-ml-1 size-5" /> History
+				</a>
+				<div class="space-y-2">
+					<PosterTitle text={session.played.workout.name} />
+					<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg">
+						{sessionDayLabel(new Date(session.startedAt))}
+						{#if session.status === 'abandoned'}
+							<span class="badge badge-warning">Ended early</span>
+						{/if}
+					</p>
+				</div>
+				<div class="mt-auto"><SessionOutline {session} /></div>
+			{/snippet}
 
-	{#await loading}
-		<p class="text-base-content/70">Loading…</p>
-	{:then record}
-		{#if !record}
-			<p>This session doesn't exist.</p>
-		{:else}
-			{@const session = record.current}
-			<div>
-				<h1 class="text-2xl font-bold">{session.played.workout.name}</h1>
-				<p class="text-base-content/70 tabular-nums">
-					{sessionDayLabel(new Date(session.startedAt))} · {formatClock(session.activeMs)}
-				</p>
-				{#if session.status === 'abandoned'}
-					<span class="badge badge-soft">Ended early</span>
-				{/if}
-			</div>
-
-			<div class="flex flex-col items-start gap-3">
-				<p class="text-2xl font-bold">{sessionResult(session)}</p>
-				<ExtraReps {record} />
-			</div>
+			<ExtraReps {record} />
 
 			<section>
-				<h2 class="text-lg font-semibold">Exercises</h2>
-				<List ordered aria-label="Exercises">
+				<h2 class="text-lg font-bold">Exercises</h2>
+				<ol aria-label="Exercises" class="mt-3 space-y-3">
 					{#each session.played.items as item, index (index)}
-						<ListRow class="px-0 py-2">
-							<span class="col-span-full">{itemLabel(item)}</span>
-						</ListRow>
+						<li><ItemLine {item} class="text-lg" /></li>
 					{/each}
-				</List>
+				</ol>
 			</section>
 
 			{#if session.result.kind === 'rounds' && session.result.roundDurationsMs.length > 0}
-				<section>
-					<h2 class="text-lg font-semibold">Round durations</h2>
+				<section class="space-y-3">
+					<h2 class="text-lg font-bold">Round durations</h2>
 					<RoundDurationList durationsMs={session.result.roundDurationsMs} />
 				</section>
 			{/if}
 
 			<SessionFields {record} />
 
-			<p role="status" class="text-sm text-base-content/70">
-				{#if record.saved}
-					Saved
-				{:else if record.saved === false}
-					Couldn't save this session
-				{/if}
-			</p>
-
-			<div>
+			<div class="-mx-3 flex items-center justify-between gap-4">
 				<DeleteSession {record} ondeleted={() => goto(resolve('/(app)/history'))} />
+				<SaveStatus {record} />
 			</div>
-		{/if}
-	{:catch}
-		<p class="text-error">The session couldn't be loaded.</p>
-	{/await}
-</PageLayout>
+		</SplitLayout>
+	{/if}
+{:catch}
+	<PageLayout><p class="text-error-ink">The session couldn't be loaded.</p></PageLayout>
+{/await}

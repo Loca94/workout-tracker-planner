@@ -1,23 +1,22 @@
 <script lang="ts">
-	import List from '#lib/ui/List.svelte';
-	import ListRow from '#lib/ui/ListRow.svelte';
 	import { roundDurationRows } from './roundDurationRows';
 
-	type Props = { durationsMs: number[] };
+	type Props = { durationsMs: number[]; barClass?: string };
 
-	let { durationsMs }: Props = $props();
+	let { durationsMs, barClass = 'bg-chart' }: Props = $props();
 </script>
 
-<List ordered class="w-full" aria-label="Round durations">
+<ol aria-label="Round durations" class="space-y-3">
 	{#each roundDurationRows(durationsMs) as row (row.round)}
-		<ListRow class="px-0 py-2 text-lg">
-			<span>Round {row.round}</span>
-			<span class="text-right tabular-nums">
-				{#if row.note}
-					<span class="text-sm opacity-70">{row.note}</span>
-				{/if}
-				{row.time}
-			</span>
-		</ListRow>
+		<li>
+			<p class="flex items-baseline gap-2">
+				<span class="font-medium">Round {row.round}</span>
+				{#if row.note}<span class="text-sm opacity-70">{row.note}</span>{/if}
+				<span class="ml-auto text-xl type-number">{row.time}</span>
+			</p>
+			<div class="mt-1 h-2 rounded-xs bg-current/15">
+				<div class={['h-full rounded-xs', barClass]} style:width="{row.share * 100}%"></div>
+			</div>
+		</li>
 	{/each}
-</List>
+</ol>
