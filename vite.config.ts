@@ -23,6 +23,8 @@ export default defineConfig({
 			{
 				// Registered from the root layout instead.
 				injectRegister: false,
+				// The plugin's own pattern, plus the font.
+				generateSW: { globPatterns: ['client/**/*.{js,css,ico,png,svg,webp,webmanifest,woff2}'] },
 				manifest: {
 					name: 'Workout Planner',
 					short_name: 'Workouts',

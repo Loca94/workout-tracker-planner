@@ -8,10 +8,10 @@
 </script>
 
 <div class={['card bg-card', className]} {...rest}>
-	<div class="card-body p-4 text-base">
+	<div class="card-body gap-4 p-5 text-base">
 		{@render children?.()}
 		{#if actions}
-			<div class="card-actions">{@render actions()}</div>
+			<div class="card-actions items-center gap-1">{@render actions()}</div>
 		{/if}
 	</div>
 </div>

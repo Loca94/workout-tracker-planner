@@ -23,7 +23,7 @@
 			<div class="mt-2">{@render children()}</div>
 		{/if}
 		{#if actions}
-			<div class="modal-action flex-wrap">{@render actions()}</div>
+			<div class="modal-action flex-wrap *:grow sm:*:grow-0">{@render actions()}</div>
 		{/if}
 	</div>
 </dialog>

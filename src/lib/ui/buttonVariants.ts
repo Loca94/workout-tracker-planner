@@ -1,9 +1,11 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'dashed' | 'danger';
 export type ButtonSize = 'md' | 'compact' | 'xl';
 
 const variants: Record<ButtonVariant, string> = {
 	primary: 'btn-primary',
-	secondary: '',
+	secondary: 'btn-quiet',
+	ghost: 'btn-ghost',
+	dashed: 'btn-dash border-base-content/40',
 	danger: 'btn-error'
 };
 

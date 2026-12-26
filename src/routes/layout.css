@@ -8,8 +8,92 @@
 		aqua;
 }
 
-/* Mixed from the text colour, so cards are darker than the page in a light theme and lighter in a dark one. */
+/* A phone lying on its side has no room to stack things. */
+@custom-variant sideways (@media (orientation: landscape) and (max-height: 30rem));
+
+@font-face {
+	font-family: 'Archivo';
+	src: url('/fonts/archivo.woff2') format('woff2');
+	font-weight: 400 800;
+	font-stretch: 62% 125%;
+	font-display: swap;
+}
+
+@theme {
+	--font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* A tint of the theme's strong colour, so cards are darker than the page in a light theme and lighter in a dark one. */
 @theme inline {
-	--color-card: color-mix(in oklab, var(--color-base-content) 7%, var(--color-base-100));
-	--color-card-hover: color-mix(in oklab, var(--color-base-content) 12%, var(--color-base-100));
+	--color-card: color-mix(in oklab, var(--card-tint) 7%, var(--color-base-100));
+	--color-card-hover: color-mix(in oklab, var(--card-tint) 12%, var(--color-base-100));
+	--color-well: var(--well);
+
+	/* The theme's primary hue at a fixed strength: pastel's own primary is too pale to tell levels apart. */
+	--color-chart: oklch(from var(--color-primary) 0.6 0.18 h);
+
+	/* Each exercise category, drawn on the page: the fills are too pale for that in a light theme. */
+	--color-kettlebell: light-dark(var(--color-primary-content), var(--color-primary));
+	--color-bodyweight: light-dark(var(--color-secondary-content), var(--color-secondary));
+	--color-mobility: light-dark(var(--color-accent-content), var(--color-accent));
+	--color-error-ink: light-dark(var(--color-error-content), var(--color-error));
+}
+
+:root {
+	--card-tint: light-dark(var(--color-primary-content), var(--color-base-content));
+	/* The background of a control: see-through, so it also stands out on a card. */
+	--well: color-mix(in oklab, var(--card-tint) 8%, transparent);
+
+	/* Competition kettlebell colours, each with the colour of the number painted on it. */
+	--bell-grey: oklch(66% 0.02 260);
+	--bell-grey-ink: oklch(18% 0.02 260);
+	--bell-pink: oklch(75% 0.16 350);
+	--bell-pink-ink: oklch(20% 0.05 350);
+	--bell-blue: oklch(57% 0.19 258);
+	--bell-blue-ink: white;
+	--bell-yellow: oklch(87% 0.175 94);
+	--bell-yellow-ink: oklch(20% 0.04 94);
+	--bell-purple: oklch(52% 0.19 302);
+	--bell-purple-ink: white;
+	--bell-green: oklch(60% 0.16 152);
+	--bell-green-ink: white;
+	--bell-orange: oklch(72% 0.18 52);
+	--bell-orange-ink: oklch(20% 0.05 52);
+	--bell-red: oklch(57% 0.22 27);
+	--bell-red-ink: white;
+	--bell-none: color-mix(in oklab, var(--color-base-content) 55%, var(--color-base-100));
+	--bell-none-ink: var(--color-base-100);
+}
+
+/* The font has a width axis: names are set wide, numbers narrow. */
+@utility type-name {
+	font-weight: 800;
+	font-stretch: 125%;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+@utility type-number {
+	font-weight: 800;
+	font-stretch: 75%;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+/* A daisyUI button that isn't the main action. */
+@utility btn-quiet {
+	--btn-color: var(--well);
+	border-color: transparent;
+	outline-color: var(--color-base-content);
+}
+
+/* daisyUI gives a hovered ghost button the page's colours, but ours can sit on a surface of any colour. */
+@utility btn-ghost {
+	--btn-color: color-mix(in oklab, currentColor 7%, transparent);
+	--btn-fg: currentColor;
+	--btn-rest-fg: currentColor;
+	border-color: transparent;
+	outline-color: currentColor;
 }

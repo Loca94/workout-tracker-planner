@@ -1,10 +1,19 @@
 <script lang="ts">
+	import { Minus, Plus } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import Button from './Button.svelte';
 
-	type Props = { value: number; label: string; min?: number; max?: number; step?: number };
+	type Props = {
+		value: number;
+		label: string;
+		min?: number;
+		max?: number;
+		step?: number;
+		/** Draws the value; without it, the number is shown. */
+		display?: Snippet<[number]>;
+	};
 
-	let { value = $bindable(), label, min = 0, max = Infinity, step = 1 }: Props = $props();
+	let { value = $bindable(), label, min = 0, max = Infinity, step = 1, display }: Props = $props();
 
 	const labelId = $props.id();
 
@@ -117,28 +126,33 @@
 	}
 
 	// No long-press callout, text selection or double-tap zoom while a button is held.
-	const holdClass = 'touch-manipulation select-none [-webkit-touch-callout:none]';
+	const buttonClass =
+		'btn h-14 w-12 touch-manipulation px-0 rounded-field btn-ghost select-none [-webkit-touch-callout:none]';
 </script>
 
-<div role="group" aria-labelledby={labelId} class="flex flex-col gap-1">
+<div role="group" aria-labelledby={labelId} class="flex min-w-36 flex-col justify-end gap-1.5">
 	<span id={labelId} class="text-sm font-medium opacity-70">{label}</span>
-	<div class="flex items-center gap-3">
-		<Button
-			variant="secondary"
-			class={holdClass}
+	<div class="flex h-14 items-center rounded-field bg-well">
+		<button
+			type="button"
+			class={buttonClass}
 			aria-label="Decrease {label}"
 			disabled={value <= min}
-			{@attach holdToRepeat(-1)}>−</Button
+			{@attach holdToRepeat(-1)}
 		>
-		<output class="min-w-12 text-center text-2xl font-bold tabular-nums" aria-live="polite">
-			{value}
+			<Minus aria-hidden="true" class="size-6" strokeWidth={2.75} />
+		</button>
+		<output class="grid flex-1 place-items-center text-3xl type-number" aria-live="polite">
+			{#if display}{@render display(value)}{:else}{value}{/if}
 		</output>
-		<Button
-			variant="secondary"
-			class={holdClass}
+		<button
+			type="button"
+			class={buttonClass}
 			aria-label="Increase {label}"
 			disabled={value >= max}
-			{@attach holdToRepeat(1)}>+</Button
+			{@attach holdToRepeat(1)}
 		>
+			<Plus aria-hidden="true" class="size-6" strokeWidth={2.75} />
+		</button>
 	</div>
 </div>

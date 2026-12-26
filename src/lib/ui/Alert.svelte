@@ -4,6 +4,6 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<div role="alert" class="alert alert-soft alert-error">
+<div role="alert" class="alert alert-error">
 	<div>{@render children()}</div>
 </div>

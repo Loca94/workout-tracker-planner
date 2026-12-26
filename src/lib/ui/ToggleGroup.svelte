@@ -30,7 +30,7 @@
 				bind:group={value}
 				aria-label={option.label}
 				{disabled}
-				class="btn join-item min-h-11"
+				class="btn join-item min-h-11 btn-quiet checked:bg-primary checked:text-primary-content"
 			/>
 		{/each}
 	</div>
