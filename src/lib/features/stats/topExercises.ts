@@ -1,4 +1,4 @@
-import { sessionMetrics, type ExerciseMetrics } from '#lib/model/metrics.ts';
+import { heavier, sessionMetrics, type ExerciseMetrics } from '#lib/model/metrics.ts';
 import type { Session } from '#lib/model/session.ts';
 import { recentSessions } from './recentSessions';
 
@@ -17,6 +17,7 @@ export function topExercises(sessions: Session[], today: Date): ExerciseMetrics[
 			if (total) {
 				total.reps += exercise.reps;
 				total.volumeKg += exercise.volumeKg;
+				total.heaviestKg = heavier(total.heaviestKg, exercise.heaviestKg);
 			} else {
 				// The newest session comes first, so a renamed exercise shows its latest name.
 				totals.set(exercise.exerciseId, { ...exercise });

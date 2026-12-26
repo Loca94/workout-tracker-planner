@@ -378,7 +378,7 @@ test('a heavier EMOM than last time shows a new personal record, also in History
 	await expect(muscles.getByRole('listitem').filter({ hasText: 'Glutes' })).toContainText(
 		'12 sets'
 	);
-	await muscles.getByRole('button', { name: 'Previous week' }).click();
+	await page.getByRole('button', { name: 'Previous week' }).click();
 	await expect(muscles.getByText('Last week')).toBeVisible();
 	await expect(muscles.getByText('No sets in this week.')).toBeVisible();
 

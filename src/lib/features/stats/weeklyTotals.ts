@@ -3,7 +3,7 @@ import { sessionMetrics } from '#lib/model/metrics.ts';
 import type { Session } from '#lib/model/session.ts';
 import { recentSessions, recentWeekStarts } from './recentSessions';
 
-export type WeekTotals = { start: Date; volumeKg: number; minutes: number };
+export type WeekTotals = { start: Date; sessions: number; volumeKg: number; minutes: number };
 
 /** One entry per recent week, oldest first: a week without training counts as 0. */
 export function weeklyTotals(sessions: Session[], today: Date): WeekTotals[] {
@@ -12,12 +12,18 @@ export function weeklyTotals(sessions: Session[], today: Date): WeekTotals[] {
 	);
 
 	return recentWeekStarts(today).map((start) => {
+		const weekSessions = byWeek.get(dayKey(start)) ?? [];
 		let volumeKg = 0;
 		let activeMs = 0;
-		for (const session of byWeek.get(dayKey(start)) ?? []) {
+		for (const session of weekSessions) {
 			volumeKg += sessionMetrics(session).volumeKg;
 			activeMs += session.activeMs;
 		}
-		return { start, volumeKg, minutes: Math.round(activeMs / 60_000) };
+		return {
+			start,
+			sessions: weekSessions.length,
+			volumeKg,
+			minutes: Math.round(activeMs / 60_000)
+		};
 	});
 }

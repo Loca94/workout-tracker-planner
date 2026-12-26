@@ -7,30 +7,34 @@
 		formatValue: (value: number) => string;
 		labelHeading: string;
 		valueHeading: string;
+		/** The bar that stands out; the latest until you pick one. */
+		selectedIndex?: number;
 	};
 
-	let { points, formatValue, labelHeading, valueHeading }: Props = $props();
+	let {
+		points,
+		formatValue,
+		labelHeading,
+		valueHeading,
+		selectedIndex = $bindable(points.length - 1)
+	}: Props = $props();
 
-	const HEIGHT = 180;
-	const MARGIN = { top: 8, right: 8, bottom: 24, left: 40 };
-	const MAX_BAR_WIDTH = 24;
+	const HEIGHT = 200;
+	const MARGIN = { top: 24, right: 8, bottom: 24, left: 40 };
+	const MAX_BAR_WIDTH = 32;
 	const CORNER = 4;
 	const MIN_LABEL_SPACING = 48;
 
 	let width = $state(0);
-	let pickedIndex = $state<number>();
+	let hoveredIndex = $state<number>();
 
 	const plotWidth = $derived(Math.max(0, width - MARGIN.left - MARGIN.right));
 	const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
 	const ticks = $derived(niceTicks(Math.max(...points.map((point) => point.value))));
 	const top = $derived(ticks[ticks.length - 1]);
 	const band = $derived(plotWidth / points.length);
-	const barWidth = $derived(Math.min(MAX_BAR_WIDTH, band * 0.6));
+	const barWidth = $derived(Math.min(MAX_BAR_WIDTH, band * 0.65));
 	const maxLabels = $derived(Math.floor(plotWidth / MIN_LABEL_SPACING));
-	const selectedIndex = $derived(
-		pickedIndex !== undefined && pickedIndex < points.length ? pickedIndex : points.length - 1
-	);
-	const selected = $derived(points[selectedIndex]);
 
 	function y(value: number): number {
 		return MARGIN.top + plotHeight - (value / top) * plotHeight;
@@ -64,11 +68,6 @@
 	<p class="text-sm text-base-content/70">No data yet.</p>
 {:else}
 	<div class="space-y-2">
-		<p class="text-sm">
-			<span class="font-semibold">{formatValue(selected.value)}</span>
-			<span class="text-base-content/70">{selected.label}</span>
-		</p>
-
 		<div class="relative" bind:clientWidth={width}>
 			{#if width > 0}
 				<svg {width} height={HEIGHT} class="overflow-visible text-xs" aria-hidden="true">
@@ -96,19 +95,39 @@
 						y={MARGIN.top}
 						width={band}
 						height={plotHeight}
+						rx="8"
 						class="fill-base-content/5"
 					/>
 
 					{#each points as point, index (index)}
 						{#if point.value > 0}
-							<path d={barPath(index, point.value)} class="fill-chart" />
+							<path
+								d={barPath(index, point.value)}
+								class={[
+									'transition-colors',
+									index === selectedIndex || index === hoveredIndex ? 'fill-chart' : 'fill-chart/45'
+								]}
+							/>
+						{/if}
+						{#if index === hoveredIndex}
+							<text
+								x={bandCenter(index)}
+								y={y(point.value) - 8}
+								text-anchor="middle"
+								class="fill-base-content stroke-base-100 font-semibold [paint-order:stroke]"
+								stroke-width="4"
+							>
+								{formatValue(point.value)}
+							</text>
 						{/if}
 						{#if showsLabel(index, points.length, maxLabels)}
 							<text
 								x={bandCenter(index)}
 								y={HEIGHT - 6}
 								text-anchor="middle"
-								class="fill-base-content/70"
+								class={index === selectedIndex
+									? 'fill-base-content font-semibold'
+									: 'fill-base-content/70'}
 							>
 								{point.label}
 							</text>
@@ -129,8 +148,9 @@
 							class="flex-1 cursor-pointer"
 							aria-label="{point.label}: {formatValue(point.value)}"
 							aria-pressed={index === selectedIndex}
-							onclick={() => (pickedIndex = index)}
-							onpointerenter={() => (pickedIndex = index)}
+							onclick={() => (selectedIndex = index)}
+							onpointerenter={() => (hoveredIndex = index)}
+							onpointerleave={() => (hoveredIndex = undefined)}
 						></button>
 					{/each}
 				</div>

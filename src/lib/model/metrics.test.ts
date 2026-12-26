@@ -68,9 +68,29 @@ describe('sessionMetrics', () => {
 		);
 
 		expect(metrics.exercises).toEqual([
-			{ exerciseId: 'swing', exerciseName: 'swing', reps: 48, volumeKg: 3 * (160 + 72) },
-			{ exerciseId: 'lunge', exerciseName: 'lunge', reps: 30, volumeKg: 240 },
-			{ exerciseId: 'push-up', exerciseName: 'push-up', reps: 24, volumeKg: 0 }
+			{
+				exerciseId: 'swing',
+				exerciseName: 'swing',
+				muscles: noMuscles,
+				reps: 48,
+				volumeKg: 3 * (160 + 72),
+				heaviestKg: 16
+			},
+			{
+				exerciseId: 'lunge',
+				exerciseName: 'lunge',
+				muscles: noMuscles,
+				reps: 30,
+				volumeKg: 240,
+				heaviestKg: 8
+			},
+			{
+				exerciseId: 'push-up',
+				exerciseName: 'push-up',
+				muscles: noMuscles,
+				reps: 24,
+				volumeKg: 0
+			}
 		]);
 		expect(metrics.totalReps).toBe(48 + 30 + 24 + 7);
 		expect(metrics.volumeKg).toBe(696 + 240);

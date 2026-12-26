@@ -1,4 +1,5 @@
 import type { Session } from './session';
+import type { Muscles } from './muscles';
 import { setsDone } from './setsDone';
 
 type PlayedItem = Session['played']['items'][number];
@@ -6,8 +7,11 @@ type PlayedItem = Session['played']['items'][number];
 export type ExerciseMetrics = {
 	exerciseId: string;
 	exerciseName: string;
+	muscles: Muscles;
 	reps: number;
 	volumeKg: number;
+	/** The heaviest load lifted for at least one set; none for bodyweight. */
+	heaviestKg?: number;
 };
 
 export type SessionMetrics = {
@@ -51,16 +55,23 @@ function exerciseMetrics(items: PlayedItem[], sets: number[]): ExerciseMetrics[]
 		const entry = byExercise.get(item.exerciseId) ?? {
 			exerciseId: item.exerciseId,
 			exerciseName: item.exerciseName,
+			muscles: item.muscles,
 			reps: 0,
 			volumeKg: 0
 		};
 
 		entry.reps += reps;
 		entry.volumeKg += reps * (item.loadKg ?? 0);
+		if (sets[index] > 0) entry.heaviestKg = heavier(entry.heaviestKg, item.loadKg);
 		byExercise.set(item.exerciseId, entry);
 	}
 
 	return [...byExercise.values()];
+}
+
+export function heavier(first?: number, second?: number): number | undefined {
+	if (first === undefined || second === undefined) return first ?? second;
+	return Math.max(first, second);
 }
 
 function sum(values: number[]): number {

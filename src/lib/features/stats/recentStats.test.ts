@@ -39,17 +39,18 @@ describe('weeklyTotals', () => {
 
 		expect(weeks[0].start).toEqual(new Date(2026, 9, 5));
 		expect(weeks.map((week) => week.volumeKg)).toEqual([160, ...Array(9).fill(0), 360, 0]);
+		expect(weeks.map((week) => week.sessions)).toEqual([1, ...Array(9).fill(0), 2, 1]);
 		expect(weeks.map((week) => week.minutes)).toEqual([10, ...Array(9).fill(0), 20, 10]);
 	});
 });
 
 describe('topExercises', () => {
-	it('ranks by volume, then reps, under the latest name', () => {
+	it('ranks by volume, then reps, under the latest name and with the heaviest load', () => {
 		const monday = new Date(2026, 11, 21);
 		const tuesday = new Date(2026, 11, 22);
 		const top = topExercises(
 			[
-				played({ date: monday, exercise: 'swing', name: 'Swing', loadKg: 16 }),
+				played({ date: monday, exercise: 'swing', name: 'Swing', loadKg: 24 }),
 				played({ date: tuesday, exercise: 'swing', name: 'Kettlebell swing', loadKg: 16 }),
 				played({ date: monday, exercise: 'squat', loadKg: 24 }),
 				played({ date: monday, exercise: 'push-up', reps: 5 }),
@@ -60,8 +61,14 @@ describe('topExercises', () => {
 		);
 
 		expect(top).toEqual([
-			{ exerciseId: 'swing', exerciseName: 'Kettlebell swing', reps: 20, volumeKg: 320 },
-			{ exerciseId: 'squat', exerciseName: 'squat', reps: 10, volumeKg: 240 },
+			{
+				exerciseId: 'swing',
+				exerciseName: 'Kettlebell swing',
+				reps: 20,
+				volumeKg: 400,
+				heaviestKg: 24
+			},
+			{ exerciseId: 'squat', exerciseName: 'squat', reps: 10, volumeKg: 240, heaviestKg: 24 },
 			{ exerciseId: 'burpee', exerciseName: 'burpee', reps: 30, volumeKg: 0 },
 			{ exerciseId: 'push-up', exerciseName: 'push-up', reps: 5, volumeKg: 0 }
 		]);
