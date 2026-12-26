@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { Download, Upload } from '@lucide/svelte';
 	import { backupSummary } from '#lib/format/backupSummary.ts';
 	import type { Backup } from '#lib/model/backup.ts';
 	import { parseBackup } from '#lib/model/backup.ts';
 	import { exportBackup, importBackup, type ImportMode } from '#lib/storage/backupRepo.ts';
 	import Alert from '#lib/ui/Alert.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import { buttonVariants } from '#lib/ui/buttonVariants.ts';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Fieldset from '#lib/ui/Fieldset.svelte';
 	import { backupFileName, downloadText } from './backupFile';
@@ -67,20 +69,27 @@
 		A backup is one file with your exercises, workouts, sessions and settings. It is the only copy
 		outside this browser.
 	</p>
-	<div>
-		<Button variant="secondary" onclick={exportData}>Export backup</Button>
+	<div class="flex flex-wrap gap-2">
+		<Button variant="secondary" onclick={exportData}>
+			<Download aria-hidden="true" class="-ml-1 size-5" /> Export backup
+		</Button>
+		<label
+			class={[
+				buttonVariants('secondary', 'md'),
+				unfinished && 'btn-disabled',
+				'has-focus-visible:outline-2 has-focus-visible:outline-offset-2'
+			]}
+		>
+			<Upload aria-hidden="true" class="-ml-1 size-5" /> Import a backup
+			<input
+				type="file"
+				accept=".json,application/json"
+				class="sr-only"
+				disabled={unfinished !== undefined}
+				onchange={pickFile}
+			/>
+		</label>
 	</div>
-
-	<label class="flex flex-col gap-1">
-		<span class="font-medium">Import a backup</span>
-		<input
-			type="file"
-			accept=".json,application/json"
-			class="file-input w-full file-input-xl"
-			disabled={unfinished !== undefined}
-			onchange={pickFile}
-		/>
-	</label>
 	{#if unfinished}
 		<p class="text-sm">
 			Importing is off while a workout is unfinished: resume or discard it first.

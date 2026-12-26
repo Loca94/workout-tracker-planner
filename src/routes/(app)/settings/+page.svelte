@@ -10,6 +10,6 @@
 	<title>Settings</title>
 </svelte:head>
 
-<PageLayout title="Settings" width="narrow">
+<PageLayout title="Settings">
 	<SettingsForm initial={data.settings} />
 </PageLayout>

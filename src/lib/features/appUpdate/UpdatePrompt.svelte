@@ -7,10 +7,15 @@
 	<div
 		class="toast toast-center z-20 mb-[calc(--spacing(20)+env(safe-area-inset-bottom))] md:toast-end md:mb-0"
 	>
-		<div role="status" class="alert flex-wrap justify-center bg-card">
-			<span>New version available</span>
-			<div class="flex gap-2">
-				<Button variant="secondary" size="compact" onclick={() => appUpdate.later()}>Later</Button>
+		<div
+			role="status"
+			class="flex items-center gap-4 rounded-box bg-base-content py-2 pr-2 pl-5 text-base-100 shadow-lg"
+		>
+			<span class="font-medium whitespace-normal">New version available</span>
+			<div class="flex items-center">
+				<button type="button" class="btn min-h-11 btn-ghost" onclick={() => appUpdate.later()}
+					>Later</button
+				>
 				<Button size="compact" onclick={() => void appUpdate.reload()}>Reload</Button>
 			</div>
 		</div>

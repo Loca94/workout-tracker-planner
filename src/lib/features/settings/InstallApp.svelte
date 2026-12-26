@@ -16,7 +16,7 @@
 		<p class="text-sm">To install it, tap Share, then Add to Home Screen.</p>
 	{:else}
 		<p class="text-sm">
-			To install it, use your browser’s menu (on a Mac, Safari → File → Add to Dock).
+			To install it, use your browser’s menu. In Safari on a Mac, open File and pick Add to Dock.
 		</p>
 	{/if}
 </Fieldset>

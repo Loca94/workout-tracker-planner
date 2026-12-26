@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { ButtonVariant } from '#lib/ui/buttonVariants.ts';
 	import { resolve } from '$app/paths';
+	import Bell from '#lib/features/bell/Bell.svelte';
+	import BodyFigure from '#lib/features/body/BodyFigure.svelte';
 	import Alert from '#lib/ui/Alert.svelte';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Card from '#lib/ui/Card.svelte';
-	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Chip from '#lib/ui/Chip.svelte';
 	import Collapse from '#lib/ui/Collapse.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Disclosure from '#lib/ui/Disclosure.svelte';
@@ -15,20 +17,22 @@
 	import Kbd from '#lib/ui/Kbd.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
-	import ProgressBar from '#lib/ui/ProgressBar.svelte';
+	import PosterTitle from '#lib/ui/PosterTitle.svelte';
 	import Radio from '#lib/ui/Radio.svelte';
 	import Select from '#lib/ui/Select.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import SortableList from '#lib/ui/SortableList.svelte';
 	import { moveItem } from '#lib/ui/dragReorder.ts';
 	import Stepper from '#lib/ui/Stepper.svelte';
+	import Switch from '#lib/ui/Switch.svelte';
 	import Textarea from '#lib/ui/Textarea.svelte';
+	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 
-	const variants: ButtonVariant[] = ['primary', 'secondary', 'danger'];
+	const variants: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'dashed', 'danger'];
+	const loads = [4, 8, 12, 14, 16, 18, 20, 24, 28, 32, 40];
 
 	let reps = $state(0);
 	let load = $state(16);
-	let progress = $state(0.4);
 	let dialogOpen = $state(false);
 	let sheetOpen = $state(false);
 	let sortable = $state([
@@ -41,6 +45,8 @@
 	let perSide = $state(false);
 	let picked = $state('one');
 	let variation = $state('two-hand');
+	let period = $state('week');
+	let chipSelected = $state(true);
 
 	function choose(choice: string) {
 		lastChoice = choice;
@@ -54,6 +60,29 @@
 
 <main class="mx-auto max-w-3xl space-y-10 p-4">
 	<h1 class="text-2xl font-bold">UI primitives</h1>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Names and numbers</h2>
+		<PosterTitle tag="p" text="Goblet squat" />
+		<p class="text-3xl type-name">Swing, squat, halo EMOM</p>
+		<p class="text-5xl type-number">09:00</p>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Kettlebells</h2>
+		<p class="text-sm">A band on the handle marks an in-between weight.</p>
+		<div class="flex flex-wrap gap-2">
+			{#each loads as kg (kg)}<Bell {kg} class="h-16" />{/each}
+		</div>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-lg font-semibold">Body figure</h2>
+		<div class="flex items-end gap-6 text-kettlebell">
+			<BodyFigure levels={{ quads: 1, core: 0.5, glutes: 0.5 }} class="h-52" />
+			<BodyFigure frontOnly levels={{ quads: 1, core: 0.5 }} class="h-12" />
+		</div>
+	</section>
 
 	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">Button</h2>
@@ -78,19 +107,8 @@
 
 	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">BigDigits</h2>
-		<BigDigits text="00:45" label="Time left" />
-		<BigDigits text="1:02:05" />
-	</section>
-
-	<section class="space-y-3">
-		<h2 class="text-lg font-semibold">ProgressBar</h2>
-		<ProgressBar value={progress} label="Segment progress" />
-		<ProgressBar value={progress} label="Workout progress" size="thin" />
-		<label class="flex items-center gap-3 text-sm">
-			Value
-			<input type="range" class="range" min="0" max="1" step="0.01" bind:value={progress} />
-			<span class="tabular-nums">{Math.round(progress * 100)}%</span>
-		</label>
+		<div class="h-40"><BigDigits text="00:45" label="Time left" /></div>
+		<div class="h-40"><BigDigits text="1:02:05" /></div>
 	</section>
 
 	<section class="space-y-3">
@@ -107,11 +125,20 @@
 				class="w-full"
 			/>
 		</Field>
-		<Checkbox label="Done on each side" bind:checked={perSide} />
+		<Switch label="Done on each side" bind:checked={perSide} />
 		<div class="flex gap-6">
 			<Radio label="One" name="choice" value="one" bind:group={picked} />
 			<Radio label="Two" name="choice" value="two" bind:group={picked} />
 		</div>
+		<ToggleGroup
+			label="Show"
+			options={[
+				{ value: 'week', label: 'Week' },
+				{ value: 'month', label: 'Month' }
+			]}
+			bind:value={period}
+		/>
+		<Chip selected={chipSelected} onclick={() => (chipSelected = !chipSelected)}>Chip</Chip>
 		<Alert>Something couldn't be saved.</Alert>
 	</section>
 
@@ -125,10 +152,11 @@
 
 	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">Collapse</h2>
-		<Collapse title="1. Swing" summary="Two-hand swing ×15 · 24 kg" group="showcase">
+		<Collapse title="Swing" summary="Two-hand swing ×15" group="showcase" badge="Default">
+			{#snippet mark()}<Bell kg={24} class="h-10" />{/snippet}
 			<p>Opening one closes the other.</p>
 		</Collapse>
-		<Collapse title="2. Halo" summary="Halo ×5 / side · 12 kg" group="showcase">
+		<Collapse title="Halo" summary="Halo ×5 / side" group="showcase">
 			<p>Only one is open at a time.</p>
 		</Collapse>
 	</section>
@@ -151,7 +179,7 @@
 
 	<section class="space-y-3">
 		<h2 class="text-lg font-semibold">Disclosure</h2>
-		<Disclosure label="Muscles">
+		<Disclosure label="Muscles" count={2}>
 			<p>Hidden until asked for.</p>
 		</Disclosure>
 	</section>

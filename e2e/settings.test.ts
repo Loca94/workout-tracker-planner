@@ -32,7 +32,8 @@ test('the get-ready length and the alert switches are kept, and the timer uses t
 	await expect(page.getByRole('checkbox', { name: 'Countdown ticks (3, 2, 1)' })).toBeChecked();
 
 	await page.goto('/workout/sample-emom');
-	await expect(page.getByLabel('Time left: 00:15')).toBeVisible();
+	await page.getByRole('button', { name: 'Start' }).click();
+	await expect(page.getByLabel(/^Time left: 00:1[1-5]$/)).toBeVisible();
 });
 
 test('the get-ready length is locked while a workout is unfinished, and the alert switches are not', async ({

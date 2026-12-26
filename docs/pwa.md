@@ -15,9 +15,9 @@ Two settings keep this working:
 
 ## What is cached
 
-On install, the service worker precaches the shell, the built JavaScript and CSS, the icons and the manifest: about 100 files, around 600 KB. Each deploy produces a new list with new file hashes; when the new worker takes over, Workbox swaps in the changed files and removes the stale ones.
+On install, the service worker precaches the shell, the built JavaScript and CSS, the font, the icons and the manifest: about 115 files, around 750 KB. Each deploy produces a new list with new file hashes; when the new worker takes over, Workbox swaps in the changed files and removes the stale ones.
 
-Nothing is fetched at runtime: the alert beeps are synthesised with Web Audio, and there are no fonts or remote images. The offline e2e (`e2e/offline.test.ts`) loads the app once, goes offline, then opens a page and starts a workout.
+Nothing is fetched from anywhere else: the alert beeps are synthesised with Web Audio, the font (Archivo, `static/fonts/`) is part of the app, and there are no remote images. The offline e2e (`e2e/offline.test.ts`) loads the app once, goes offline, then opens a page and starts a workout.
 
 ## Updates never interrupt a workout
 
@@ -31,12 +31,12 @@ A new deploy installs a new service worker, which waits instead of taking over (
 
 Settings → App always says where you stand:
 
-| On                                       | It shows                                                          |
-| ---------------------------------------- | ----------------------------------------------------------------- |
-| The installed app                        | "Installed on this device."                                       |
-| Chrome or Edge, when they offer it       | An **Install app** button                                         |
-| iPhone and iPad, any browser             | "Tap Share, then Add to Home Screen"                              |
-| Anything else (Firefox, Safari on a Mac) | "Use your browser's menu" (on a Mac: Safari → File → Add to Dock) |
+| On                                       | It shows                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| The installed app                        | "Installed on this device."                                            |
+| Chrome or Edge, when they offer it       | An **Install app** button                                              |
+| iPhone and iPad, any browser             | "Tap Share, then Add to Home Screen"                                   |
+| Anything else (Firefox, Safari on a Mac) | "Use your browser's menu" (File, then Add to Dock, in Safari on a Mac) |
 
 Chromium's install offer (`beforeinstallprompt`) can arrive before you open Settings, so `features/appInstall/appInstall.svelte.ts` keeps it from startup. Keeping it means the browser doesn't show its own install banner; the install icon in the address bar stays.
 

@@ -6,24 +6,18 @@
 	import { getActiveSession } from '#lib/storage/activeSessionRepo.ts';
 	import { LiveQuery } from '#lib/storage/liveQuery.svelte.ts';
 	import { getSettings, saveSettings } from '#lib/storage/settingsRepo.ts';
-	import Checkbox from '#lib/ui/Checkbox.svelte';
+	import Switch from '#lib/ui/Switch.svelte';
 	import Fieldset from '#lib/ui/Fieldset.svelte';
-	import { applyTheme, savedTheme, THEME_CHOICES, type ThemeChoice } from '#lib/ui/theme.ts';
+	import { applyTheme, savedTheme, type ThemeChoice } from '#lib/ui/theme.ts';
 	import ToggleGroup from '#lib/ui/ToggleGroup.svelte';
 	import { onMount } from 'svelte';
 	import DataBackup from './DataBackup.svelte';
 	import InstallApp from './InstallApp.svelte';
+	import ThemePicker from './ThemePicker.svelte';
 	import { withAlert } from './withAlert';
 
 	let { initial }: { initial: Settings } = $props();
 
-	const themeLabels: Record<ThemeChoice, string> = {
-		auto: 'Auto',
-		pastel: 'Pastel',
-		forest: 'Forest',
-		aqua: 'Aqua'
-	};
-	const themeOptions = THEME_CHOICES.map((value) => ({ value, label: themeLabels[value] }));
 	const prepOptions = PREP_SEC_CHOICES.map((sec) => ({ value: String(sec), label: `${sec} s` }));
 
 	// The page loads the settings once; this form is what changes them from then on.
@@ -60,40 +54,48 @@
 	}
 </script>
 
-<Fieldset legend="Look">
-	<ToggleGroup label="Colours" options={themeOptions} bind:value={() => theme, pickTheme} />
-	<p class="text-sm">Auto follows your device: Pastel when it's light, Forest when it's dark.</p>
-</Fieldset>
+<div class="max-w-5xl">
+	<Fieldset legend="Look">
+		<ThemePicker bind:theme={() => theme, pickTheme} />
+		<p class="text-sm">Auto follows your device: Pastel when it's light, Forest when it's dark.</p>
+	</Fieldset>
 
-<Fieldset legend="Timer">
-	<ToggleGroup
-		label="Get ready"
-		options={prepOptions}
-		disabled={inProgress.current !== undefined}
-		bind:value={() => String(settings.prepSec), pickPrep}
-	/>
-	<p class="text-sm">How long you wait after Start before the first exercise.</p>
-	{#if inProgress.current}
-		{@const workout = inProgress.current.enriched.workout}
-		<p class="text-sm">
-			It can't change while a workout is unfinished.
-			<a class="link" href={resolve('/workout/[id]', { id: workout.id })}
-				>Resume or discard {workout.name}</a
-			>
-			first.
-		</p>
-	{/if}
-</Fieldset>
+	<div class="mt-10 gap-16 *:mb-10 *:break-inside-avoid lg:columns-2">
+		<Fieldset legend="Timer">
+			<ToggleGroup
+				label="Get ready"
+				options={prepOptions}
+				disabled={inProgress.current !== undefined}
+				bind:value={() => String(settings.prepSec), pickPrep}
+			/>
+			<p class="text-sm">How long you wait after Start before the first exercise.</p>
+			{#if inProgress.current}
+				{@const workout = inProgress.current.enriched.workout}
+				<p class="text-sm">
+					It can't change while a workout is unfinished.
+					<a class="link" href={resolve('/workout/[id]', { id: workout.id })}
+						>Resume or discard {workout.name}</a
+					>
+					first.
+				</p>
+			{/if}
+		</Fieldset>
 
-<Fieldset legend="Alert sounds">
-	{#each ALERT_TYPES as type (type)}
-		<Checkbox
-			label={ALERT_LABELS[type]}
-			bind:checked={() => isOn(type), (on) => change(withAlert(settings, type, on))}
-		/>
-	{/each}
-</Fieldset>
+		<Fieldset legend="Alert sounds">
+			<div class="divide-y divide-base-content/10">
+				{#each ALERT_TYPES as type (type)}
+					<div class="py-1">
+						<Switch
+							label={ALERT_LABELS[type]}
+							bind:checked={() => isOn(type), (on) => change(withAlert(settings, type, on))}
+						/>
+					</div>
+				{/each}
+			</div>
+		</Fieldset>
 
-<InstallApp />
+		<InstallApp />
 
-<DataBackup unfinished={inProgress.current?.enriched.workout} onimported={reloadSettings} />
+		<DataBackup unfinished={inProgress.current?.enriched.workout} onimported={reloadSettings} />
+	</div>
+</div>
