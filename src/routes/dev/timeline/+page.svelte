@@ -72,6 +72,7 @@
 		<div class="relative">
 			<TimelineBar
 				{timeline}
+				items={enriched.items}
 				class="h-12"
 				blockTitle={(segment) =>
 					`${describe(segment, enriched)} (${formatClock(segment.startMs)}–${formatClock(segment.endMs)})`}

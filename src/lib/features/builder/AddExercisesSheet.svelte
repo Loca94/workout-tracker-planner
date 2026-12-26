@@ -4,13 +4,13 @@
 		NO_FILTER,
 		type ExerciseFilter
 	} from '#lib/features/library/exerciseFilter.ts';
+	import CategoryChips from '#lib/features/library/CategoryChips.svelte';
+	import ExerciseSummary from '#lib/features/library/ExerciseSummary.svelte';
+	import MusclePicker from '#lib/features/library/MusclePicker.svelte';
 	import { toggled } from '#lib/features/toggled.ts';
-	import { categoryLabel } from '#lib/format/categoryLabel.ts';
-	import { muscleLabel } from '#lib/format/muscleLabel.ts';
-	import { EXERCISE_CATEGORIES, type Exercise } from '#lib/model/exercise.ts';
-	import { MUSCLE_GROUPS } from '#lib/model/muscles.ts';
+	import type { Exercise } from '#lib/model/exercise.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import Chip from '#lib/ui/Chip.svelte';
+	import Disclosure from '#lib/ui/Disclosure.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import List from '#lib/ui/List.svelte';
 	import ListRow from '#lib/ui/ListRow.svelte';
@@ -31,11 +31,6 @@
 	const shown = $derived(exercises.filter((exercise) => matchesFilter(exercise, filter)));
 	const id = $props.id();
 
-	function details(exercise: Exercise): string {
-		const muscles = exercise.muscles.primary.map(muscleLabel).join(', ');
-		return [categoryLabel(exercise.category), muscles].filter((part) => part !== '').join(' · ');
-	}
-
 	function add(): void {
 		const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
 		onadd(pickedIds.map((pickedId) => byId.get(pickedId)!));
@@ -52,31 +47,14 @@
 			aria-label="Search exercises"
 			class="w-full shrink-0"
 		/>
-
-		<div role="group" aria-label="Category" class="flex shrink-0 gap-2 overflow-x-auto p-1">
-			{#each EXERCISE_CATEGORIES as category (category)}
-				<Chip
-					class="shrink-0"
-					selected={filter.categories.includes(category)}
-					onclick={() => (filter.categories = toggled(filter.categories, category))}
-				>
-					{categoryLabel(category)}
-				</Chip>
-			{/each}
-		</div>
-
-		<div role="group" aria-label="Muscle group" class="flex shrink-0 gap-2 overflow-x-auto p-1">
-			{#each MUSCLE_GROUPS as group (group)}
-				<Chip
-					class="shrink-0"
-					selected={filter.muscles.includes(group)}
-					onclick={() => (filter.muscles = toggled(filter.muscles, group))}
-				>
-					{muscleLabel(group)}
-				</Chip>
-			{/each}
-		</div>
 	{/snippet}
+
+	<div class="flex flex-wrap items-start gap-2 pb-2">
+		<CategoryChips bind:selected={filter.categories} />
+		<Disclosure label="Muscles" count={filter.muscles.length}>
+			<MusclePicker bind:selected={filter.muscles} />
+		</Disclosure>
+	</div>
 
 	{#if shown.length === 0}
 		<p class="text-base-content/70">No exercises match.</p>
@@ -84,22 +62,19 @@
 		<List aria-label="Library">
 			{#each shown as exercise (exercise.id)}
 				<ListRow class="p-0">
-					<label class="col-span-full flex min-h-14 cursor-pointer items-center gap-3 py-2">
+					<label class="col-span-full flex cursor-pointer items-center gap-4 px-1 py-3">
 						<input
 							type="checkbox"
-							class="checkbox"
+							class="checkbox checkbox-lg checked:checkbox-primary"
 							aria-label={exercise.name}
 							aria-describedby="{id}-{exercise.id}"
 							checked={pickedIds.includes(exercise.id)}
 							onchange={() => (pickedIds = toggled(pickedIds, exercise.id))}
 						/>
-						<span id="{id}-{exercise.id}" class="flex flex-1 items-center gap-3">
-							<span class="flex-1">
-								<span class="block font-semibold">{exercise.name}</span>
-								<span class="block text-sm text-base-content/70">{details(exercise)}</span>
-							</span>
+						<span id="{id}-{exercise.id}" class="flex min-w-0 flex-1 items-center gap-3">
+							<ExerciseSummary {exercise} />
 							{#if rowCounts.has(exercise.id)}
-								<span class="badge">×{rowCounts.get(exercise.id)}</span>
+								<span class="badge badge-lg font-bold">×{rowCounts.get(exercise.id)}</span>
 							{/if}
 						</span>
 					</label>

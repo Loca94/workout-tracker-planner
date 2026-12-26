@@ -35,10 +35,10 @@ test('change the rounds of a workout; the card and the timer show it after a rel
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page).toHaveURL('/workouts');
-	await expect(card(page, 'Swing Tabata')).toContainText('Intervals · 02:20 · 1 exercise');
+	await expect(card(page, 'Swing Tabata')).toContainText('Intervals with 1 exercise 02:20');
 
 	await page.reload();
-	await expect(card(page, 'Swing Tabata')).toContainText('Intervals · 02:20 · 1 exercise');
+	await expect(card(page, 'Swing Tabata')).toContainText('Intervals with 1 exercise 02:20');
 });
 
 test('rename a workout and change its EMOM; the total follows the settings', async ({ page }) => {
@@ -52,7 +52,7 @@ test('rename a workout and change its EMOM; the total follows the settings', asy
 	await page.getByLabel('Name', { exact: true }).fill('Legs EMOM');
 	await page.getByRole('button', { name: 'Save' }).click();
 
-	await expect(card(page, 'Legs EMOM')).toContainText('EMOM · 10:50 · 3 exercises');
+	await expect(card(page, 'Legs EMOM')).toContainText('EMOM with 3 exercises 10:50');
 	await expect(page.getByText('Swing, squat, halo EMOM', { exact: true })).toBeHidden();
 });
 
@@ -66,7 +66,7 @@ test('switching the mode starts from that mode’s defaults and keeps the exerci
 	await expect(page.getByRole('list', { name: 'Exercises' }).getByRole('listitem')).toHaveCount(5);
 	await page.getByRole('button', { name: 'Save' }).click();
 
-	await expect(card(page, '20-minute AMRAP')).toContainText('EMOM · 10:00 · 5 exercises');
+	await expect(card(page, '20-minute AMRAP')).toContainText('EMOM with 5 exercises 10:00');
 });
 
 test('the schema refuses a hold that is longer than the EMOM interval', async ({ page }) => {
@@ -103,7 +103,7 @@ test('a rest between rounds of its own can be switched on and off', async ({ pag
 	await page.getByRole('button', { name: 'Save' }).click();
 
 	// 8 rounds of 20 s of work, and 15 s of rest after each of the first 7 rounds.
-	await expect(card(page, 'Swing Tabata')).toContainText('Intervals · 04:25 · 1 exercise');
+	await expect(card(page, 'Swing Tabata')).toContainText('Intervals with 1 exercise 04:25');
 });
 
 test('Cancel asks before throwing changes away, and leaves at once without any', async ({
@@ -125,7 +125,7 @@ test('Cancel asks before throwing changes away, and leaves at once without any',
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await dialog.getByRole('button', { name: 'Discard' }).click();
 	await expect(page).toHaveURL('/workouts');
-	await expect(card(page, 'Swing Tabata')).toContainText('Intervals · 03:50 · 1 exercise');
+	await expect(card(page, 'Swing Tabata')).toContainText('Intervals with 1 exercise 03:50');
 });
 
 test('an unknown workout says so', async ({ page }) => {
@@ -148,7 +148,9 @@ test(
 	async ({ page }) => {
 		await openBuilder(page, 'Swing Tabata');
 		const row = rows(page).first();
-		await expect(row).toContainText('Two-hand swing ×10 · 16 kg');
+		const summary = row.locator('summary');
+		await expect(summary).toContainText('Two-hand swing ×10');
+		await expect(summary.getByRole('img', { name: '16 kg' })).toBeVisible();
 		await openRow(row);
 		await expect(row.getByLabel('Done on each side')).not.toBeChecked();
 
@@ -160,7 +162,8 @@ test(
 		await expect(page).toHaveURL('/workouts');
 
 		await openEditor(page, 'Swing Tabata');
-		await expect(row).toContainText('One-arm swing ×11 / side · 18 kg');
+		await expect(summary).toContainText('One-arm swing ×11 / side');
+		await expect(summary.getByRole('img', { name: '18 kg' })).toBeVisible();
 		await openRow(row);
 		await expect(row.getByLabel('Variation')).toHaveValue('one-arm-swing');
 		await expect(row.getByRole('group', { name: 'Reps' }).getByRole('status')).toHaveText('11');
@@ -324,7 +327,7 @@ test(
 		await page.getByRole('button', { name: 'Save' }).click();
 		await expect(page).toHaveURL('/workouts');
 		await page.reload();
-		await expect(card(page, 'My complex')).toContainText('EMOM · 10:00 · 3 exercises');
+		await expect(card(page, 'My complex')).toContainText('EMOM with 3 exercises 10:00');
 
 		await page.getByRole('link', { name: 'Play My complex' }).click();
 		await page.getByRole('button', { name: 'Start' }).click();
@@ -333,8 +336,8 @@ test(
 
 		const timer = page.getByRole('region', { name: 'Timer' });
 		await expect(page.getByText('Minute 1 / 10')).toBeVisible();
-		await expect(timer.getByText('Two-hand swing ×10 · 24 kg', { exact: true })).toBeVisible();
-		await expect(timer.getByText(/^Next: Squat halo ×10/)).toBeVisible();
+		await expect(timer).toContainText('24 Two-hand swing ×10');
+		await expect(timer).toContainText('Next 12 Squat halo ×10');
 	}
 );
 
