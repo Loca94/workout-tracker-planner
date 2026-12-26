@@ -7,11 +7,10 @@ import {
 } from '#lib/engine/timeline.ts';
 import { formatClock } from '#lib/format/clock.ts';
 import { emomLabel } from '#lib/format/emomLabel.ts';
-import { itemLabel } from '#lib/format/itemLabel.ts';
 import { segmentKindLabel } from '#lib/format/segmentKindLabel.ts';
 import { sideLabel } from '#lib/format/sideLabel.ts';
 import { workLabel } from '#lib/format/workLabel.ts';
-import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
+import type { EnrichedItem, EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 
 const SWITCH_SIDE_SHOWN_MS = 2_000;
 
@@ -19,11 +18,10 @@ export type TimerView = {
 	kind: SegmentKind;
 	heading: string;
 	clock: string;
-	current?: string;
-	next?: string;
+	current?: EnrichedItem;
+	next?: EnrichedItem;
 	side?: string;
 	tips?: string[];
-	roundItems?: string[];
 	segmentProgress: number;
 	workoutProgress: number;
 };
@@ -42,10 +40,9 @@ export function timerView(
 		heading: heading(enriched, timeline, position.segmentIndex),
 		clock: formatClock(position.segmentRemainingMs),
 		current: current(enriched, segment),
-		next: nextWork ? itemLabelAt(enriched, nextWork) : undefined,
+		next: nextWork && itemAt(enriched, nextWork),
 		side: side(segment, segmentMs - position.segmentRemainingMs),
 		tips: holdTips(enriched, segment),
-		roundItems: enriched.workout.mode === 'amrap' ? enriched.items.map(itemLabel) : undefined,
 		segmentProgress: 1 - position.segmentRemainingMs / segmentMs,
 		workoutProgress: position.elapsedMs / timeline.totalMs
 	};
@@ -94,9 +91,8 @@ function holdTips(enriched: EnrichedWorkout, segment: Segment): string[] | undef
 	return item.tips;
 }
 
-function current(enriched: EnrichedWorkout, segment: Segment): string | undefined {
-	if (segment.kind !== 'work') return undefined;
-	return itemLabelAt(enriched, segment);
+function current(enriched: EnrichedWorkout, segment: Segment): EnrichedItem | undefined {
+	return segment.kind === 'work' ? itemAt(enriched, segment) : undefined;
 }
 
 function nextWorkSegment(timeline: Timeline, afterIndex: number): Segment | undefined {
@@ -106,7 +102,6 @@ function nextWorkSegment(timeline: Timeline, afterIndex: number): Segment | unde
 	return undefined;
 }
 
-function itemLabelAt(enriched: EnrichedWorkout, segment: Segment): string | undefined {
-	if (segment.itemIndex === undefined) return undefined;
-	return itemLabel(enriched.items[segment.itemIndex]);
+function itemAt(enriched: EnrichedWorkout, segment: Segment): EnrichedItem | undefined {
+	return segment.itemIndex === undefined ? undefined : enriched.items[segment.itemIndex];
 }

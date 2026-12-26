@@ -30,7 +30,7 @@ describe('timerView for an EMOM', () => {
 			heading: 'Get ready',
 			clock: '00:10',
 			current: undefined,
-			next: 'Two-hand swing ×15 · 24 kg',
+			next: expect.objectContaining({ variationName: 'Two-hand swing', reps: 15, loadKg: 24 }),
 			segmentProgress: 0,
 			workoutProgress: 0
 		});
@@ -42,8 +42,8 @@ describe('timerView for an EMOM', () => {
 		expect(view.kind).toBe('work');
 		expect(view.heading).toBe('Minute 2 / 9');
 		expect(view.clock).toBe('00:59');
-		expect(view.current).toBe('Goblet squat ×10 · 16 kg');
-		expect(view.next).toBe('Halo ×5 / side · 12 kg');
+		expect(view.current?.variationName).toBe('Goblet squat');
+		expect(view.next?.variationName).toBe('Halo');
 	});
 
 	it('has no next exercise in the last minute', () => {
@@ -82,7 +82,7 @@ describe('timerView for an EMOM', () => {
 		expect(view.kind).toBe('rest');
 		expect(view.heading).toBe('Minute 1 / 2');
 		expect(view.current).toBeUndefined();
-		expect(view.next).toBe('Couch stretch 20 s / side');
+		expect(view.next?.variationName).toBe('Couch stretch');
 	});
 });
 
@@ -95,7 +95,7 @@ describe('timerView for intervals', () => {
 
 		expect(view.kind).toBe('work');
 		expect(view.heading).toBe('Work 3 / 8');
-		expect(view.current).toBe('Two-hand swing ×10 · 16 kg');
+		expect(view.current?.variationName).toBe('Two-hand swing');
 	});
 
 	it('shows the next exercise during rest, with no current one', () => {
@@ -104,7 +104,7 @@ describe('timerView for intervals', () => {
 		expect(view.kind).toBe('rest');
 		expect(view.heading).toBe('Rest');
 		expect(view.current).toBeUndefined();
-		expect(view.next).toBe('Two-hand swing ×10 · 16 kg');
+		expect(view.next?.variationName).toBe('Two-hand swing');
 	});
 
 	it('names the side of a per-side hold, and says "Switch side" for 2 s after the switch', () => {
@@ -114,7 +114,7 @@ describe('timerView for intervals', () => {
 	});
 
 	it('skips the right side of the current hold when showing the next exercise', () => {
-		expect(viewAt(mobility, PREP_SEC + 10).next).toBe('Pigeon 45 s / side');
+		expect(viewAt(mobility, PREP_SEC + 10).next?.variationName).toBe('Pigeon');
 	});
 
 	it("shows the hold's tips, and none for reps", () => {
@@ -134,30 +134,11 @@ describe('timerView for intervals', () => {
 });
 
 describe('timerView for an AMRAP', () => {
-	const amrap = seedWorkouts[1];
-	const roundItems = [
-		'One-arm swing ×10 / side · 16 kg',
-		'Goblet squat ×10 · 16 kg',
-		'Squat halo ×6 · 12 kg',
-		'Push-up ×10',
-		'Pull-up ×4'
-	];
+	it('counts down through the work, with no exercise of its own', () => {
+		const view = viewAt(seedWorkouts[1], PREP_SEC + 61.5);
 
-	it('lists every exercise of the round during the prep', () => {
-		expect(viewAt(amrap, 0).roundItems).toEqual(roundItems);
-	});
-
-	it('keeps listing the round during the work', () => {
-		expect(viewAt(amrap, PREP_SEC + 300).roundItems).toEqual(roundItems);
-	});
-
-	it('counts down through the work', () => {
-		expect(viewAt(amrap, PREP_SEC + 61.5).clock).toBe('18:59');
-	});
-});
-
-describe('timerView for other modes', () => {
-	it('has no round list', () => {
-		expect(viewAt(emom, PREP_SEC + 1).roundItems).toBeUndefined();
+		expect(view.clock).toBe('18:59');
+		expect(view.current).toBeUndefined();
+		expect(view.next).toBeUndefined();
 	});
 });

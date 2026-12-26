@@ -10,7 +10,10 @@ async function openWorkout(page: Page, id: string): Promise<void> {
 	await page.clock.pauseAt(new Date(T0.getTime() + 60_000));
 }
 
-/** The timer column: from lg up, the workout plan beside it repeats the exercise names. */
+/**
+ * The timer column: from lg up, the workout plan beside it repeats the exercise names.
+ * An exercise reads like "16 Goblet squat ×10": the number is on the kettlebell drawn before it.
+ */
 function timer(page: Page): Locator {
 	return page.getByRole('region', { name: 'Timer' });
 }
@@ -22,31 +25,26 @@ async function startWorkout(page: Page): Promise<void> {
 test(
 	'the EMOM timer counts down the prep, then the first minute',
 	{ tag: '@mobile' },
-	async ({ page, isMobile }) => {
+	async ({ page }) => {
 		await openWorkout(page, 'sample-emom');
 
-		await expect(page.getByText('Get ready')).toBeVisible();
-		await expect(page.getByLabel('Time left: 00:10')).toBeVisible();
 		await expect(page.getByText("You'll need 12, 16 and 24 kg")).toBeVisible();
-		await expect(page.getByText(/^Next:/)).toBeHidden();
-		const listed = timer(page).getByRole('list', { name: 'Exercises' }).getByRole('listitem');
-		await expect(listed).toHaveText(
-			isMobile
-				? ['Two-hand swing ×15 · 24 kg', 'Goblet squat ×10 · 16 kg', 'Halo ×5 / side · 12 kg']
-				: []
-		);
+		await expect(page.getByRole('list', { name: 'Exercises' }).getByRole('listitem')).toHaveText([
+			'24 Two-hand swing ×15',
+			'16 Goblet squat ×10',
+			'12 Halo ×5 / side'
+		]);
 
 		await startWorkout(page);
-		await expect(listed).toHaveCount(0);
-		await expect(page.getByText('Next: Two-hand swing ×15 · 24 kg')).toBeVisible();
+		await expect(page.getByText('Get ready')).toBeVisible();
+		await expect(page.getByLabel('Time left: 00:10')).toBeVisible();
+		await expect(timer(page)).toContainText('Up next 24 Two-hand swing ×15');
 		await page.clock.runFor(11_500);
 
 		await expect(page.getByText('Minute 1 / 9')).toBeVisible();
 		await expect(page.getByLabel('Time left: 00:59')).toBeVisible();
-		await expect(
-			timer(page).getByText('Two-hand swing ×15 · 24 kg', { exact: true })
-		).toBeVisible();
-		await expect(page.getByText('Next: Goblet squat ×10 · 16 kg')).toBeVisible();
+		await expect(timer(page)).toContainText('24 Two-hand swing ×15');
+		await expect(timer(page)).toContainText('Next 16 Goblet squat ×10');
 	}
 );
 
@@ -59,16 +57,14 @@ test('a Tabata numbers its work blocks and shows the next exercise during rest',
 
 	await expect(page.getByText('Work 1 / 8')).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:19')).toBeVisible();
-	await expect(timer(page).getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
+	await expect(timer(page)).toContainText('16 Two-hand swing ×10');
 	await expect(page.getByRole('main')).toHaveClass(/bg-success/);
 
 	await page.clock.runFor(20_000);
 
 	await expect(page.getByText('Rest', { exact: true })).toBeVisible();
 	await expect(page.getByLabel('Time left: 00:09')).toBeVisible();
-	await expect(timer(page).getByText('Up next')).toBeVisible();
-	await expect(timer(page).getByText('Two-hand swing ×10 · 16 kg', { exact: true })).toBeVisible();
-	await expect(page.getByText(/^Next:/)).toBeHidden();
+	await expect(timer(page)).toContainText('Up next 16 Two-hand swing ×10');
 	await expect(page.getByRole('main')).toHaveClass(/bg-info/);
 
 	await page.clock.runFor(10_000);
@@ -87,7 +83,7 @@ test('a per-side hold shows its side and tips, and "Switch side" for 2 s', async
 		'Squeeze the glute of the back leg',
 		'Breathe slowly'
 	]);
-	await expect(page.getByText('Next: Pigeon 45 s / side')).toBeVisible();
+	await expect(timer(page)).toContainText('Next Pigeon 45 s / side');
 
 	await page.clock.runFor(59_000);
 	await expect(page.getByText('Switch side')).toBeVisible();
@@ -108,7 +104,7 @@ test('on a large screen the workout plan marks the running block and the next on
 	const blocks = page.getByRole('complementary', { name: 'Workout plan' }).getByRole('listitem');
 	await expect(blocks).toHaveCount(8);
 	await expect(blocks.nth(0)).toHaveAttribute('aria-current', 'step');
-	await expect(blocks.nth(1)).toHaveText(/00:30\s*Two-hand swing ×10 · 16 kg/);
+	await expect(blocks.nth(1)).toHaveText('00:30 16 Two-hand swing ×10');
 
 	await page.clock.runFor(20_000);
 	await expect(blocks.nth(0)).not.toHaveAttribute('aria-current');
@@ -190,7 +186,8 @@ test('ending asks for confirmation, shows the total time and adds it to History'
 
 	const session = page.getByRole('region', { name: 'This week' }).getByRole('listitem');
 	await expect(session).toContainText('Swing, squat, halo EMOM');
-	await expect(session).toContainText('00:30 · 0 of 9 intervals');
+	await expect(session).toContainText('0 of 9 intervals');
+	await expect(session).toContainText('00:30');
 	await expect(session).toContainText('Ended early');
 
 	// Home counts it, and offers that workout first.
@@ -203,13 +200,15 @@ test('ending asks for confirmation, shows the total time and adds it to History'
 		.getByRole('listitem')
 		.first();
 	await expect(first).toContainText('Swing, squat, halo EMOM');
-	await expect(first).toContainText('Last: Mon 5 January · 0 of 9 intervals');
+	await expect(first).toContainText('Last on Mon 5 January: 0 of 9 intervals');
 
 	await page.getByRole('link', { name: 'History' }).click();
 	await session.getByRole('link').click();
 	await expect(page.getByRole('heading', { name: 'Swing, squat, halo EMOM' })).toBeVisible();
 	await expect(page.getByText('0 of 9 intervals')).toBeVisible();
-	await expect(page.getByRole('list', { name: 'Exercises' })).toContainText('kg');
+	await expect(page.getByRole('list', { name: 'Exercises' })).toContainText(
+		'24 Two-hand swing ×15'
+	);
 	await expect(page.getByRole('list', { name: 'Round durations' })).toBeHidden();
 });
 
@@ -230,9 +229,9 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	await expect(
 		page.getByRole('list', { name: 'Round exercises' }).getByRole('listitem')
 	).toHaveText([
-		'One-arm swing ×10 / side · 16 kg',
-		'Goblet squat ×10 · 16 kg',
-		'Squat halo ×6 · 12 kg',
+		'16 One-arm swing ×10 / side',
+		'16 Goblet squat ×10',
+		'12 Squat halo ×6',
 		'Push-up ×10',
 		'Pull-up ×4'
 	]);
@@ -243,19 +242,19 @@ test('an AMRAP counts rounds with their durations, and undo removes the last one
 	await roundDone.click();
 	await roundDone.click();
 	await expect(page.getByText('Rounds 1')).toBeVisible();
-	await expect(page.getByText('Last 01:00 · Avg 01:00')).toBeVisible();
+	await expect(page.getByText('Last 01:00, average 01:00')).toBeVisible();
 
 	await page.clock.runFor(30_000);
 	await roundDone.click();
 	await expect(page.getByText('Rounds 2')).toBeVisible();
-	await expect(page.getByText('Last 00:30 · Avg 00:45')).toBeVisible();
+	await expect(page.getByText('Last 00:30, average 00:45')).toBeVisible();
 
 	await page.getByRole('button', { name: 'Pause' }).click();
 	await expect(roundDone).toBeDisabled();
 
 	await page.getByRole('button', { name: 'Undo round' }).click();
 	await expect(page.getByText('Rounds 1')).toBeVisible();
-	await expect(page.getByText('Last 01:00 · Avg 01:00')).toBeVisible();
+	await expect(page.getByText('Last 01:00, average 01:00')).toBeVisible();
 
 	await page.keyboard.press('p');
 	await expect(page.getByText('Paused')).toBeHidden();

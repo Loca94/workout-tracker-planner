@@ -26,8 +26,8 @@ describe('planRows', () => {
 		const { rows } = sample('sample-emom');
 
 		expect(rows).toHaveLength(9);
-		expect(rows[0]).toMatchObject({ time: '00:00', label: 'Two-hand swing ×15 · 24 kg' });
-		expect(rows[1]).toMatchObject({ time: '01:00', label: 'Goblet squat ×10 · 16 kg' });
+		expect(rows[0]).toMatchObject({ time: '00:00', item: { variationName: 'Two-hand swing' } });
+		expect(rows[1]).toMatchObject({ time: '01:00', item: { variationName: 'Goblet squat' } });
 	});
 
 	it('has no rows for the rests between Tabata blocks', () => {
@@ -48,9 +48,9 @@ describe('planRows', () => {
 	it('makes one row of a per-side hold', () => {
 		const { rows } = sample('sample-mobility');
 
-		expect(rows.map((row) => `${row.time} ${row.label}`)).toEqual([
-			'00:00 Couch stretch 60 s / side',
-			'02:00 Pigeon 45 s / side'
+		expect(rows.map((row) => `${row.time} ${row.item.variationName}`)).toEqual([
+			'00:00 Couch stretch',
+			'02:00 Pigeon'
 		]);
 	});
 });

@@ -1,11 +1,10 @@
 import { workStartMs, type Timeline } from '#lib/engine/timeline.ts';
 import { formatClock } from '#lib/format/clock.ts';
-import { itemLabel } from '#lib/format/itemLabel.ts';
-import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
+import type { EnrichedItem, EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 
 export type PlanRow = {
 	time: string;
-	label: string;
+	item: EnrichedItem;
 	firstSegmentIndex: number;
 	lastSegmentIndex: number;
 };
@@ -27,7 +26,7 @@ export function planRows(enriched: EnrichedWorkout, timeline: Timeline): PlanRow
 
 		rows.push({
 			time: formatClock(segment.startMs - workStart),
-			label: itemLabel(enriched.items[segment.itemIndex]),
+			item: enriched.items[segment.itemIndex],
 			firstSegmentIndex: index,
 			lastSegmentIndex: index
 		});

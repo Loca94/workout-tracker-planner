@@ -17,8 +17,6 @@
 	import { roundDurations } from '#lib/engine/rounds.ts';
 	import { workStartMs, type SegmentKind, type Timeline } from '#lib/engine/timeline.ts';
 	import { formatClock } from '#lib/format/clock.ts';
-	import { itemLabel } from '#lib/format/itemLabel.ts';
-	import { loadsLabel } from '#lib/format/loadsLabel.ts';
 	import type { ActiveSession } from '#lib/model/activeSession.ts';
 	import type { EnrichedWorkout } from '#lib/model/enrichWorkout.ts';
 	import BigDigits from '#lib/ui/BigDigits.svelte';
@@ -26,17 +24,19 @@
 	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import Dialog from '#lib/ui/Dialog.svelte';
 	import Kbd from '#lib/ui/Kbd.svelte';
-	import List from '#lib/ui/List.svelte';
-	import ListRow from '#lib/ui/ListRow.svelte';
-	import ProgressBar from '#lib/ui/ProgressBar.svelte';
 	import { isAppleMobile } from '#lib/features/appleMobile.ts';
-	import { roundDurationRows } from '#lib/features/session/roundDurationRows.ts';
+	import RoundDurationList from '#lib/features/session/RoundDurationList.svelte';
+	import TimelineProgress from '#lib/features/timeline/TimelineProgress.svelte';
 	import FinishScreen from './FinishScreen.svelte';
 	import { Fullscreen } from './fullscreen.svelte';
+	import NowAndNext from './NowAndNext.svelte';
 	import { planFocus, planRows } from './planRows';
+	import RoundExercises from './RoundExercises.svelte';
 	import { Session } from './session.svelte';
 	import { shortcutAction, type ShortcutAction } from './shortcutAction';
+	import StartScreen from './StartScreen.svelte';
 	import { timerView } from './timerView';
+	import WorkoutPlan from './WorkoutPlan.svelte';
 
 	type Props = {
 		enriched: EnrichedWorkout;
@@ -63,17 +63,10 @@
 	// In an AMRAP, skipping inside the work would only end it early or break the round durations.
 	const canSkipBack = $derived(!amrap);
 	const canSkipForward = $derived(!amrap || view.kind === 'prep');
-	const durationRows = $derived(
-		roundDurationRows(roundDurations(session.roundMarksMs, workStartMs(timeline)))
-	);
-
-	const loadsNeeded = $derived(loadsLabel(enriched.items));
-	// Before Start the whole workout is listed, so you can set up for it.
-	const listedItems = $derived(status === 'idle' ? enriched.items.map(itemLabel) : view.roundItems);
+	const durationsMs = $derived(roundDurations(session.roundMarksMs, workStartMs(timeline)));
 
 	const rows = $derived(planRows(enriched, timeline));
 	const focus = $derived(planFocus(rows, session.position.segmentIndex));
-	const focusIndex = $derived(focus?.index ?? rows.length);
 
 	let confirmingEnd = $state(false);
 	let showingShortcuts = $state(false);
@@ -88,10 +81,6 @@
 		}
 		session.abandon();
 	});
-
-	function revealRow(row: HTMLElement): void {
-		row.scrollIntoView({ block: 'nearest' });
-	}
 
 	function endWorkout(): void {
 		confirmingEnd = false;
@@ -147,7 +136,9 @@
 		{ keys: '?', does: 'This list' }
 	];
 
-	const outlineAgainstPhaseColour = 'ring-2 ring-current';
+	// On a phase colour, the main button is in the page's colour and the others a shade of the text's.
+	const mainButton = 'border-transparent bg-base-100 text-base-content';
+	const quietButton = 'flex-1 border-transparent bg-current/12 text-current max-[23rem]:px-2';
 
 	const phaseBackground: Record<SegmentKind, string> = {
 		prep: 'bg-warning text-warning-content',
@@ -155,325 +146,275 @@
 		rest: 'bg-info text-info-content'
 	};
 
-	// Paused and finished drop the phase colour, so they can't pass for a running clock.
-	const background = $derived.by(() => {
-		if (status === 'finished') return 'bg-base-100';
-		if (status === 'paused') return 'bg-base-200';
-		return phaseBackground[view.kind];
-	});
+	// Paused drops the phase colour, so it can't pass for a running clock.
+	const background = $derived(
+		status === 'paused' ? 'bg-base-200 text-base-content' : phaseBackground[view.kind]
+	);
 </script>
 
 <svelte:window onkeydown={onKeydown} />
 
-<main
-	class={[
-		'flex min-h-dvh flex-col gap-4 p-4 text-center lg:h-dvh',
-		'pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]',
-		background
-	]}
->
-	{#if session.cues.flashing}
-		<div
-			data-alert-flash
-			aria-hidden="true"
-			class="pointer-events-none fixed inset-0 z-50 bg-base-content/80"
-		></div>
-	{/if}
+{#if session.cues.flashing}
+	<div
+		data-alert-flash
+		aria-hidden="true"
+		class="pointer-events-none fixed inset-0 z-50 bg-base-content/80"
+	></div>
+{/if}
 
-	<ProgressBar value={view.workoutProgress} label="Workout progress" size="thin" />
-
-	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-		<h1 class="col-start-2 text-lg font-semibold">{enriched.workout.name}</h1>
-		<div class="flex justify-end gap-2">
-			<!-- Keyboard shortcuts matter where there is a keyboard: the desktop layout. -->
-			<div class="hidden lg:block">
-				<Button
-					variant="secondary"
-					size="compact"
-					aria-label="Keyboard shortcuts"
-					onclick={() => (showingShortcuts = true)}
-				>
-					<Keyboard />
-				</Button>
-			</div>
-			{#if fullscreen.supported}
-				<Button
-					variant="secondary"
-					size="compact"
-					aria-label={fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}
-					onclick={() => fullscreen.toggle()}
-				>
-					{#if fullscreen.active}<Minimize />{:else}<Maximize />{/if}
-				</Button>
-			{/if}
-		</div>
-	</header>
-
-	<Dialog bind:open={showingShortcuts} title="Keyboard shortcuts">
-		<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-left">
-			{#each shortcuts as shortcut (shortcut.keys)}
-				<dt><Kbd>{shortcut.keys}</Kbd></dt>
-				<dd>{shortcut.does}</dd>
-			{/each}
-		</dl>
-		{#snippet actions()}
-			<Button onclick={() => (showingShortcuts = false)}>Close</Button>
-		{/snippet}
-	</Dialog>
-
-	{#if status === 'finished'}
-		{#if session.record}
-			<FinishScreen record={session.record} />
+{#snippet screenControls()}
+	<div class="flex">
+		<!-- Keyboard shortcuts matter where there is a keyboard: the desktop layout. -->
+		<Button
+			variant="ghost"
+			size="compact"
+			class="max-lg:hidden"
+			aria-label="Keyboard shortcuts"
+			onclick={() => (showingShortcuts = true)}
+		>
+			<Keyboard />
+		</Button>
+		{#if fullscreen.supported}
+			<Button
+				variant="ghost"
+				size="compact"
+				aria-label={fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}
+				onclick={() => fullscreen.toggle()}
+			>
+				{#if fullscreen.active}<Minimize />{:else}<Maximize />{/if}
+			</Button>
 		{/if}
-	{:else}
-		<div class="flex flex-1 gap-8 lg:min-h-0">
-			<section aria-label="Timer" class="flex flex-1 flex-col gap-4">
-				<div class="flex flex-1 flex-col items-center justify-center gap-4">
+	</div>
+{/snippet}
+
+{#if status === 'finished'}
+	{#if session.record}
+		<FinishScreen record={session.record} />
+	{/if}
+{:else if status === 'idle'}
+	<StartScreen {enriched} {screenControls} onstart={() => session.start()} />
+{:else}
+	<main
+		class={[
+			'isolate flex h-dvh flex-col gap-3 overflow-y-auto p-4 lg:gap-5 lg:p-8',
+			'pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]',
+			background
+		]}
+	>
+		<!-- The screen fills up as the block goes by, to be seen from across the room. -->
+		<div
+			role="progressbar"
+			aria-label="Current segment"
+			aria-valuenow={Math.round(view.segmentProgress * 100)}
+			class="fixed inset-0 -z-10 origin-left bg-current/12"
+			style:transform="scaleX({view.segmentProgress})"
+		></div>
+
+		{#if !amrap}
+			<TimelineProgress
+				{timeline}
+				items={enriched.items}
+				progress={view.workoutProgress}
+				label="Workout progress"
+				class="h-7 shrink-0 lg:h-10"
+			/>
+		{/if}
+
+		<header class="-mr-3 flex items-start justify-between gap-4">
+			<div class="min-w-0">
+				<h1 class="truncate font-medium lg:text-xl">{enriched.workout.name}</h1>
+				<div class="flex items-center gap-3 text-2xl font-bold lg:text-4xl">
 					<!-- In an AMRAP's work the round count takes the heading's place. -->
-					{#if !countingRounds}
-						<p class="text-2xl font-semibold">{view.heading}</p>
-					{/if}
+					{#if !countingRounds}<p>{view.heading}</p>{/if}
 					{#if status === 'paused'}
-						<p class="text-xl font-semibold uppercase">Paused</p>
+						<p class="rounded-full bg-base-content px-4 text-base-100">Paused</p>
 					{/if}
-					<div class={[status === 'paused' && 'opacity-50']}>
-						<BigDigits text={view.clock} label="Time left" />
-					</div>
-					{#if view.side}
-						<p class="text-4xl font-black tracking-wide uppercase">{view.side}</p>
-					{/if}
-					{#if view.kind === 'rest' && view.next}
-						<div>
-							<p class="text-lg font-semibold uppercase">Up next</p>
-							<p class="text-3xl font-bold text-balance">{view.next}</p>
+				</div>
+			</div>
+			{@render screenControls()}
+		</header>
+
+		<div class="flex min-h-0 flex-1 gap-12">
+			<section aria-label="Timer" class="flex min-w-0 flex-1 flex-col gap-4 lg:gap-6">
+				<div class="flex flex-1 flex-col gap-4 lg:gap-6 sideways:flex-row sideways:gap-8">
+					<div
+						class={[
+							'flex flex-1 flex-col gap-3 lg:max-h-none sideways:max-h-none',
+							countingRounds ? 'max-h-[calc(42vw+4rem)]' : 'max-h-[42vw]'
+						]}
+					>
+						<div class={['min-h-14 flex-1', status === 'paused' && 'opacity-50']}>
+							<BigDigits text={view.clock} label="Time left" />
 						</div>
-					{:else}
-						{#if view.current}
-							<p class="text-3xl font-bold text-balance">{view.current}</p>
-						{/if}
-						{#if view.tips}
-							<ul class="max-w-sm space-y-1 text-lg text-balance" aria-label="Tips">
-								{#each view.tips as tip, index (index)}
-									<li>{tip}</li>
-								{/each}
-							</ul>
-						{/if}
-						{#if view.next && status !== 'idle'}
-							<p class="text-xl text-balance">Next: {view.next}</p>
-						{/if}
-					{/if}
-					{#if status === 'idle' && loadsNeeded}
-						<p class="text-xl font-semibold">{loadsNeeded}</p>
-					{/if}
-					{#if listedItems}
-						<!-- From lg up the list moves to the workout plan beside the timer. -->
-						<List
-							ordered
-							class="w-full max-w-sm text-left text-lg leading-snug lg:hidden"
-							aria-label={amrap ? 'Round exercises' : 'Exercises'}
-						>
-							{#each listedItems as item, index (index)}
-								<ListRow class="px-0 py-0.5">{item}</ListRow>
-							{/each}
-						</List>
-					{/if}
-					{#if countingRounds}
-						<div class="flex flex-wrap items-baseline justify-center gap-x-4">
-							<p class="text-2xl font-semibold">
-								Rounds <span class="text-5xl font-bold tabular-nums">{rounds.count}</span>
-							</p>
-							{#if rounds.durations}
-								<p class="text-lg tabular-nums">
-									Last {formatClock(rounds.durations.lastMs)} · Avg {formatClock(
-										rounds.durations.averageMs
-									)}
+						{#if countingRounds}
+							<div class="flex items-baseline justify-between gap-4">
+								<p class="text-2xl font-semibold whitespace-nowrap">
+									Rounds <span class="text-5xl type-number lg:text-8xl">{rounds.count}</span>
 								</p>
-							{/if}
-						</div>
-					{/if}
-				</div>
-
-				<div class="mx-auto w-full max-w-xl space-y-6">
-					<!-- An AMRAP's work is one long segment: the workout bar at the top already shows it. -->
-					{#if !countingRounds}
-						<ProgressBar value={view.segmentProgress} label="Current segment" />
-					{/if}
-
-					{#if session.offeringResume}
-						<div class="flex flex-col items-center gap-3">
-							<Button size="xl" class="w-full" onclick={() => session.resume()}>Resume</Button>
-							<Button variant="secondary" onclick={ondiscard}>Discard</Button>
-							<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
-						</div>
-					{:else if status === 'idle'}
-						<div class="flex flex-col items-center gap-3">
-							<Button
-								size="xl"
-								class={['w-full', outlineAgainstPhaseColour]}
-								onclick={() => session.start()}>Start</Button
-							>
-							<ButtonLink href={resolve('/(app)')} variant="secondary">Back to home</ButtonLink>
-						</div>
-					{:else}
-						<div class="flex flex-col gap-3">
-							{#if countingRounds}
-								<Button
-									size="xl"
-									class={['min-h-[24dvh] w-full', outlineAgainstPhaseColour]}
-									disabled={status === 'paused'}
-									onclick={() => session.markRound()}
-								>
-									Round done
-								</Button>
-							{/if}
-							<div class="flex gap-2">
-								{#if canSkipBack}
-									<Button
-										variant="secondary"
-										size="compact"
-										class="flex-1"
-										aria-label="Skip back"
-										onclick={() => session.skipBack()}
-									>
-										<SkipBack />
-									</Button>
+								{#if rounds.durations}
+									<p class="text-right text-sm tabular-nums min-[23rem]:text-base lg:text-xl">
+										Last {formatClock(rounds.durations.lastMs)}, average {formatClock(
+											rounds.durations.averageMs
+										)}
+									</p>
 								{/if}
-								{#if countingRounds}
-									<Button
-										variant="secondary"
-										size="compact"
-										class="flex-1"
-										aria-label="Undo round"
-										disabled={rounds.count === 0}
-										onclick={() => session.undoRound()}
-									>
-										<Undo2 />
-									</Button>
-								{/if}
-								{#if status === 'paused'}
-									<Button
-										size="compact"
-										class={['flex-2', outlineAgainstPhaseColour]}
-										aria-label="Resume"
-										onclick={() => session.resume()}
-									>
-										<Play />
-									</Button>
-								{:else}
-									<Button
-										variant={countingRounds ? 'secondary' : 'primary'}
-										size="compact"
-										class={['flex-2', !countingRounds && outlineAgainstPhaseColour]}
-										aria-label="Pause"
-										onclick={() => session.pause()}
-									>
-										<Pause />
-									</Button>
-								{/if}
-								{#if canSkipForward}
-									<Button
-										variant="secondary"
-										size="compact"
-										class="flex-1"
-										aria-label="Skip forward"
-										onclick={() => session.skipForward()}
-									>
-										<SkipForward />
-									</Button>
-								{/if}
-								<Button
-									variant="secondary"
-									size="compact"
-									class="flex-1"
-									aria-label={session.muted ? 'Unmute' : 'Mute'}
-									onclick={() => session.toggleMute()}
-								>
-									{#if session.muted}<VolumeOff />{:else}<Volume2 />{/if}
-								</Button>
-								<Button
-									variant="danger"
-									size="compact"
-									class="flex-1"
-									onclick={() => (confirmingEnd = true)}
-								>
-									<Square fill="currentColor" />End
-								</Button>
 							</div>
-						</div>
-
-						{#if session.wakeLock.status === 'unsupported' || session.wakeLock.status === 'refused'}
-							<p class="text-sm opacity-70">
-								Keep your screen on: this browser can't keep it awake.
-							</p>
 						{/if}
-						{#if appleMobile && !session.muted}
-							<p class="text-sm opacity-70">No beeps? Check the silent switch.</p>
-						{/if}
+					</div>
 
-						<Dialog bind:open={confirmingEnd} title="End the workout?">
-							The timer stops here and shows your total time.
-							{#snippet actions()}
-								<Button variant="secondary" onclick={() => (confirmingEnd = false)}
-									>Keep going</Button
-								>
-								<Button variant="danger" onclick={endWorkout}>End workout</Button>
-							{/snippet}
-						</Dialog>
+					<!-- From lg up a round's exercises are listed beside the timer. -->
+					<div class={['my-auto sideways:flex-1', amrap && 'lg:hidden']}>
+						{#if amrap}
+							<RoundExercises
+								items={enriched.items}
+								class="text-[clamp(0.875rem,min(2.3dvh,4.6vw),1.75rem)]/tight"
+							/>
+						{:else}
+							<NowAndNext {view} />
+						{/if}
+					</div>
+
+					{#if countingRounds && !session.offeringResume}
+						<Button
+							size="xl"
+							class={['h-auto min-h-16 flex-1 rounded-box px-4 text-3xl font-bold', mainButton]}
+							disabled={status === 'paused'}
+							onclick={() => session.markRound()}
+						>
+							Round done
+						</Button>
 					{/if}
 				</div>
+
+				{#if session.offeringResume}
+					<div class="flex flex-col gap-3 sideways:flex-row">
+						<Button
+							size="xl"
+							class="sideways:h-14 sideways:flex-1"
+							onclick={() => session.resume()}
+						>
+							Resume
+						</Button>
+						<div class="flex gap-3 sideways:flex-1">
+							<Button variant="secondary" class="flex-1" onclick={ondiscard}>Discard</Button>
+							<ButtonLink href={resolve('/(app)')} variant="secondary" class="flex-1">
+								Back to home
+							</ButtonLink>
+						</div>
+					</div>
+				{:else}
+					<div class="flex gap-2">
+						{#if canSkipBack}
+							<Button
+								size="compact"
+								class={quietButton}
+								aria-label="Skip back"
+								onclick={() => session.skipBack()}
+							>
+								<SkipBack />
+							</Button>
+						{/if}
+						{#if countingRounds}
+							<Button
+								size="compact"
+								class={quietButton}
+								aria-label="Undo round"
+								disabled={rounds.count === 0}
+								onclick={() => session.undoRound()}
+							>
+								<Undo2 />
+							</Button>
+						{/if}
+						{#if status === 'paused'}
+							<Button
+								size="compact"
+								class="flex-2"
+								aria-label="Resume"
+								onclick={() => session.resume()}
+							>
+								<Play fill="currentColor" />
+							</Button>
+						{:else}
+							<Button
+								size="compact"
+								class={countingRounds ? quietButton : ['flex-2', mainButton]}
+								aria-label="Pause"
+								onclick={() => session.pause()}
+							>
+								<Pause fill="currentColor" />
+							</Button>
+						{/if}
+						{#if canSkipForward}
+							<Button
+								size="compact"
+								class={quietButton}
+								aria-label="Skip forward"
+								onclick={() => session.skipForward()}
+							>
+								<SkipForward />
+							</Button>
+						{/if}
+						<Button
+							size="compact"
+							class={quietButton}
+							aria-label={session.muted ? 'Unmute' : 'Mute'}
+							onclick={() => session.toggleMute()}
+						>
+							{#if session.muted}<VolumeOff />{:else}<Volume2 />{/if}
+						</Button>
+						<Button size="compact" class={quietButton} onclick={() => (confirmingEnd = true)}>
+							<Square fill="currentColor" />End
+						</Button>
+					</div>
+
+					{#if session.wakeLock.status === 'unsupported' || session.wakeLock.status === 'refused'}
+						<p class="text-sm">Keep your screen on: this browser can't keep it awake.</p>
+					{/if}
+					{#if appleMobile && !session.muted}
+						<p class="text-sm">No beeps? Check the silent switch.</p>
+					{/if}
+				{/if}
 			</section>
 
 			<aside
 				aria-label="Workout plan"
-				class="hidden w-80 shrink-0 flex-col gap-6 overflow-y-auto text-left lg:flex xl:w-96"
+				class="w-88 shrink-0 space-y-8 overflow-y-auto max-lg:hidden xl:w-96"
 			>
 				{#if amrap}
-					<div>
-						<h2 class="mb-2 text-lg font-semibold">Each round</h2>
-						<List ordered aria-label="Round exercises">
-							{#each view.roundItems ?? [] as item, index (index)}
-								<ListRow class="px-0 py-2 text-lg">{item}</ListRow>
-							{/each}
-						</List>
-					</div>
-					{#if durationRows.length > 0}
-						<div>
-							<h2 class="mb-2 text-lg font-semibold">Round durations</h2>
-							<List ordered aria-label="Round durations">
-								{#each durationRows as row (row.round)}
-									<ListRow class="px-0 py-2 text-lg">
-										<span>Round {row.round}</span>
-										<span class="text-right tabular-nums">{row.time}</span>
-									</ListRow>
-								{/each}
-							</List>
-						</div>
+					<section class="space-y-3">
+						<h2 class="text-xl font-bold">Each round</h2>
+						<RoundExercises items={enriched.items} class="text-xl" />
+					</section>
+					{#if durationsMs.length > 0}
+						<section class="space-y-3">
+							<h2 class="text-xl font-bold">Round durations</h2>
+							<RoundDurationList {durationsMs} barClass="bg-current/70" />
+						</section>
 					{/if}
 				{:else}
-					<List ordered>
-						{#each rows as row, index (row.firstSegmentIndex)}
-							<ListRow
-								{@attach index === focusIndex && revealRow}
-								aria-current={index === focusIndex && !focus?.upNext ? 'step' : undefined}
-								class={[
-									'items-baseline gap-3 px-3 py-2 text-lg',
-									index < focusIndex && 'opacity-50',
-									index === focusIndex &&
-										!focus?.upNext &&
-										'bg-base-100 font-semibold text-base-content',
-									index === focusIndex && focus?.upNext && 'ring-2 ring-current'
-								]}
-							>
-								<span class="tabular-nums">{row.time}</span>
-								<span class="flex-1">{row.label}</span>
-								{#if index === focusIndex && focus?.upNext}
-									<span class="text-sm font-semibold uppercase">Up next</span>
-								{/if}
-							</ListRow>
-						{/each}
-					</List>
+					<WorkoutPlan {rows} {focus} />
 				{/if}
 			</aside>
 		</div>
-	{/if}
-</main>
+	</main>
+
+	<Dialog bind:open={confirmingEnd} title="End the workout?">
+		The timer stops here and shows your total time.
+		{#snippet actions()}
+			<Button variant="secondary" onclick={() => (confirmingEnd = false)}>Keep going</Button>
+			<Button variant="danger" onclick={endWorkout}>End workout</Button>
+		{/snippet}
+	</Dialog>
+{/if}
+
+<Dialog bind:open={showingShortcuts} title="Keyboard shortcuts">
+	<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-left">
+		{#each shortcuts as shortcut (shortcut.keys)}
+			<dt><Kbd>{shortcut.keys}</Kbd></dt>
+			<dd>{shortcut.does}</dd>
+		{/each}
+	</dl>
+	{#snippet actions()}
+		<Button onclick={() => (showingShortcuts = false)}>Close</Button>
+	{/snippet}
+</Dialog>

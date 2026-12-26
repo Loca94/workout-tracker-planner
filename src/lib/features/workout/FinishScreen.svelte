@@ -1,53 +1,46 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { formatClock } from '#lib/format/clock.ts';
-	import ButtonLink from '#lib/ui/ButtonLink.svelte';
 	import DeleteSession from '#lib/features/session/DeleteSession.svelte';
 	import ExtraReps from '#lib/features/session/ExtraReps.svelte';
 	import RoundDurationList from '#lib/features/session/RoundDurationList.svelte';
 	import type { SavedSession } from '#lib/features/session/savedSession.svelte.ts';
+	import SaveStatus from '#lib/features/session/SaveStatus.svelte';
 	import SessionFields from '#lib/features/session/SessionFields.svelte';
-	import { sessionResult } from '#lib/features/session/sessionResult.ts';
+	import SessionOutline from '#lib/features/session/SessionOutline.svelte';
+	import ButtonLink from '#lib/ui/ButtonLink.svelte';
+	import PosterTitle from '#lib/ui/PosterTitle.svelte';
+	import SplitLayout from '#lib/ui/SplitLayout.svelte';
 
 	let { record }: { record: SavedSession } = $props();
 
 	const session = $derived(record.current);
+	const endedEarly = $derived(session.status === 'abandoned');
 </script>
 
-<div class="flex flex-1 flex-col items-center gap-6 lg:min-h-0 lg:overflow-y-auto">
-	<div class="space-y-1">
-		<p class="text-5xl font-bold">Done</p>
-		{#if session.status === 'abandoned'}
-			<p class="text-lg opacity-70">Ended early</p>
-		{/if}
-	</div>
+<SplitLayout panelClass={endedEarly ? 'bg-card' : 'bg-success text-success-content'}>
+	{#snippet panel()}
+		<div class="space-y-2">
+			<PosterTitle tag="p" text="Done" />
+			<h1 class="text-xl font-semibold">{session.played.workout.name}</h1>
+			{#if endedEarly}<span class="badge badge-warning">Ended early</span>{/if}
+		</div>
+		<div class="mt-auto"><SessionOutline {session} /></div>
+	{/snippet}
 
-	<p class="text-3xl font-bold">{sessionResult(session)}</p>
 	<ExtraReps {record} />
-	<p class="text-xl">
-		Total time <span class="font-semibold tabular-nums">{formatClock(session.activeMs)}</span>
-	</p>
-
-	<div class="w-full max-w-sm">
-		<SessionFields {record} />
-	</div>
+	<SessionFields {record} />
 
 	{#if session.result.kind === 'rounds' && session.result.roundDurationsMs.length > 0}
-		<div class="w-full max-w-sm">
+		<section class="space-y-3">
+			<h2 class="text-lg font-bold">Round durations</h2>
 			<RoundDurationList durationsMs={session.result.roundDurationsMs} />
-		</div>
+		</section>
 	{/if}
 
-	<p role="status" class="text-sm opacity-70">
-		{#if record.saved}
-			Saved
-		{:else if record.saved === false}
-			Couldn't save this session
-		{/if}
-	</p>
-	<div class="flex flex-wrap justify-center gap-3">
+	<div class="flex flex-wrap items-center gap-4">
 		<ButtonLink href={resolve('/(app)')}>Back to home</ButtonLink>
 		<DeleteSession {record} ondeleted={() => goto(resolve('/(app)'))} />
+		<SaveStatus {record} />
 	</div>
-</div>
+</SplitLayout>

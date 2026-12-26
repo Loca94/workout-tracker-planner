@@ -11,22 +11,16 @@ const names = {
 };
 
 describe('itemLabel', () => {
-	it('shows reps and load', () => {
+	it('shows the reps', () => {
 		const item: EnrichedItem = { ...names, kind: 'reps', reps: 10, loadKg: 12, perSide: false };
 
-		expect(itemLabel(item)).toBe('Halo ×10 · 12 kg');
+		expect(itemLabel(item)).toBe('Halo ×10');
 	});
 
 	it('marks per-side reps', () => {
 		const item: EnrichedItem = { ...names, kind: 'reps', reps: 5, loadKg: 12, perSide: true };
 
-		expect(itemLabel(item)).toBe('Halo ×5 / side · 12 kg');
-	});
-
-	it('leaves out the load when there is none', () => {
-		const item: EnrichedItem = { ...names, kind: 'reps', reps: 8, perSide: false };
-
-		expect(itemLabel(item)).toBe('Halo ×8');
+		expect(itemLabel(item)).toBe('Halo ×5 / side');
 	});
 
 	it('shows the duration of a hold', () => {
