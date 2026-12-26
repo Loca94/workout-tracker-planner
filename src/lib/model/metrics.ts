@@ -1,8 +1,7 @@
 import type { Session } from './session';
+import { setsDone } from './setsDone';
 
 type PlayedItem = Session['played']['items'][number];
-
-type IntervalsResult = Extract<Session['result'], { kind: 'intervals' }>;
 
 export type ExerciseMetrics = {
 	exerciseId: string;
@@ -24,13 +23,9 @@ export type SessionMetrics = {
  * Per-side reps count both sides. An AMRAP's extra reps count in the total only: the session
  * doesn't record which exercise they were, so their load is unknown.
  */
-export function sessionMetrics({ played, result }: Session): SessionMetrics {
-	const doneCounts =
-		result.kind === 'rounds'
-			? played.items.map(() => result.roundDurationsMs.length)
-			: intervalCounts(played.items.length, result);
-
-	const exercises = exerciseMetrics(played.items, doneCounts);
+export function sessionMetrics(session: Session): SessionMetrics {
+	const { played, result } = session;
+	const exercises = exerciseMetrics(played.items, setsDone(session));
 	const metrics: SessionMetrics = {
 		totalReps: sum(exercises.map((exercise) => exercise.reps)),
 		volumeKg: sum(exercises.map((exercise) => exercise.volumeKg)),
@@ -45,26 +40,14 @@ export function sessionMetrics({ played, result }: Session): SessionMetrics {
 	return metrics;
 }
 
-// EMOM and Intervals both go through the items in order, one per interval.
-function intervalCounts(itemCount: number, result: IntervalsResult): number[] {
-	const { completedIntervals, skippedIntervals = [] } = result;
-	const playedCount = completedIntervals + skippedIntervals.length;
-
-	const counts: number[] = Array(itemCount).fill(0);
-	for (let position = 0; position < playedCount; position++) {
-		if (!skippedIntervals.includes(position)) counts[position % itemCount] += 1;
-	}
-	return counts;
-}
-
-function exerciseMetrics(items: PlayedItem[], doneCounts: number[]): ExerciseMetrics[] {
+function exerciseMetrics(items: PlayedItem[], sets: number[]): ExerciseMetrics[] {
 	const byExercise = new Map<string, ExerciseMetrics>();
 
 	for (const [index, item] of items.entries()) {
 		if (item.kind !== 'reps') continue;
 
 		const sides = item.perSide ? 2 : 1;
-		const reps = item.reps * sides * doneCounts[index];
+		const reps = item.reps * sides * sets[index];
 		const entry = byExercise.get(item.exerciseId) ?? {
 			exerciseId: item.exerciseId,
 			exerciseName: item.exerciseName,

@@ -23,6 +23,8 @@ export type FocusArea = 'legs' | Exclude<MuscleGroup, LegGroup>;
 
 export type MuscleScore = { group: MuscleGroup; primary: number; secondary: number };
 
+export type MuscleWork = { muscles: Muscles; sets: number };
+
 export type MuscleBalance = {
 	/** The areas trained the most, strongest first. */
 	focus: 'full-body' | FocusArea[];
@@ -34,14 +36,16 @@ type Item = Pick<WorkoutItem, 'exerciseId' | 'variationId'>;
 
 /** Reps and time don't count: each item scores once for every muscle group it works. */
 export function muscleBalance(items: Item[], exercises: Exercise[]): MuscleBalance {
-	const scores = scoreGroups(itemMuscles(items, exercises));
-	const trained = scores.filter((score) => total(score) > 0);
-	const covered = scores.filter((score) => total(score) >= COVERED_SCORE);
+	const scores = muscleScores(
+		itemMuscles(items, exercises).map((muscles) => ({ muscles, sets: 1 }))
+	);
+	const trained = scores.filter((score) => totalScore(score) > 0);
+	const covered = scores.filter((score) => totalScore(score) >= COVERED_SCORE);
 
 	return {
 		focus: isFullBody(covered) ? 'full-body' : focusAreas(covered),
 		trained,
-		untrained: scores.filter((score) => total(score) === 0).map((score) => score.group)
+		untrained: scores.filter((score) => totalScore(score) === 0).map((score) => score.group)
 	};
 }
 
@@ -59,15 +63,18 @@ function itemMuscles(items: Item[], exercises: Exercise[]): Muscles[] {
 	return muscles;
 }
 
-function scoreGroups(muscles: Muscles[]): MuscleScore[] {
-	return MUSCLE_GROUPS.map((group) => ({
-		group,
-		primary: muscles.filter(({ primary }) => primary.includes(group)).length * PRIMARY_SCORE,
-		secondary: muscles.filter(({ secondary }) => secondary.includes(group)).length * SECONDARY_SCORE
-	}));
+export function muscleScores(work: MuscleWork[]): MuscleScore[] {
+	return MUSCLE_GROUPS.map((group) => {
+		const score: MuscleScore = { group, primary: 0, secondary: 0 };
+		for (const { muscles, sets } of work) {
+			if (muscles.primary.includes(group)) score.primary += sets * PRIMARY_SCORE;
+			if (muscles.secondary.includes(group)) score.secondary += sets * SECONDARY_SCORE;
+		}
+		return score;
+	});
 }
 
-function total(score: MuscleScore): number {
+export function totalScore(score: MuscleScore): number {
 	return score.primary + score.secondary;
 }
 
@@ -88,7 +95,7 @@ function focusAreas(covered: MuscleScore[]): FocusArea[] {
 
 	for (const score of covered) {
 		const area = isLegGroup(score.group) ? 'legs' : score.group;
-		areaScores.set(area, (areaScores.get(area) ?? 0) + total(score));
+		areaScores.set(area, (areaScores.get(area) ?? 0) + totalScore(score));
 	}
 
 	return [...areaScores]

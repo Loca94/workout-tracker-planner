@@ -373,6 +373,15 @@ test('a heavier EMOM than last time shows a new personal record, also in History
 	await expect(weekly.getByRole('row')).toHaveCount(13);
 	await expect(weekly.getByRole('row').last()).toHaveText(/^5 Jan\s*[1-9][\d,]* kg$/);
 	await expect(page.getByRole('list', { name: 'Top exercises' })).toContainText('Goblet squat');
+
+	// Two EMOMs of 9 minutes over 3 exercises: 6 sets of squats and 6 of swings.
+	const muscles = page.getByRole('region', { name: 'Muscle groups' });
+	await expect(muscles.getByRole('listitem').filter({ hasText: 'Glutes' })).toContainText(
+		'12 sets'
+	);
+	await muscles.getByRole('button', { name: 'Previous week' }).click();
+	await expect(muscles.getByText('Last week')).toBeVisible();
+	await expect(muscles.getByText('No sets in this week.')).toBeVisible();
 });
 
 test('holding a Stepper button repeats faster and faster, and stops at the minimum', async ({

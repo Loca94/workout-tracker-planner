@@ -1,6 +1,8 @@
+import type { Muscles } from '#lib/model/muscles.ts';
 import type { Session } from '#lib/model/session.ts';
 import { describe, expect, it } from 'vitest';
 import { topExercises } from './topExercises';
+import { weekMuscles } from './weekMuscles';
 import { weeklyTotals } from './weeklyTotals';
 
 const wednesday = new Date(2026, 11, 23);
@@ -63,5 +65,45 @@ describe('topExercises', () => {
 			{ exerciseId: 'burpee', exerciseName: 'burpee', reps: 30, volumeKg: 0 },
 			{ exerciseId: 'push-up', exerciseName: 'push-up', reps: 5, volumeKg: 0 }
 		]);
+	});
+});
+
+describe('weekMuscles', () => {
+	const swing: Muscles = { primary: ['glutes'], secondary: ['core'] };
+	const plank: Muscles = { primary: ['core'], secondary: [] };
+
+	function session(date: Date, result: Session['result']): Session {
+		return {
+			startedAt: date.getTime(),
+			played: {
+				items: [
+					{ kind: 'reps', muscles: swing },
+					{ kind: 'hold', muscles: plank }
+				]
+			},
+			result
+		} as Session;
+	}
+
+	it('adds up the sets done in one week, holds included and skipped intervals left out', () => {
+		const monday = new Date(2026, 11, 14);
+		const sunday = new Date(2026, 11, 20, 23);
+		const nextMonday = new Date(2026, 11, 21);
+		const muscles = weekMuscles(
+			[
+				session(monday, { kind: 'rounds', roundDurationsMs: [60_000, 60_000], extraReps: 3 }),
+				session(sunday, { kind: 'intervals', completedIntervals: 3, skippedIntervals: [1] }),
+				session(nextMonday, { kind: 'intervals', completedIntervals: 10 })
+			],
+			monday,
+			wednesday
+		);
+
+		expect(muscles.trained).toEqual([
+			{ group: 'core', primary: 3, secondary: 2 },
+			{ group: 'glutes', primary: 4, secondary: 0 }
+		]);
+		expect(muscles.untrained).toContain('quads');
+		expect(muscles.untrained).not.toContain('core');
 	});
 });

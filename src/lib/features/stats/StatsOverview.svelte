@@ -13,6 +13,7 @@
 	import PageLayout from '#lib/ui/PageLayout.svelte';
 	import { RECENT_WEEKS } from './recentSessions';
 	import { topExercises } from './topExercises';
+	import WeekMuscles from './WeekMuscles.svelte';
 	import { weeklyTotals } from './weeklyTotals';
 
 	const today = new Date();
@@ -78,6 +79,8 @@
 				</div>
 			{/each}
 		</section>
+
+		<WeekMuscles {sessions} {today} />
 
 		{#if exercises.length > 0}
 			<section class="space-y-2">
